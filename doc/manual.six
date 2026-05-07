@@ -1,0 +1,84 @@
+#SIXFORMAT  GapDocGAP
+HELPBOOKINFOSIXTMP := rec(
+encoding := "UTF-8",
+bookname := "freefermionicSPT",
+entries :=
+[ [ "Title page", "0.0", [ 0, 0, 0 ], 1,, "title page", "X7D2C85EC87DD46E5" ],
+  [ "Table of Contents", "0.0-1", [ 0, 0, 1 ], 23,, "table of contents", 
+      "X8537FEB07AF2BEC8" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2YAlgebras in Free Fermionic Syetems\033[133X\033[1\
+01X", "1", [ 1, 0, 0 ], 1,, "algebras in free fermionic syetems", 
+      "X7DDC78CB7F8263BB" ], 
+  [ "\033[1X\033[33X\033[0;-2YTwistedGroupCliffordAlgebra\033[133X\033[101X", 
+      "1.1", [ 1, 1, 0 ], 4,, "twistedgroupcliffordalgebra", 
+      "X851B134D82D2EE7A" ], 
+  [ "\033[1X\033[33X\033[0;-2YRealZ2NDivisionAlgebra\033[133X\033[101X", 
+      "1.2", [ 1, 2, 0 ], 80,, "realz2ndivisionalgebra", "X85D9E1407F2555A0" ]
+    , [ "\033[1X\033[33X\033[0;-2YRepresentations\033[133X\033[101X", "2", 
+      [ 2, 0, 0 ], 1,, "representations", "X7EABCC537D3BC549" ], 
+  [ "\033[1X\033[33X\033[0;-2YAnomaly Patterns\033[133X\033[101X", "3", 
+      [ 3, 0, 0 ], 1,, "anomaly patterns", "X7D8DE0E0790D6654" ], 
+  [ "Index", "ind", [ "Ind", 0, 0 ], 1,, "index", "X83A0356F839C696F" ], 
+  [ "\033[2XIsTwistedGroupCliffordAlgebra\033[102X for IsAlgebraWithOne", 
+      "1.1-1", [ 1, 1, 1 ], 9,, 
+      "istwistedgroupcliffordalgebra for isalgebrawithone", 
+      "X8524318B803B15D2" ], 
+  [ 
+      "\033[2XTwistedGroupAlgebraElement\033[102X for IsTwistedGroupCliffordAlgeb\
+ra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne", 
+      "1.1-2", [ 1, 1, 2 ], 14,, 
+      "twistedgroupalgebraelement for istwistedgroupcliffordalgebra ismultipli\
+cativeelementwithinverse and ismultiplicativeelementwithone", 
+      "X7F0E60AD81CE48A1" ], 
+  [ "\033[2XTwistedGroupCliffordAlgebra\033[102X for IsRecord", "1.1-3", 
+      [ 1, 1, 3 ], 19,, "twistedgroupcliffordalgebra for isrecord", 
+      "X873582768216AB0C" ], 
+  [ "\033[2XSymmetryInfo\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "1.1-4", [ 1, 1, 4 ], 30,, 
+      "symmetryinfo for istwistedgroupcliffordalgebra", "X868EFDF07F1A5EDE" ],
+  [ "\033[2XSeperationOfVariableInfo\033[102X for IsTwistedGroupCliffordAlgebr\
+a", "1.1-5", [ 1, 1, 5 ], 37,, 
+      "seperationofvariableinfo for istwistedgroupcliffordalgebra", 
+      "X80E535C47CF6D505" ], 
+  [ "\033[2XSeperationOfVariable\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "1.1-6", [ 1, 1, 6 ], 44,, 
+      "seperationofvariable for istwistedgroupcliffordalgebra", 
+      "X7DCAC5307F01EF8F" ], 
+  [ "\033[2XImaginaryUnit\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "1.1-7", [ 1, 1, 7 ], 52,, 
+      "imaginaryunit for istwistedgroupcliffordalgebra", "X80FDD6117FB5F459" ]
+    , 
+  [ "\033[2XGeneratorsOfGroup\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "1.1-8", [ 1, 1, 8 ], 57,, 
+      "generatorsofgroup for istwistedgroupcliffordalgebra", 
+      "X87949B068668ADD7" ], 
+  [ "\033[2XUnderlyingGroup\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "1.1-9", [ 1, 1, 9 ], 63,, 
+      "underlyinggroup for istwistedgroupcliffordalgebra", 
+      "X851596347D58697E" ], 
+  [ 
+      "\033[2XGeneratorsOfCliffordAlgebra\033[102X for IsTwistedGroupCliffordAlge\
+bra", "1.1-10", [ 1, 1, 10 ], 68,, 
+      "generatorsofcliffordalgebra for istwistedgroupcliffordalgebra", 
+      "X7C90B4127C317DE0" ], 
+  [ 
+      "\033[2XSubalgebraBySubgroup\033[102X for IsTwistedGroupCliffordAlgebra, Is\
+Group", "1.1-11", [ 1, 1, 11 ], 74,, 
+      "subalgebrabysubgroup for istwistedgroupcliffordalgebra isgroup", 
+      "X85B228257854D026" ], 
+  [ "\033[2XRealZ2NDivisionAlgebra\033[102X for IsInt, IsList, IsList", 
+      "1.2-1", [ 1, 2, 1 ], 85,, 
+      "realz2ndivisionalgebra for isint islist islist", "X8240B52080FAAF97" ],
+  [ "\033[2XWhichRealZ2NGradedDivisionAlgebra\033[102X for IsRealZ2NDivisionAl\
+gebra", "1.2-2", [ 1, 2, 2 ], 104,, 
+      "whichrealz2ngradeddivisionalgebra for isrealz2ndivisionalgebra", 
+      "X839DAB35814DF6D9" ], 
+  [ "\033[2XGeneratorsOfD0\033[102X for IsRealZ2NDivisionAlgebra", "1.2-3", 
+      [ 1, 2, 3 ], 109,, "generatorsofd0 for isrealz2ndivisionalgebra", 
+      "X7CD6AE0A867839D6" ], 
+  [ "\033[2XGeneratorsOfGrading\033[102X for IsRealZ2NDivisionAlgebra", 
+      "1.2-4", [ 1, 2, 4 ], 114,, 
+      "generatorsofgrading for isrealz2ndivisionalgebra", "X7C7927797B3EBB47" 
+     ] ]
+);

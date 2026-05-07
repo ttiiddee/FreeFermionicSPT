@@ -1,0 +1,15 @@
+@Chapter Algebras in Free Fermionic Syetems
+
+@Section TwistedGroupCliffordAlgebra
+
+`TwistedGroupCliffordAlgebra` is the algebra $A_{\mathrm{sym}}^V$ in our paper.
+
+@Section RealZ2NDivisionAlgebra
+
+`RealZ2NDivisionAlgebra` is $\mathbb{Z}_2^N$-graded division algebra.
+
+@Chapter Representations
+
+@Chapter Anomaly Patterns
+
+Under Construction.

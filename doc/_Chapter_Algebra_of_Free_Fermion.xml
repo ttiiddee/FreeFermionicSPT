@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_Algebra_of_Free_Fermion">
+<Heading>Algebra of Free Fermion</Heading>
+
+<Section Label="Chapter_Algebra_of_Free_Fermion_Section_Algebra">
+<Heading>Algebra</Heading>
+
+<ManSection>
+  <Oper Arg="symmetryinfo" Name="TwistedGroupCliffordAlgebra" Label="for IsRecord"/>
+ <Returns>an algebra
+</Returns>
+ <Description>
+It uses the default base field, which is the RealDivisionAlgebra C (complex number) with complex conjugation.
+ </Description>
+</ManSection>
+
+</Section>
+
+</Chapter>
+

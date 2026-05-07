@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_Algebras_in_Free_Fermionic_Syetems">
+<Heading>Algebras in Free Fermionic Syetems</Heading>
+
+<P/>
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_TwistedGroupCliffordAlgebra">
+<Heading>TwistedGroupCliffordAlgebra</Heading>
+
+<P/>
+<Code>TwistedGroupCliffordAlgebra</Code> is the algebra <Math>A_{\mathrm{sym}}^V</Math> in our paper.
+<P/>
+<ManSection>
+  <Filt Arg="A" Type="Category" Name="IsTwistedGroupCliffordAlgebra" Label="for IsAlgebraWithOne"/>
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="A, g" Name="TwistedGroupAlgebraElement" Label="for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne"/>
+ <Returns>g as an element of A
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="symmetryinfo" Name="TwistedGroupCliffordAlgebra" Label="for IsRecord"/>
+ <Returns>an algebra
+</Returns>
+ <Description>
+<Code>symmetryinfo</Code> is a record with <Code>G</Code>, <Code>omega</Code>, <Code>s</Code>, <Code>h</Code>, <Code>V</Code> to be a group <Math>G</Math>, a 2-cocyle <Math>\omega</Math>, a group homomorphism <Math>s:G \to \mathbb{Z}_2</Math> for antilinear symmetry, <Math>h:G \to \mathbb{Z}_2</Math> for Z2-grading or antisymmetry, orthogonal representation <Math>V</Math> (orthogonal under the attribute <Code>OrthogonalBasis(V)</Code> and it should has the attribute <Code>SignatureOfMetric(V)</Code> that is <Math>p</Math> and <Math>q</Math> for <Math>Cl^{p,q}</Math>).
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="SymmetryInfo" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>a record
+</Returns>
+ <Description>
+It returns the symmetry info of A.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="SeperationOfVariableInfo" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>a record
+</Returns>
+ <Description>
+It returns the <Code>SymmetryInfo</Code> used to construct <Code>SeperationOfVariable</Code>.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="SeperationOfVariable" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>an algebra isomorphism
+</Returns>
+ <Description>
+It returns the isomorphism from <Code>A</Code> to the seperation of variable algebra <Code>B</Code>. You can use <Code>InverseGeneralMapping</Code> to get the inverse.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="ImaginaryUnit" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>the imaginary unit <Math>i</Math>.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="GeneratorsOfGroup" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>an list of algebra elements of <Code>A</Code> that corresponds to the underlying group <Math>G</Math>.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="UnderlyingGroup" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>the underlying group <Math>G</Math>.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="GeneratorsOfCliffordAlgebra" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>The generators of Clifford algebra, i.e. <Math>e_1\dots e_p\tilde{e}_1\dots \tilde{e}_q</Math>.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="A, H" Name="SubalgebraBySubgroup" Label="for IsTwistedGroupCliffordAlgebra, IsGroup"/>
+ <Returns>The restriction of <Code>A</Code> to the subalgebra determined by the subgroup <Math>H</Math>.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_RealZ2NDivisionAlgebra">
+<Heading>RealZ2NDivisionAlgebra</Heading>
+
+<P/>
+<Code>RealZ2NDivisionAlgebra</Code> is <Math>\mathbb{Z}_2^N</Math>-graded division algebra.
+<P/>
+<ManSection>
+  <Oper Arg="n, a, listij" Name="RealZ2NDivisionAlgebra" Label="for IsInt, IsList, IsList"/>
+ <Returns>an algebra
+</Returns>
+ <Description>
+We use <Code>[n, a]</Code> to denote a <Math>\mathbb{Z}_2</Math>-graded algebra. <Code>n = 1, 2 and 3</Code> correspond to <Math>\mathbb{R}</Math>, <Math>\mathbb{C}</Math> and <Math>\mathbb{H}</Math>. For <Math>\mathbb{R}</Math> and <Math>\mathbb{H}</Math>, <Code>a = 1 or -1</Code>, which means the grading generator <Math>\theta^2 = a</Math>. For <Math>\mathbb{C}</Math>, if <Code>a = 1 or -1</Code>, <Math>\theta</Math> is antilinear with <Math>\theta^2 = a</Math>. And if <Code>a = 0</Code>, <Math>\theta</Math> is linear with <Math>\theta^2 = 1</Math>.
+<P/>
+ <Code>a := [a1, a2,..., aN]</Code> is a list of the integer such that <Code>[n, a_i]</Code> are the data used to construct a <Math>\mathbb{Z}_2</Math>-graded division algebra. <Code>listij</Code> is a list of <Code>[i,j]</Code> that <Math>(\theta_i \theta_j)^2 = -1</Math> (not the commutation rule).
+<P/>
+ When <Code>n = 2</Code>, if there are antilinear elements, we assume that there is only one antilinear signed algebra generator, and it must be the first generator, i.e. <Code>a1 = 1 or -1</Code>. Other <Code>ai</Code> must be 0.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="n, a, listij" Name="WhichRealZ2NGradedDivisionAlgebra" Label="for IsRealZ2NDivisionAlgebra"/>
+ <Returns>the input data <Code>[n, a, listij]</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="n, a, listij" Name="GeneratorsOfD0" Label="for IsRealZ2NDivisionAlgebra"/>
+ <Returns>the generators of <Math>D_0</Math> that is <Math>\mathbb{R}</Math>, <Math>\mathbb{C}</Math> or <Math>\mathbb{H}</Math>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="n, a, listij" Name="GeneratorsOfGrading" Label="for IsRealZ2NDivisionAlgebra"/>
+ <Returns>the list of <Math>\theta_i</Math>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+</Chapter>
+

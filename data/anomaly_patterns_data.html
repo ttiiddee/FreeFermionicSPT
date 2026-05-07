@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Anomaly Patterns</title>
+    <style>
+        body{font-family:Arial;margin:20px}
+        table{border-collapse:collapse;width:100%}
+        th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:14px}
+        th{background:#f5f5f5}
+        .k-matrix{display:inline-grid;gap:1px 4px;font-family:monospace}
+        .not-finished { color: red; }
+        .none-text { color: black; }
+        .toggle-btn{cursor:pointer;display:inline-block;width:16px;text-align:center;font-family:monospace;user-select:none;margin-right:4px;color:#555}
+        .toggle-btn:hover{color:#000}
+        .group-summary{background:#fafafa;font-weight:bold}
+        .group-summary td{border-bottom:2px solid #999}
+        .detail-row.hidden{display:none}
+        .delete-btn{cursor:pointer;color:#c00;font-weight:bold;margin-left:8px;user-select:none}
+        .delete-btn:hover{color:#f00}
+        .delete-group-btn{cursor:pointer;color:#c00;font-weight:bold;margin-left:8px;user-select:none;font-size:16px}
+        .delete-group-btn:hover{color:#f00}
+        td[contenteditable="true"]{background:#ffc;outline:2px dashed #f90}
+        td[contenteditable="true"]:focus{background:#fff3b0;outline:2px solid #f90}
+        .toolbar{margin-bottom:12px}
+        .toolbar button{margin-right:8px;padding:4px 12px;cursor:pointer}
+        .count-badge{color:#888;font-weight:normal;font-size:12px}
+        .save-btn{background:#4a9;color:#fff;border:1px solid #388;font-weight:bold}
+        .save-btn:hover{background:#5ba}
+        .save-btn.unsaved{background:#e80;border-color:#c60;animation:pulse 1.5s infinite}
+        @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,136,0,0.4)}50%{box-shadow:0 0 0 6px rgba(232,136,0,0)}}
+        #unsaved-indicator{color:#e80;font-weight:bold;margin-left:8px;font-size:13px;display:none}
+        #unsaved-indicator.visible{display:inline}
+    </style>
+</head>
+<body>
+    <h2>Anomaly Patterns</h2>
+    <div class="toolbar">
+        <button id="expand-all">▶ Expand All</button>
+        <button id="collapse-all">▼ Collapse All</button>
+        <button id="save-json" class="save-btn" title="Copy updated JSON to clipboard">📋 Copy JSON</button>
+        <span id="unsaved-indicator">⚠ Unsaved changes</span>
+        <span style="margin-left:16px;color:#888;font-size:13px">Double-click cell to edit / Click ✕ to delete row or group</span>
+    </div>
+    <table id="data-table"><thead><tr><th></th><th>Gcry</th><th>Spin</th><th>T C P</th><th>Classification</th><th>θ</th><th>Name</th><th>KGroup</th><th></th></tr></thead><tbody></tbody></table>
+    <script>
+        const tbody = document.querySelector('#data-table tbody');
+        let globalData = null;
+        let hasUnsavedChanges = false;
+
+        function markUnsaved(){
+            if (!hasUnsavedChanges) {
+                hasUnsavedChanges = true;
+                document.getElementById('save-json').classList.add('unsaved');
+                document.getElementById('unsaved-indicator').classList.add('visible');
+            }
+        }
+
+        function markSaved(){
+            hasUnsavedChanges = false;
+            document.getElementById('save-json').classList.remove('unsaved');
+            document.getElementById('unsaved-indicator').classList.remove('visible');
+        }
+
+        function renderKG(kg){
+            if (kg === undefined || kg === null) {
+                return '<span class="not-finished">not finished</span>';
+            }
+            if (Array.isArray(kg) && kg.length === 0) {
+                return '<span class="none-text">none</span>';
+            }
+            return '<span class="k-matrix">' + kg.map(r => '[' + r.join(',') + ']').join('<br>') + '</span>';
+        }
+
+        // Parse KGroup text back to array (e.g., "[[0,1],[1,0]]" → [[0,1],[1,0]])
+        function parseKG(text){
+            text = text.trim();
+            if (text === 'none' || text === '' || text === '[]') return [];
+            if (text === 'not finished') return undefined;
+            // Try JSON.parse first (for edited content that is JSON string)
+            try {
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed) && parsed.every(item => Array.isArray(item))) {
+                    return parsed;
+                }
+            } catch(e) {}
+            // Fallback: handle both HTML content (with <span>, <br>) and plain text
+            const tmp = document.createElement('div');
+            tmp.innerHTML = text;
+            const plainText = tmp.textContent || text;
+            // Split by lines, then extract all [...] per line
+            const lines = plainText.split(/[\n\r]+/).filter(l => l.trim());
+            const result = [];
+            for (const line of lines) {
+                const matches = line.matchAll(/\[([^\]]*)\]/g);
+                for (const m of matches) {
+                    const nums = m[1].split(',').map(s => {
+                        const n = Number(s.trim());
+                        return isNaN(n) ? 0 : n;
+                    });
+                    result.push(nums);
+                }
+            }
+            return result.length > 0 ? result : [];
+        }
+
+        // Parse theta values (comma-separated numbers or "trivial")
+        function parseTheta(text){
+            text = text.trim();
+            if (text === 'trivial' || text === '') return [];
+            return text.split(',').map(s => {
+                const n = Number(s.trim());
+                return isNaN(n) ? 1 : n;
+            });
+        }
+
+        // Parse comma-separated integers
+        function parseIntList(text){
+            text = text.trim();
+            if (text === '') return [];
+            return text.split(',').map(s => {
+                const n = parseInt(s.trim(), 10);
+                return isNaN(n) ? 0 : n;
+            });
+        }
+
+        // Render theta for display
+        function renderTheta(vals){
+            if (!vals || vals.length === 0) return '';
+            if (vals.every(v => v == 1)) return 'trivial';
+            return vals.join(',');
+        }
+
+        // Check if any AP in group has "not finished" KGroup
+        function hasNotFinished(aps){
+            if (!aps || aps.length === 0) return false;
+            return aps.some(ap => ap.KGroup === undefined || ap.KGroup === null);
+        }
+
+        // Render the summary-row KGroup indicator: show "not finished" in red if any AP has it
+        function renderSummaryKG(aps){
+            if (hasNotFinished(aps)) {
+                return '<span class="not-finished">not finished</span>';
+            }
+            return '';
+        }
+
+        // Update summary row KGroup indicator for a group
+        function updateSummaryKG(groupId, aps){
+            const summaryRow = document.querySelector('tr[data-group-summary="' + groupId + '"]');
+            if (!summaryRow) return;
+            // The KGroup cell is the 8th td (0-indexed:7) in the summary row
+            const kCell = summaryRow.querySelectorAll('td')[7];
+            if (kCell) {
+                kCell.innerHTML = renderSummaryKG(aps);
+            }
+        }
+        function getCellText(td){
+            const clone = td.cloneNode(true);
+            // Remove delete buttons and count badges
+            const toRemove = clone.querySelectorAll('.delete-btn, .delete-group-btn, .count-badge');
+            toRemove.forEach(el => el.remove());
+            return clone.textContent.trim();
+        }
+
+        // Edit handler: on blur, update globalData and sync DOM
+        function handleCellEdit(td){
+            const groupIdx = parseInt(td.getAttribute('data-group'));
+            const field = td.getAttribute('data-field');
+            const rowIdx = td.hasAttribute('data-row') ? parseInt(td.getAttribute('data-row')) : null;
+            const group = globalData[groupIdx];
+            const rawText = getCellText(td);
+
+            if (rowIdx !== null) {
+                // AP-level field
+                const ap = group.anomalypatterns[rowIdx];
+                if (field === 'name') {
+                    ap.name = rawText || '';
+                } else if (field === 'KGroup') {
+                    ap.KGroup = parseKG(rawText);
+                }
+                markUnsaved();
+                // Re-render this cell to show formatted KGroup
+                if (field === 'KGroup') {
+                    td.innerHTML = renderKG(ap.KGroup);
+                    updateSummaryKG('g' + groupIdx, group.anomalypatterns);
+                }
+            } else {
+                // Group-level field (summary row)
+                if (field === 'Gcry') {
+                    group.Gcry = rawText || '';
+                } else if (field === 'spin') {
+                    group.spin = parseInt(rawText, 10) || 0;
+                } else if (field === 'tenfold') {
+                    group.tenfold = parseIntList(rawText);
+                } else if (field === 'classification') {
+                    group.classification = parseIntList(rawText);
+                } else if (field === 'theta') {
+                    group.thetaValues = parseTheta(rawText);
+                }
+                markUnsaved();
+                // Sync all detail rows and summary row for this group
+                syncGroupDisplay(groupIdx);
+            }
+        }
+
+        // Sync all DOM cells for a group after group-level edit
+        function syncGroupDisplay(groupIdx){
+            const group = globalData[groupIdx];
+            const groupId = 'g' + groupIdx;
+            const spin = group.spin ?? '';
+            const ten = (group.tenfold || []).join(',');
+            const cls = (group.classification || []).join(',');
+            const theta = renderTheta(group.thetaValues);
+
+            // Update summary row cells
+            const summaryRow = tbody.querySelector('tr[data-group-summary="' + groupId + '"]');
+            if (summaryRow) {
+                const cells = summaryRow.querySelectorAll('td.editable');
+                if (cells.length >= 5) {
+                    cells[0].textContent = group.Gcry || '';
+                    cells[1].textContent = spin;
+                    cells[2].textContent = ten;
+                    cells[3].textContent = cls;
+                    cells[4].textContent = theta;
+                }
+            }
+
+            // Update detail row cells
+            const detailRows = tbody.querySelectorAll('tr[data-group="' + groupId + '"]');
+            detailRows.forEach(row => {
+                const cells = row.querySelectorAll('td.editable');
+                if (cells.length >= 5) {
+                    cells[0].textContent = group.Gcry || '';
+                    cells[1].textContent = spin;
+                    cells[2].textContent = ten;
+                    cells[3].textContent = cls;
+                    cells[4].textContent = theta;
+                }
+            });
+        }
+
+        // Inline edit: double-click to edit
+        tbody.addEventListener('dblclick', function(e){
+            const td = e.target.closest('td.editable');
+            if (!td) return;
+            if (td.getAttribute('contenteditable') === 'true') return;
+            const field = td.getAttribute('data-field');
+            // Save original text for cancel
+            td.setAttribute('data-original', td.innerHTML);
+            // For KGroup: show raw JSON array so user can edit the full list-of-lists
+            if (field === 'KGroup') {
+                const groupIdx = parseInt(td.getAttribute('data-group'));
+                const rowIdx = td.hasAttribute('data-row') ? parseInt(td.getAttribute('data-row')) : null;
+                if (rowIdx !== null && globalData && globalData[groupIdx]) {
+                    const ap = globalData[groupIdx].anomalypatterns[rowIdx];
+                    if (ap) {
+                        if (ap.KGroup !== undefined && ap.KGroup !== null) {
+                            td.textContent = JSON.stringify(ap.KGroup);
+                        } else if (ap.KGroup === undefined) {
+                            td.textContent = 'not finished';
+                        }
+                    }
+                }
+            }
+            td.setAttribute('contenteditable', 'true');
+            td.focus();
+            const range = document.createRange();
+            range.selectNodeContents(td);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        });
+
+        // Finish editing on blur
+        tbody.addEventListener('blur', function(e){
+            const td = e.target.closest('td[contenteditable="true"]');
+            if (!td) return;
+            td.removeAttribute('contenteditable');
+            // Process the edit
+            if (td.hasAttribute('data-field')) {
+                handleCellEdit(td);
+            }
+        }, true);
+
+        // Finish editing on Enter, cancel on Escape
+        tbody.addEventListener('keydown', function(e){
+            if (e.target.getAttribute('contenteditable') === 'true') {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.target.blur();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    const original = e.target.getAttribute('data-original');
+                    if (original !== null) {
+                        e.target.innerHTML = original;
+                    }
+                    e.target.removeAttribute('contenteditable');
+                    e.target.blur();
+                }
+            }
+        });
+
+        // Toggle group expand/collapse
+        function toggleGroup(groupId){
+            const rows = tbody.querySelectorAll('tr[data-group="' + groupId + '"]');
+            const toggleBtn = tbody.querySelector('.toggle-btn[data-group="' + groupId + '"]');
+            const isHidden = rows.length > 0 && rows[0].classList.contains('hidden');
+            rows.forEach(r => {
+                if (isHidden) {
+                    r.classList.remove('hidden');
+                } else {
+                    r.classList.add('hidden');
+                }
+            });
+            if (toggleBtn) {
+                toggleBtn.textContent = isHidden ? '▼' : '▶';
+            }
+        }
+
+        // Delete a single detail row
+        function deleteRow(groupId, rowIndex){
+            const rows = tbody.querySelectorAll('tr[data-group="' + groupId + '"][data-row="' + rowIndex + '"]');
+            rows.forEach(r => r.remove());
+            // Update globalData
+            const groupIdx = parseInt(groupId.substring(1));
+            if (globalData[groupIdx] && globalData[groupIdx].anomalypatterns) {
+                globalData[groupIdx].anomalypatterns.splice(rowIndex, 1);
+                // Re-index remaining detail rows
+                const remainingRows = tbody.querySelectorAll('tr[data-group="' + groupId + '"]');
+                remainingRows.forEach((r, i) => r.setAttribute('data-row', i));
+            }
+            markUnsaved();
+            updateGroupCount(groupId);
+            if (globalData[groupIdx] && globalData[groupIdx].anomalypatterns) {
+                updateSummaryKG(groupId, globalData[groupIdx].anomalypatterns);
+            }
+        }
+
+        // Delete an entire group
+        function deleteGroup(groupId){
+            const summaryRow = tbody.querySelector('tr[data-group-summary="' + groupId + '"]');
+            const detailRows = tbody.querySelectorAll('tr[data-group="' + groupId + '"]');
+            if (summaryRow) summaryRow.remove();
+            detailRows.forEach(r => r.remove());
+            // Update globalData
+            const groupIdx = parseInt(groupId.substring(1));
+            if (globalData[groupIdx]) {
+                globalData[groupIdx] = null; // mark as deleted
+            }
+            markUnsaved();
+        }
+
+        // Update the count badge on the summary row
+        function updateGroupCount(groupId){
+            const summaryRow = tbody.querySelector('tr[data-group-summary="' + groupId + '"]');
+            const detailRows = tbody.querySelectorAll('tr[data-group="' + groupId + '"]');
+            if (summaryRow) {
+                const badge = summaryRow.querySelector('.count-badge');
+                if (badge) {
+                    badge.textContent = '(' + detailRows.length + ')';
+                }
+            }
+            if (detailRows.length === 0 && summaryRow) {
+                summaryRow.remove();
+                const groupIdx = parseInt(groupId.substring(1));
+                if (globalData[groupIdx]) {
+                    globalData[groupIdx] = null;
+                }
+                markUnsaved();
+            }
+        }
+
+        // Global toggle functions
+        function expandAll(){
+            const allHidden = tbody.querySelectorAll('tr.detail-row.hidden');
+            allHidden.forEach(r => r.classList.remove('hidden'));
+            const allToggles = tbody.querySelectorAll('.toggle-btn');
+            allToggles.forEach(b => b.textContent = '▼');
+        }
+        function collapseAll(){
+            const allVisible = tbody.querySelectorAll('tr.detail-row:not(.hidden)');
+            allVisible.forEach(r => r.classList.add('hidden'));
+            const allToggles = tbody.querySelectorAll('.toggle-btn');
+            allToggles.forEach(b => b.textContent = '▶');
+        }
+
+        // Save JSON: copy updated data to clipboard
+        function saveJSON(){
+            // Filter out deleted groups
+            const cleanData = globalData.filter(g => g !== null);
+            const jsonStr = JSON.stringify(cleanData);
+            navigator.clipboard.writeText(jsonStr).then(() => {
+                const btn = document.getElementById('save-json');
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = '#4a9';
+                markSaved();
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 1500);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = jsonStr;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                const btn = document.getElementById('save-json');
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = '#4a9';
+                markSaved();
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 1500);
+            });
+        }
+
+        document.getElementById('expand-all').addEventListener('click', expandAll);
+        document.getElementById('collapse-all').addEventListener('click', collapseAll);
+        document.getElementById('save-json').addEventListener('click', saveJSON);
+
+        // Warn before leaving with unsaved changes
+        window.addEventListener('beforeunload', function(e){
+            if (hasUnsavedChanges) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+                return e.returnValue;
+            }
+        });
+
+        function renderTable(data){
+            let html='';
+            data.forEach((g, groupIdx)=>{
+                const spin = g.spin ?? '',
+                    ten = (g.tenfold || []).join(','),
+                    cls = (g.classification || []).join(',');
+                const theta = renderTheta(g.thetaValues);
+                const groupId = 'g' + groupIdx;
+                const aps = g.anomalypatterns || [];
+                const apCount = aps.length;
+
+                // Summary row
+                html += '<tr class="group-summary" data-group-summary="' + groupId + '">';
+                html += '<td><span class="toggle-btn" data-group="' + groupId + '" onclick="toggleGroup(\'' + groupId + '\')">▶</span></td>';
+                html += '<td class="editable" data-group="' + groupIdx + '" data-field="Gcry">' + (g.Gcry||'') + '</td>';
+                html += '<td class="editable" data-group="' + groupIdx + '" data-field="spin">' + spin + '</td>';
+                html += '<td class="editable" data-group="' + groupIdx + '" data-field="tenfold">' + ten + '</td>';
+                html += '<td class="editable" data-group="' + groupIdx + '" data-field="classification">' + cls + '</td>';
+                html += '<td class="editable" data-group="' + groupIdx + '" data-field="theta">' + theta + '</td>';
+                html += '<td><span class="count-badge">(' + apCount + ')</span></td>';
+                html += '<td>' + renderSummaryKG(aps) + '</td>';
+                html += '<td><span class="delete-group-btn" title="Delete entire group" onclick="deleteGroup(\'' + groupId + '\')">✕</span></td>';
+                html += '</tr>';
+
+                // Detail rows
+                aps.forEach((ap, apIdx)=>{
+                    html += '<tr class="detail-row hidden" data-group="' + groupId + '" data-row="' + apIdx + '">';
+                    html += '<td></td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="Gcry">' + (g.Gcry||'') + '</td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="spin">' + spin + '</td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="tenfold">' + ten + '</td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="classification">' + cls + '</td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="theta">' + theta + '</td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="name">' + (ap.name||'') + '</td>';
+                    html += '<td class="editable" data-group="' + groupIdx + '" data-row="' + apIdx + '" data-field="KGroup">' + renderKG(ap.KGroup) + '</td>';
+                    html += '<td><span class="delete-btn" title="Delete this row" onclick="deleteRow(\'' + groupId + '\',' + apIdx + ')">✕</span></td>';
+                    html += '</tr>';
+                });
+            });
+            tbody.innerHTML=html;
+        }
+
+        fetch('anomaly_patterns_data.json')
+            .then(r=>r.json())
+            .then(data=>{
+                globalData = data;
+                renderTable(data);
+            })
+            .catch(e=>{ tbody.innerHTML='<tr><td colspan="9">Failed to load data.</td></tr>'; });
+    </script>
+</body>
+</html>

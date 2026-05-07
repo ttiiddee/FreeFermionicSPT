@@ -1,0 +1,22 @@
+  
+  
+  [1XIndex[101X
+  
+  [2XGeneratorsOfCliffordAlgebra[102X, for IsTwistedGroupCliffordAlgebra 1.1-10 
+  [2XGeneratorsOfD0[102X, for IsRealZ2NDivisionAlgebra 1.2-3 
+  [2XGeneratorsOfGrading[102X, for IsRealZ2NDivisionAlgebra 1.2-4 
+  [2XGeneratorsOfGroup[102X, for IsTwistedGroupCliffordAlgebra 1.1-8 
+  [2XImaginaryUnit[102X, for IsTwistedGroupCliffordAlgebra 1.1-7 
+  [2XIsTwistedGroupCliffordAlgebra[102X, for IsAlgebraWithOne 1.1-1 
+  [2XRealZ2NDivisionAlgebra[102X, for IsInt, IsList, IsList 1.2-1 
+  [2XSeperationOfVariable[102X, for IsTwistedGroupCliffordAlgebra 1.1-6 
+  [2XSeperationOfVariableInfo[102X, for IsTwistedGroupCliffordAlgebra 1.1-5 
+  [2XSubalgebraBySubgroup[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 1.1-11 
+  [2XSymmetryInfo[102X, for IsTwistedGroupCliffordAlgebra 1.1-4 
+  [2XTwistedGroupAlgebraElement[102X, for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne 1.1-2 
+  [2XTwistedGroupCliffordAlgebra[102X, for IsRecord 1.1-3 
+  [2XUnderlyingGroup[102X, for IsTwistedGroupCliffordAlgebra 1.1-9 
+  [2XWhichRealZ2NGradedDivisionAlgebra[102X, for IsRealZ2NDivisionAlgebra 1.2-2 
+  
+  
+  -------------------------------------------------------
