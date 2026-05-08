@@ -16,12 +16,12 @@ DeclareCategoryCollections( "IsTwistedGroupCliffordAlgebraElementCollection" );
 #####################################################################
 # Algebra
 
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 DeclareCategory( "IsTwistedGroupCliffordAlgebra", IsAlgebraWithOne );
 
 # TwistedGroupAlgebraElement( A, g )
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A, g
 #! @Returns g as an element of A
 DeclareOperation( "TwistedGroupAlgebraElement", [ IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne ]);
@@ -40,7 +40,7 @@ DeclareOperation( "TwistedGroupCliffordAlgebraOp", [ IsRecord, IsRecord ] );
 # TwistedGroupCliffordAlgebra( symmetryinfo )
 # It uses the default base field, which is the RealDivisionAlgebra C (complex number) with complex conjugation.
 
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments symmetryinfo
 #! @Returns an algebra
 #! @Description `symmetryinfo` is a record with `G`, `omega`, `s`, `h`, `V` to be a group $G$, a 2-cocyle $\omega$, a group homomorphism $s:G \to \mathbb{Z}_2$ for antilinear symmetry, $h:G \to \mathbb{Z}_2$ for Z2-grading or antisymmetry, orthogonal representation $V$  (orthogonal under the attribute `OrthogonalBasis(V)` and it should has the attribute `SignatureOfMetric(V)` that is $p$ and $q$ for $Cl^{p,q}$).
@@ -61,7 +61,7 @@ DeclareOperation( "TwistedGroupCliffordGradedAlgebra",  [ IsRecord ] );
 # SymmetryInfo( A )
 # A is a TwistedGroupCliffordAlgebra.
 # SymmetryInfo has G, omega, s, h, V, basisV to be group, 2-cocyle and 1-cocycle, Z2-grading, orthogonal representation (under the attribute OrthogonalBasis(V) is orthogonal).
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns a record
 #! @Description It returns the symmetry info of A.
@@ -74,7 +74,7 @@ DeclareAttribute( "FieldInfo", IsTwistedGroupCliffordAlgebra );
 
 # SeperationOfVariableInfo( A )
 # It returns the SymmetryInfo used to construct SeperationOfVariable.
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns a record
 #! @Description It returns the `SymmetryInfo` used to construct `SeperationOfVariable`.
@@ -83,20 +83,20 @@ DeclareAttribute( "SeperationOfVariableInfo", IsTwistedGroupCliffordAlgebra );
 # SeperationOfVariable( A )
 # It returns the isomorphism from A to the seperation of Variable algebra B.
 # You can use InverseGeneralMapping to get the inverse.
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns an algebra isomorphism
 #! @Description It returns the isomorphism from `A` to the seperation of variable algebra `B`. You can use `InverseGeneralMapping` to get the inverse.
 DeclareAttribute( "SeperationOfVariable", IsTwistedGroupCliffordAlgebra );
 
 # When the base field is RealDivisionAlgebra(2), it returns the imaginary unit of the base field.
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns the imaginary unit $i$.
 DeclareAttribute( "ImaginaryUnit", IsTwistedGroupCliffordAlgebra );
 
 # GeneratorsOfGroup( A )
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns an list of algebra elements of `A` that corresponds to the underlying group $G$.
 DeclareAttribute( "GeneratorsOfGroup", IsTwistedGroupCliffordAlgebra );
@@ -104,14 +104,14 @@ DeclareAttribute( "GeneratorsOfGroup", IsTwistedGroupCliffordAlgebra );
 # This is just RealDivisoinAlgebra[2].
 DeclareAttribute( "NumberFieldOfTwistedGroupAlgebra", IsTwistedGroupCliffordAlgebra );
 
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns the underlying group $G$.
 DeclareAttribute( "UnderlyingGroup", IsTwistedGroupCliffordAlgebra );
 
 # Attributes
 # It returns e1..ep and f1..fq. When p = 0 and q = 0, it returns [].
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A
 #! @Returns The generators of Clifford algebra, i.e. $e_1\dots e_p\tilde{e}_1\dots \tilde{e}_q$.
 DeclareAttribute( "GeneratorsOfCliffordAlgebra", IsTwistedGroupCliffordAlgebra );
@@ -127,7 +127,7 @@ DeclareAttribute( "DirectSumComponents", IsTwistedGroupCliffordAlgebra );
 # It returns the algebra that only contains group elements in H.
 # Caution: We only restrict s, h and V to H. omega is the same as A.
 # Imaginary unit is in it.
-#! @ChapterInfo Algebras in Free Fermionic Syetems, TwistedGroupCliffordAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `TwistedGroupCliffordAlgebra`
 #! @Arguments A, H
 #! @Returns The restriction of `A` to the subalgebra determined by the subgroup $H$.
 DeclareOperation( "SubalgebraBySubgroup", [ IsTwistedGroupCliffordAlgebra, IsGroup ] );

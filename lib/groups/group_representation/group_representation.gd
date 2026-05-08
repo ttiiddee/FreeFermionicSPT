@@ -71,6 +71,10 @@ DeclareAttribute( "SimpleModules", IsAlgebra );
 
 # Z2WedderburnDecomposition( A )
 # A is an algebra with some kinds of Z2-grading. It returns a list of irreps.
+#! @ChapterInfo Representations, $\mathbb{Z}_2$-graded Wedderburn-Artin Decompositions
+#! @Arguments A
+#! @Returns a list of algebra homomorphisms
+#! @Description This is the $\mathbb{Z}_2$-graded Wedderburn-Artin decomposition of $A_{\mathrm{sym}}^{(V,Q)}$.
 DeclareAttribute( "Z2WedderburnDecomposition", IsAlgebra );
 
 ############################################################
@@ -89,10 +93,22 @@ DeclareAttribute( "Z2Z2WADecompOfUnderlyingTwistedGroupAlgebra", IsTwistedGroupC
 
 # It returns rec(D := D, dim := dim, matrixgrading := matrixgrading, isomorphism := isomorphism).
 # D is a Z2-graded division algebra, dim is the dimension of the WA component, matrixgrading is a list of grading elements with length equal to dim, isomorphism is the isomorphism from the Z2xZ2-graded division algebra to a simple Z2-graded algebra.
+#! @BeginGroup `Z2WADecompOfUnderlyingTwistedGroupAlgebra`
+#! @ChapterInfo Representations, $\mathbb{Z}_2$-graded Wedderburn-Artin Decompositions
+#! @Arguments A
+#! @Description There is an isomorphism $A_{\mathrm{sym}}^{(V,Q)}\cong Cl_Q\hat{\otimes}_{\mathbb{R}}\mathbb{C}[G,\omega',s]$. This is the $\mathbb{Z}_2$-graded Wedderburn-Artin decomposition of $\mathbb{C}[G,\omega',s]$.
+#! The `Info` returns a list of `rec(D := D, dim := dim, matrixgrading := matrixgrading, isomorphism := isomorphism)`.
+#! `D` is a $\mathbb{Z}_2$-graded division algebra, `dim` is the dimension of the WA component, `matrixgrading` is a list of grading elements with length equal to `dim`, `isomorphism` is the isomorphism from the $\mathbb{Z}_2\times \mathbb{Z}_2$-graded division algebra to a simple $\mathbb{Z}_2$-graded algebra.
 DeclareAttribute( "Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo", IsTwistedGroupCliffordAlgebra );
-
+#! @ChapterInfo Representations, $\mathbb{Z}_2$-graded Wedderburn-Artin Decompositions
+#! @Arguments A
 DeclareAttribute( "Z2WADecompOfUnderlyingTwistedGroupAlgebra", IsTwistedGroupCliffordAlgebra );
+#! @EndGroup
 
+#! @ChapterInfo Representations, $\mathbb{Z}_2$-graded Wedderburn-Artin Decompositions
+#! @Arguments rho, f
+#! @Returns an element in $\mathbb{C}[G,\omega',s]$
+#! @Description `rho` must be a WA component of $\mathbb{C}[G,\omega',s]$. It returns the inverse image of `f`, where `f` is an element in `Range(rho)`, and we obtain an element in $\mathbb{C}[G,\omega',s]$.
 DeclareOperation( "PhiInverse", [ IsAlgebraHomomorphism, IsMatrix ] );
 
 # Toolkits( A, a )
@@ -111,6 +127,10 @@ DeclareOperation( "PhiInverse", [ IsAlgebraHomomorphism, IsMatrix ] );
 DeclareOperation( "Toolkits", [ IsTwistedGroupAlgebra, IsGroupHomomorphism ] );
 
 # This is used to install the grading of graded matrix algebra, which is a list of group elements in Gr.
+#! @ChapterInfo Representations, $\mathbb{Z}_2$-graded Wedderburn-Artin Decompositions
+#! @Arguments matalg
+#! @Returns a list of group elements in $\mathbb{Z}_2$
+#! @Description It returns the list of group elements in $\mathbb{Z}_2$ that corresponds to the grading of the $\mathbb{Z}_2$-graded matrix algebra `matalg`, i.e. $\bar{c}=(c_1,\dots,c_d)\in \mathbb{Z}_2^d$ in $M_d(A)(\bar{c})$.
 DeclareAttribute( "MatrixGrading", IsAlgebraWithOne );
 
 # This is used to install the grading of graded modules, which is a list of group elements in Gr.

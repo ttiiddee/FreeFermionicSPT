@@ -6,79 +6,436 @@ entries :=
 [ [ "Title page", "0.0", [ 0, 0, 0 ], 1,, "title page", "X7D2C85EC87DD46E5" ],
   [ "Table of Contents", "0.0-1", [ 0, 0, 1 ], 23,, "table of contents", 
       "X8537FEB07AF2BEC8" ], 
+  [ "\033[1X\033[33X\033[0;-2YIntroduction\033[133X\033[101X", "1", 
+      [ 1, 0, 0 ], 1,, "introduction", "X7DFB63A97E67C0A1" ], 
+  [ "\033[1X\033[33X\033[0;-2YStart Up\033[133X\033[101X", "1.1", 
+      [ 1, 1, 0 ], 4,, "start up", "X81E645747A9F9AFA" ], 
+  [ "\033[1X\033[33X\033[0;-2YA Short Tutorial\033[133X\033[101X", "1.2", 
+      [ 1, 2, 0 ], 26,, "a short tutorial", "X799B7E607E96D15F" ], 
   [ 
       "\033[1X\033[33X\033[0;-2YAlgebras in Free Fermionic Syetems\033[133X\033[1\
-01X", "1", [ 1, 0, 0 ], 1,, "algebras in free fermionic syetems", 
+01X", "2", [ 2, 0, 0 ], 1,, "algebras in free fermionic syetems", 
       "X7DDC78CB7F8263BB" ], 
-  [ "\033[1X\033[33X\033[0;-2YTwistedGroupCliffordAlgebra\033[133X\033[101X", 
-      "1.1", [ 1, 1, 0 ], 4,, "twistedgroupcliffordalgebra", 
-      "X851B134D82D2EE7A" ], 
-  [ "\033[1X\033[33X\033[0;-2YRealZ2NDivisionAlgebra\033[133X\033[101X", 
-      "1.2", [ 1, 2, 0 ], 80,, "realz2ndivisionalgebra", "X85D9E1407F2555A0" ]
-    , [ "\033[1X\033[33X\033[0;-2YRepresentations\033[133X\033[101X", "2", 
-      [ 2, 0, 0 ], 1,, "representations", "X7EABCC537D3BC549" ], 
-  [ "\033[1X\033[33X\033[0;-2YAnomaly Patterns\033[133X\033[101X", "3", 
-      [ 3, 0, 0 ], 1,, "anomaly patterns", "X7D8DE0E0790D6654" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XTwistedGroupCliffordAlgebra\033[110X\033[\
+101X\027\033[1X\027\033[133X\033[101X", "2.1", [ 2, 1, 0 ], 4,, 
+      "twistedgroupcliffordalgebra", "X851B134D82D2EE7A" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XRealZ2NDivisionAlgebra\033[110X\033[101X\\
+027\033[1X\027\033[133X\033[101X", "2.2", [ 2, 2, 0 ], 88,, 
+      "realz2ndivisionalgebra", "X85D9E1407F2555A0" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XStandardGCochain\033[110X\033[101X\027\\
+033[1X\027\033[133X\033[101X", "2.3", [ 2, 3, 0 ], 127,, "standardgcochain", 
+      "X85EB1F2380057DA1" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XLeftTwistedGroupAlgebraModule\033[110X\\
+033[101X\027\033[1X\027\033[133X\033[101X", "2.4", [ 2, 4, 0 ], 180,, 
+      "lefttwistedgroupalgebramodule", "X8051A4137CC147D4" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XCrystallinePointGroup\033[110X\033[101X\\
+027\033[1X\027\033[133X\033[101X", "2.5", [ 2, 5, 0 ], 248,, 
+      "crystallinepointgroup", "X821BCC937AA23A0B" ], 
+  [ "\033[1X\033[33X\033[0;-2YRepresentations\033[133X\033[101X", "3", 
+      [ 3, 0, 0 ], 1,, "representations", "X7EABCC537D3BC549" ], 
+  [ "\033[1X\033[33X\033[0;-2YClassifications\033[133X\033[101X", "3.1", 
+      [ 3, 1, 0 ], 4,, "classifications", "X7ACB9C5D873F71EE" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[23X\\mathbb{Z} 2\033[123X\033[101X\027\033[1\
+X\027-graded Wedderburn-Artin Decompositions\033[133X\033[101X", "3.2", 
+      [ 3, 2, 0 ], 42,, "mathbb{z} 2-graded wedderburn-artin decompositions", 
+      "X79550C6C7E20F2B5" ], 
+  [ "\033[1X\033[33X\033[0;-2YAnomaly Patterns\033[133X\033[101X", "4", 
+      [ 4, 0, 0 ], 1,, "anomaly patterns", "X7D8DE0E0790D6654" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XAnomalyPattern\033[110X\033[101X\027\033[\
+1X\027\033[133X\033[101X", "4.1", [ 4, 1, 0 ], 7,, "anomalypattern", 
+      "X7BC1011E8037A8D3" ], 
+  [ 
+      "\033[1X\033[33X\033[0;-2Y\033[10XAnomalyPatterns\033[110X\033[101X\027\\
+033[1X\027\033[133X\033[101X", "4.2", [ 4, 2, 0 ], 25,, "anomalypatterns", 
+      "X8600C9EC7B4486A9" ], 
+  [ "\033[1X\033[33X\033[0;-2YComputation\033[133X\033[101X", "4.3", 
+      [ 4, 3, 0 ], 64,, "computation", "X8348BA867D692703" ], 
   [ "Index", "ind", [ "Ind", 0, 0 ], 1,, "index", "X83A0356F839C696F" ], 
   [ "\033[2XIsTwistedGroupCliffordAlgebra\033[102X for IsAlgebraWithOne", 
-      "1.1-1", [ 1, 1, 1 ], 9,, 
+      "2.1-1", [ 2, 1, 1 ], 9,, 
       "istwistedgroupcliffordalgebra for isalgebrawithone", 
       "X8524318B803B15D2" ], 
   [ 
       "\033[2XTwistedGroupAlgebraElement\033[102X for IsTwistedGroupCliffordAlgeb\
 ra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne", 
-      "1.1-2", [ 1, 1, 2 ], 14,, 
+      "2.1-2", [ 2, 1, 2 ], 14,, 
       "twistedgroupalgebraelement for istwistedgroupcliffordalgebra ismultipli\
 cativeelementwithinverse and ismultiplicativeelementwithone", 
       "X7F0E60AD81CE48A1" ], 
-  [ "\033[2XTwistedGroupCliffordAlgebra\033[102X for IsRecord", "1.1-3", 
-      [ 1, 1, 3 ], 19,, "twistedgroupcliffordalgebra for isrecord", 
+  [ "\033[2XTwistedGroupCliffordAlgebra\033[102X for IsRecord", "2.1-3", 
+      [ 2, 1, 3 ], 19,, "twistedgroupcliffordalgebra for isrecord", 
       "X873582768216AB0C" ], 
   [ "\033[2XSymmetryInfo\033[102X for IsTwistedGroupCliffordAlgebra", 
-      "1.1-4", [ 1, 1, 4 ], 30,, 
+      "2.1-4", [ 2, 1, 4 ], 30,, 
       "symmetryinfo for istwistedgroupcliffordalgebra", "X868EFDF07F1A5EDE" ],
   [ "\033[2XSeperationOfVariableInfo\033[102X for IsTwistedGroupCliffordAlgebr\
-a", "1.1-5", [ 1, 1, 5 ], 37,, 
+a", "2.1-5", [ 2, 1, 5 ], 37,, 
       "seperationofvariableinfo for istwistedgroupcliffordalgebra", 
       "X80E535C47CF6D505" ], 
   [ "\033[2XSeperationOfVariable\033[102X for IsTwistedGroupCliffordAlgebra", 
-      "1.1-6", [ 1, 1, 6 ], 44,, 
+      "2.1-6", [ 2, 1, 6 ], 44,, 
       "seperationofvariable for istwistedgroupcliffordalgebra", 
       "X7DCAC5307F01EF8F" ], 
   [ "\033[2XImaginaryUnit\033[102X for IsTwistedGroupCliffordAlgebra", 
-      "1.1-7", [ 1, 1, 7 ], 52,, 
+      "2.1-7", [ 2, 1, 7 ], 52,, 
       "imaginaryunit for istwistedgroupcliffordalgebra", "X80FDD6117FB5F459" ]
     , 
   [ "\033[2XGeneratorsOfGroup\033[102X for IsTwistedGroupCliffordAlgebra", 
-      "1.1-8", [ 1, 1, 8 ], 57,, 
+      "2.1-8", [ 2, 1, 8 ], 57,, 
       "generatorsofgroup for istwistedgroupcliffordalgebra", 
       "X87949B068668ADD7" ], 
   [ "\033[2XUnderlyingGroup\033[102X for IsTwistedGroupCliffordAlgebra", 
-      "1.1-9", [ 1, 1, 9 ], 63,, 
+      "2.1-9", [ 2, 1, 9 ], 63,, 
       "underlyinggroup for istwistedgroupcliffordalgebra", 
       "X851596347D58697E" ], 
   [ 
       "\033[2XGeneratorsOfCliffordAlgebra\033[102X for IsTwistedGroupCliffordAlge\
-bra", "1.1-10", [ 1, 1, 10 ], 68,, 
+bra", "2.1-10", [ 2, 1, 10 ], 68,, 
       "generatorsofcliffordalgebra for istwistedgroupcliffordalgebra", 
       "X7C90B4127C317DE0" ], 
   [ 
       "\033[2XSubalgebraBySubgroup\033[102X for IsTwistedGroupCliffordAlgebra, Is\
-Group", "1.1-11", [ 1, 1, 11 ], 74,, 
+Group", "2.1-11", [ 2, 1, 11 ], 74,, 
       "subalgebrabysubgroup for istwistedgroupcliffordalgebra isgroup", 
       "X85B228257854D026" ], 
+  [ 
+      "\033[2XTenfoldSymmetryInfo\033[102X for IsCrystallinePointGroup, IsList, I\
+sInt, IsGroupHomomorphism", "2.1-12", [ 2, 1, 12 ], 80,, 
+      "tenfoldsymmetryinfo for iscrystallinepointgroup islist isint isgrouphom\
+omorphism", "X84DA9C1F7BA7831B" ], 
+  [ 
+      "\033[2XTenfoldSymmetryInfo\033[102X for IsCrystallinePointGroup, IsList, I\
+sInt", "2.1-12", [ 2, 1, 12 ], 80,, 
+      "tenfoldsymmetryinfo for iscrystallinepointgroup islist isint", 
+      "X84DA9C1F7BA7831B" ], 
+  [ 
+      "\033[2XTenfoldSymmetryInfo\033[102X for IsCrystallinePointGroup, IsList, I\
+sGroupHomomorphism", "2.1-12", [ 2, 1, 12 ], 80,, 
+      "tenfoldsymmetryinfo for iscrystallinepointgroup islist isgrouphomomorph\
+ism", "X84DA9C1F7BA7831B" ], 
+  [ "\033[2XTenfoldSymmetryInfo\033[102X for IsCrystallinePointGroup, IsList",
+      "2.1-12", [ 2, 1, 12 ], 80,, 
+      "tenfoldsymmetryinfo for iscrystallinepointgroup islist", 
+      "X84DA9C1F7BA7831B" ], 
   [ "\033[2XRealZ2NDivisionAlgebra\033[102X for IsInt, IsList, IsList", 
-      "1.2-1", [ 1, 2, 1 ], 85,, 
+      "2.2-1", [ 2, 2, 1 ], 93,, 
       "realz2ndivisionalgebra for isint islist islist", "X8240B52080FAAF97" ],
   [ "\033[2XWhichRealZ2NGradedDivisionAlgebra\033[102X for IsRealZ2NDivisionAl\
-gebra", "1.2-2", [ 1, 2, 2 ], 104,, 
+gebra", "2.2-2", [ 2, 2, 2 ], 112,, 
       "whichrealz2ngradeddivisionalgebra for isrealz2ndivisionalgebra", 
       "X839DAB35814DF6D9" ], 
-  [ "\033[2XGeneratorsOfD0\033[102X for IsRealZ2NDivisionAlgebra", "1.2-3", 
-      [ 1, 2, 3 ], 109,, "generatorsofd0 for isrealz2ndivisionalgebra", 
+  [ "\033[2XGeneratorsOfD0\033[102X for IsRealZ2NDivisionAlgebra", "2.2-3", 
+      [ 2, 2, 3 ], 117,, "generatorsofd0 for isrealz2ndivisionalgebra", 
       "X7CD6AE0A867839D6" ], 
   [ "\033[2XGeneratorsOfGrading\033[102X for IsRealZ2NDivisionAlgebra", 
-      "1.2-4", [ 1, 2, 4 ], 114,, 
+      "2.2-4", [ 2, 2, 4 ], 122,, 
       "generatorsofgrading for isrealz2ndivisionalgebra", "X7C7927797B3EBB47" 
-     ] ]
+     ], 
+  [ 
+      "\033[2XIsStandardGCochain\033[102X for IsAdditiveElementWithInverse and Is\
+AdditiveElementWithZero", "2.3-1", [ 2, 3, 1 ], 133,, 
+      "isstandardgcochain for isadditiveelementwithinverse and isadditiveeleme\
+ntwithzero", "X7A4F8B3C7B2ECE32" ], 
+  [ "\033[2XIsMultiplicativeStandardGCochain\033[102X for IsStandardGCochain",
+      "2.3-2", [ 2, 3, 2 ], 138,, 
+      "ismultiplicativestandardgcochain for isstandardgcochain", 
+      "X83BEB0BE8281C51A" ], 
+  [ 
+      "\033[2XStandardGCochain\033[102X for IsGroup, IsGroupHomomorphism, IsFunct\
+ion, IsInt, IsInt", "2.3-3", [ 2, 3, 3 ], 145,, 
+      "standardgcochain for isgroup isgrouphomomorphism isfunction isint isint\
+", "X83D3ED428738EC8F" ], 
+  [ "\033[2XStandardGCochain\033[102X for IsGroup, IsFunction, IsInt, IsInt", 
+      "2.3-3", [ 2, 3, 3 ], 145,, 
+      "standardgcochain for isgroup isfunction isint isint", 
+      "X83D3ED428738EC8F" ], 
+  [ 
+      "\033[2XStandardGCochain\033[102X for IsFunction, IsStandardGCochain, IsInt\
+", "2.3-3", [ 2, 3, 3 ], 145,, 
+      "standardgcochain for isfunction isstandardgcochain isint", 
+      "X83D3ED428738EC8F" ], 
+  [ 
+      "\033[2XStandardGCochainCached\033[102X for IsGroup, IsGroupHomomorphism, I\
+sFunction, IsInt, IsInt", "2.3-4", [ 2, 3, 4 ], 158,, 
+      "standardgcochaincached for isgroup isgrouphomomorphism isfunction isint\
+ isint", "X7972D2837AC91EDB" ], 
+  [ 
+      "\033[2XStandardGCochainCached\033[102X for IsGroup, IsFunction, IsInt, IsI\
+nt", "2.3-4", [ 2, 3, 4 ], 158,, 
+      "standardgcochaincached for isgroup isfunction isint isint", 
+      "X7972D2837AC91EDB" ], 
+  [ 
+      "\033[2XStandardGCochainCached\033[102X for IsFunction, IsStandardGCochain,\
+ IsInt", "2.3-4", [ 2, 3, 4 ], 158,, 
+      "standardgcochaincached for isfunction isstandardgcochain isint", 
+      "X7972D2837AC91EDB" ], 
+  [ 
+      "\033[2XStandardGCochainCached\033[102X for IsStandardGCochain and IsStanda\
+rdGCochainRep", "2.3-4", [ 2, 3, 4 ], 158,, 
+      "standardgcochaincached for isstandardgcochain and isstandardgcochainrep\
+", "X7972D2837AC91EDB" ], 
+  [ 
+      "\033[2XCoefficient\033[102X for IsStandardGCochain and IsStandardGCochainR\
+ep", "2.3-5", [ 2, 3, 5 ], 170,, 
+      "coefficient for isstandardgcochain and isstandardgcochainrep", 
+      "X78EF8D887C7625CF" ], 
+  [ 
+      "\033[2XCupProduct\033[102X for IsStandardGCochain and IsStandardGCochainRe\
+p, IsStandardGCochain and IsStandardGCochainRep", "2.3-6", [ 2, 3, 6 ], 175,, 
+      "cupproduct for isstandardgcochain and isstandardgcochainrep isstandardg\
+cochain and isstandardgcochainrep", "X874F0AFD782C6086" ], 
+  [ 
+      "\033[2XIsLeftTwistedGroupAlgebraModule\033[102X for IsAlgebraModule and Is\
+LeftAlgebraModuleElementCollection", "2.4-1", [ 2, 4, 1 ], 183,, 
+      "islefttwistedgroupalgebramodule for isalgebramodule and isleftalgebramo\
+duleelementcollection", "X7FC34C037FF5AC1A" ], 
+  [ 
+      "\033[2XLeftTwistedGroupAlgebraModule\033[102X for IsTwistedGroupAlgebra, I\
+sFunction, IsVectorSpace", "2.4-2", [ 2, 4, 2 ], 188,, 
+      "lefttwistedgroupalgebramodule for istwistedgroupalgebra isfunction isve\
+ctorspace", "X83A6F4567E9EF293" ], 
+  [ 
+      "\033[2XLeftTwistedGroupAlgebraModule\033[102X for IsTwistedGroupAlgebra, I\
+sList, IsList", "2.4-2", [ 2, 4, 2 ], 188,, 
+      "lefttwistedgroupalgebramodule for istwistedgroupalgebra islist islist",
+      "X83A6F4567E9EF293" ], 
+  [ 
+      "\033[2XLeftTwistedGroupAlgebraModuleNC\033[102X for IsTwistedGroupAlgebra,\
+ IsList, IsList", "2.4-2", [ 2, 4, 2 ], 188,, 
+      "lefttwistedgroupalgebramodulenc for istwistedgroupalgebra islist islist\
+", "X83A6F4567E9EF293" ], 
+  [ 
+      "\033[2XLeftGroupAlgebraModule\033[102X for IsField, IsGroup, IsList, IsLis\
+t", "2.4-2", [ 2, 4, 2 ], 188,, 
+      "leftgroupalgebramodule for isfield isgroup islist islist", 
+      "X83A6F4567E9EF293" ], 
+  [ 
+      "\033[2XLeftGroupAlgebraModuleNC\033[102X for IsField, IsGroup, IsList, IsL\
+ist", "2.4-2", [ 2, 4, 2 ], 188,, 
+      "leftgroupalgebramodulenc for isfield isgroup islist islist", 
+      "X83A6F4567E9EF293" ], 
+  [ 
+      "\033[2XLeftTrivialGroupAlgebraModule\033[102X for IsTwistedGroupAlgebra, I\
+sInt", "2.4-2", [ 2, 4, 2 ], 188,, 
+      "lefttrivialgroupalgebramodule for istwistedgroupalgebra isint", 
+      "X83A6F4567E9EF293" ], 
+  [ 
+      "\033[2XLeftTrivialGroupAlgebraModule\033[102X for IsField, IsGroup, IsInt"
+        , "2.4-2", [ 2, 4, 2 ], 188,, 
+      "lefttrivialgroupalgebramodule for isfield isgroup isint", 
+      "X83A6F4567E9EF293" ], 
+  [ "\033[2XOrthogonalBasis\033[102X for IsLeftTwistedGroupAlgebraModule", 
+      "2.4-3", [ 2, 4, 3 ], 211,, 
+      "orthogonalbasis for islefttwistedgroupalgebramodule", 
+      "X84D402217BCA1DAA" ], 
+  [ "\033[2XSignatureOfMetric\033[102X for IsLeftTwistedGroupAlgebraModule", 
+      "2.4-4", [ 2, 4, 4 ], 216,, 
+      "signatureofmetric for islefttwistedgroupalgebramodule", 
+      "X8261A47F7ED36D7A" ], 
+  [ 
+      "\033[2XStabilizerOfVector\033[102X for IsLeftTwistedGroupAlgebraModule, Is\
+Vector", "2.4-5", [ 2, 4, 5 ], 223,, 
+      "stabilizerofvector for islefttwistedgroupalgebramodule isvector", 
+      "X7ABA23847BF4A78F" ], 
+  [ "\033[2XRealSpaceModule\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "2.4-6", [ 2, 4, 6 ], 228,, 
+      "realspacemodule for istwistedgroupcliffordalgebra", 
+      "X8546912F7A298F68" ], 
+  [ 
+      "\033[2XFermionic2Cocycle\033[102X for IsLeftTwistedGroupAlgebraModule and \
+HasSignatureOfMetric and HasOrthogonalBasis", "2.4-7", [ 2, 4, 7 ], 237,, 
+      "fermionic2cocycle for islefttwistedgroupalgebramodule and hassignatureo\
+fmetric and hasorthogonalbasis", "X8590F8EF79B583E2" ], 
+  [ 
+      "\033[2XFermionic2CocycleCached\033[102X for IsLeftTwistedGroupAlgebraModul\
+e and HasSignatureOfMetric and HasOrthogonalBasis", "2.4-7", [ 2, 4, 7 ], 237,
+      , 
+      "fermionic2cocyclecached for islefttwistedgroupalgebramodule and hassign\
+atureofmetric and hasorthogonalbasis", "X8590F8EF79B583E2" ], 
+  [ "\033[2XNamesOfGenerators\033[102X for IsCrystallinePointGroup", "2.5-1", 
+      [ 2, 5, 1 ], 251,, "namesofgenerators for iscrystallinepointgroup", 
+      "X8294D3D78423BCA1" ], 
+  [ "\033[2XCanonicalModule\033[102X for IsCrystallinePointGroup", "2.5-2", 
+      [ 2, 5, 2 ], 256,, "canonicalmodule for iscrystallinepointgroup", 
+      "X82D40DA67C7703A9" ], 
+  [ "\033[2XSchoenfliesName\033[102X for IsCrystallinePointGroup", "2.5-3", 
+      [ 2, 5, 3 ], 261,, "schoenfliesname for iscrystallinepointgroup", 
+      "X80851F237B1BE99F" ], 
+  [ "\033[2XCrystallinePointGroupCn\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupcn for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupSn\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupsn for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupCnh\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupcnh for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupCnv\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupcnv for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupDn\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupdn for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupDnh\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupdnh for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupDnd\033[102X for IsInt", "2.5-4", 
+      [ 2, 5, 4 ], 266,, "crystallinepointgroupdnd for isint", 
+      "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupT\033[102X", "2.5-4", [ 2, 5, 4 ], 266,, 
+      "crystallinepointgroupt", "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupTh\033[102X", "2.5-4", [ 2, 5, 4 ], 266,, 
+      "crystallinepointgroupth", "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupTd\033[102X", "2.5-4", [ 2, 5, 4 ], 266,, 
+      "crystallinepointgrouptd", "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupO\033[102X", "2.5-4", [ 2, 5, 4 ], 266,, 
+      "crystallinepointgroupo", "X782E975281B5DA1E" ], 
+  [ "\033[2XCrystallinePointGroupOh\033[102X", "2.5-4", [ 2, 5, 4 ], 266,, 
+      "crystallinepointgroupoh", "X782E975281B5DA1E" ], 
+  [ "\033[2XClassificationInfo\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "3.1-1", [ 3, 1, 1 ], 7,, 
+      "classificationinfo for istwistedgroupcliffordalgebra", 
+      "X82E9DA34872A3196" ], 
+  [ "\033[2XClassification\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "3.1-1", [ 3, 1, 1 ], 7,, 
+      "classification for istwistedgroupcliffordalgebra", "X82E9DA34872A3196" 
+     ], 
+  [ 
+      "\033[2XClassificationSymmetryClass\033[102X for IsTwistedGroupCliffordAlge\
+bra", "3.1-1", [ 3, 1, 1 ], 7,, 
+      "classificationsymmetryclass for istwistedgroupcliffordalgebra", 
+      "X82E9DA34872A3196" ], 
+  [ 
+      "\033[2XClassificationOfSubgroupInfo\033[102X for IsTwistedGroupCliffordAlg\
+ebra, IsGroup", "3.1-2", [ 3, 1, 2 ], 20,, 
+      "classificationofsubgroupinfo for istwistedgroupcliffordalgebra isgroup"
+        , "X7837845A7EE1BAAA" ], 
+  [ 
+      "\033[2XClassificationOfSubgroup\033[102X for IsTwistedGroupCliffordAlgebra\
+, IsGroup", "3.1-2", [ 3, 1, 2 ], 20,, 
+      "classificationofsubgroup for istwistedgroupcliffordalgebra isgroup", 
+      "X7837845A7EE1BAAA" ], 
+  [ 
+      "\033[2XClassificationOfMoreSphereInfo\033[102X for IsTwistedGroupCliffordA\
+lgebra, IsLeftTwistedGroupAlgebraModule", "3.1-3", [ 3, 1, 3 ], 31,, 
+      "classificationofmoresphereinfo for istwistedgroupcliffordalgebra isleft\
+twistedgroupalgebramodule", "X8392A8BF83ADBF44" ], 
+  [ 
+      "\033[2XClassificationOfMoreSphere\033[102X for IsTwistedGroupCliffordAlgeb\
+ra, IsLeftTwistedGroupAlgebraModule", "3.1-3", [ 3, 1, 3 ], 31,, 
+      "classificationofmoresphere for istwistedgroupcliffordalgebra islefttwis\
+tedgroupalgebramodule", "X8392A8BF83ADBF44" ], 
+  [ "\033[2XZ2WedderburnDecomposition\033[102X for IsAlgebra", "3.2-1", 
+      [ 3, 2, 1 ], 45,, "z2wedderburndecomposition for isalgebra", 
+      "X791B723A7C4E2D3A" ], 
+  [ 
+      "\033[2XZ2WADecompOfUnderlyingTwistedGroupAlgebraInfo\033[102X for IsTwiste\
+dGroupCliffordAlgebra", "3.2-2", [ 3, 2, 2 ], 53,, 
+      "z2wadecompofunderlyingtwistedgroupalgebrainfo for istwistedgroupcliffor\
+dalgebra", "X829CB08D835EB145" ], 
+  [ 
+      "\033[2XZ2WADecompOfUnderlyingTwistedGroupAlgebra\033[102X for IsTwistedGro\
+upCliffordAlgebra", "3.2-2", [ 3, 2, 2 ], 53,, 
+      "z2wadecompofunderlyingtwistedgroupalgebra for istwistedgroupcliffordalg\
+ebra", "X829CB08D835EB145" ], 
+  [ "\033[2XPhiInverse\033[102X for IsAlgebraHomomorphism, IsMatrix", 
+      "3.2-3", [ 3, 2, 3 ], 69,, 
+      "phiinverse for isalgebrahomomorphism ismatrix", "X8719E43A7D409080" ], 
+  [ "\033[2XMatrixGrading\033[102X for IsAlgebraWithOne", "3.2-4", 
+      [ 3, 2, 4 ], 78,, "matrixgrading for isalgebrawithone", 
+      "X7E9B7F4C80D08C1F" ], 
+  [ "\033[2XIsAnomalyPattern\033[102X for IsObject", "4.1-1", [ 4, 1, 1 ], 10,
+      , "isanomalypattern for isobject", "X7DB718D67CACCB99" ], 
+  [ "\033[2XIsAnomalyPatternCollection\033[102X", "4.1-2", [ 4, 1, 2 ], 15,, 
+      "isanomalypatterncollection", "X7FB337357D03E257" ], 
+  [ "\033[2XAnomalyPattern\033[102X for IsFamily, IsString", "4.1-3", 
+      [ 4, 1, 3 ], 20,, "anomalypattern for isfamily isstring", 
+      "X80AE017B86BFC6F1" ], 
+  [ "\033[2XIsAnomalyPatterns\033[102X for IsPoset", "4.2-1", [ 4, 2, 1 ], 28,
+      , "isanomalypatterns for isposet", "X7A7B10DD81AD4DFB" ], 
+  [ "\033[2XAnomalyPatterns\033[102X for IsList, IsList", "4.2-2", 
+      [ 4, 2, 2 ], 33,, "anomalypatterns for islist islist", 
+      "X83C2BCE37956375D" ], 
+  [ "\033[2XGetAnomalyPatternByName\033[102X for IsAnomalyPatterns, IsString",
+      "4.2-3", [ 4, 2, 3 ], 41,, 
+      "getanomalypatternbyname for isanomalypatterns isstring", 
+      "X7EC7472685830915" ], 
+  [ 
+      "\033[2XAnomalyPatternsCn\033[102X for IsTwistedGroupCliffordAlgebra, IsInt\
+", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternscn for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ 
+      "\033[2XAnomalyPatternsSn\033[102X for IsTwistedGroupCliffordAlgebra, IsInt\
+", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternssn for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ 
+      "\033[2XAnomalyPatternsCnh\033[102X for IsTwistedGroupCliffordAlgebra, IsIn\
+t", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternscnh for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ 
+      "\033[2XAnomalyPatternsCnv\033[102X for IsTwistedGroupCliffordAlgebra, IsIn\
+t", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternscnv for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ 
+      "\033[2XAnomalyPatternsDn\033[102X for IsTwistedGroupCliffordAlgebra, IsInt\
+", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternsdn for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ 
+      "\033[2XAnomalyPatternsDnh\033[102X for IsTwistedGroupCliffordAlgebra, IsIn\
+t", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternsdnh for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ 
+      "\033[2XAnomalyPatternsDnd\033[102X for IsTwistedGroupCliffordAlgebra, IsIn\
+t", "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternsdnd for istwistedgroupcliffordalgebra isint", 
+      "X85AC2C7C7F28E713" ], 
+  [ "\033[2XAnomalyPatternsT\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternst for istwistedgroupcliffordalgebra", 
+      "X85AC2C7C7F28E713" ], 
+  [ "\033[2XAnomalyPatternsTh\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternsth for istwistedgroupcliffordalgebra", 
+      "X85AC2C7C7F28E713" ], 
+  [ "\033[2XAnomalyPatternsTd\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternstd for istwistedgroupcliffordalgebra", 
+      "X85AC2C7C7F28E713" ], 
+  [ "\033[2XAnomalyPatternsO\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternso for istwistedgroupcliffordalgebra", 
+      "X85AC2C7C7F28E713" ], 
+  [ "\033[2XAnomalyPatternsOh\033[102X for IsTwistedGroupCliffordAlgebra", 
+      "4.2-4", [ 4, 2, 4 ], 46,, 
+      "anomalypatternsoh for istwistedgroupcliffordalgebra", 
+      "X85AC2C7C7F28E713" ], 
+  [ "\033[2XKGroup\033[102X for IsAnomalyPattern", "4.3-1", [ 4, 3, 1 ], 67,, 
+      "kgroup for isanomalypattern", "X83C933D57ACE8661" ], 
+  [ "\033[2XUpperBoundKGroup\033[102X for IsAnomalyPattern", "4.3-2", 
+      [ 4, 3, 2 ], 72,, "upperboundkgroup for isanomalypattern", 
+      "X878F0E2479888FD2" ], 
+  [ "\033[2XLowerBoundKGroup\033[102X for IsAnomalyPattern", "4.3-3", 
+      [ 4, 3, 3 ], 77,, "lowerboundkgroup for isanomalypattern", 
+      "X78882993834F64DF" ], 
+  [ "\033[2XCalculationOfAnomalyPatterns\033[102X for IsAnomalyPatterns", 
+      "4.3-4", [ 4, 3, 4 ], 82,, 
+      "calculationofanomalypatterns for isanomalypatterns", 
+      "X7F242F5D87D1987E" ], 
+  [ "\033[2XClosureOfAnomalyPatterns\033[102X for IsAnomalyPatterns", 
+      "4.3-5", [ 4, 3, 5 ], 87,, 
+      "closureofanomalypatterns for isanomalypatterns", "X817340CE7D470552" ] 
+ ]
 );

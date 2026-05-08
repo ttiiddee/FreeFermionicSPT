@@ -5,8 +5,8 @@
 <Heading>Algebras in Free Fermionic Syetems</Heading>
 
 <P/>
-<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_TwistedGroupCliffordAlgebra">
-<Heading>TwistedGroupCliffordAlgebra</Heading>
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`TwistedGroupCliffordAlgebra`">
+<Heading><Code>TwistedGroupCliffordAlgebra</Code></Heading>
 
 <P/>
 <Code>TwistedGroupCliffordAlgebra</Code> is the algebra <Math>A_{\mathrm{sym}}^V</Math> in our paper.
@@ -110,10 +110,22 @@ It returns the isomorphism from <Code>A</Code> to the seperation of variable alg
  </Description>
 </ManSection>
 
+<ManSection Label="`TenfoldSymmetryInfo`">
+  <Oper Arg="Gcry, list, spin, theta" Name="TenfoldSymmetryInfo" Label="for IsCrystallinePointGroup, IsList, IsInt, IsGroupHomomorphism"/>
+  <Oper Arg="Gcry, list, spin" Name="TenfoldSymmetryInfo" Label="for IsCrystallinePointGroup, IsList, IsInt"/>
+  <Oper Arg="Gcry, list, theta" Name="TenfoldSymmetryInfo" Label="for IsCrystallinePointGroup, IsList, IsGroupHomomorphism"/>
+  <Oper Arg="Gcry, list" Name="TenfoldSymmetryInfo" Label="for IsCrystallinePointGroup, IsList"/>
+ <Returns>a record
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
 </Section>
 
-<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_RealZ2NDivisionAlgebra">
-<Heading>RealZ2NDivisionAlgebra</Heading>
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`RealZ2NDivisionAlgebra`">
+<Heading><Code>RealZ2NDivisionAlgebra</Code></Heading>
 
 <P/>
 <Code>RealZ2NDivisionAlgebra</Code> is <Math>\mathbb{Z}_2^N</Math>-graded division algebra.
@@ -152,6 +164,213 @@ We use <Code>[n, a]</Code> to denote a <Math>\mathbb{Z}_2</Math>-graded algebra.
 <ManSection>
   <Attr Arg="n, a, listij" Name="GeneratorsOfGrading" Label="for IsRealZ2NDivisionAlgebra"/>
  <Returns>the list of <Math>\theta_i</Math>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`StandardGCochain`">
+<Heading><Code>StandardGCochain</Code></Heading>
+
+<P/>
+This section has not yet related to the GAP package <Code>HAP</Code>. Perhaps we can do it in the future, since <Code>HAP</Code> doesn't have a usable abstraction of cochain.
+<P/>
+<ManSection>
+  <Filt Arg="c" Type="Category" Name="IsStandardGCochain" Label="for IsAdditiveElementWithInverse and IsAdditiveElementWithZero"/>
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Filt Arg="c" Type="Category" Name="IsMultiplicativeStandardGCochain" Label="for IsStandardGCochain"/>
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+If this is true, then <Code>CupProduct</Code> is available.
+ </Description>
+</ManSection>
+
+<ManSection Label="`StandardGCochain`">
+  <Oper Arg="G, s, func, m, n" Name="StandardGCochain" Label="for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt"/>
+  <Oper Arg="G, func, m, n" Name="StandardGCochain" Label="for IsGroup, IsFunction, IsInt, IsInt"/>
+  <Oper Arg="func, nu, m" Name="StandardGCochain" Label="for IsFunction, IsStandardGCochain, IsInt"/>
+ <Returns>a standard <Code>G</Code>-<Code>m</Code>-cocyle in coefficient <Code>ZmodnZ(n)</Code>
+</Returns>
+ <Description>
+<Code>G</Code> is a group, <Code>s</Code> is a group homomorphism from <Math>G</Math> to <Math>\mathbb{Z}_2</Math>, <Code>func</Code> is the function of cochain, <Code>m</Code> is the degree, <Code>n</Code> represents the coefficient <Math>\mathbb{Z}_n</Math>.
+<Code>s</Code> is trivial if omitted.
+<Code>StandardGCochain( func, nu, m )</Code> means constructing a <Code>StandardGCochain</Code> that is the same as another <Code>StandardGCochain</Code> <Code>nu</Code> but with different <Code>func</Code>.
+ </Description>
+</ManSection>
+
+<ManSection Label="`StandardGCochainCached`">
+  <Oper Arg="G, s, func, m, n" Name="StandardGCochainCached" Label="for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt"/>
+  <Oper Arg="G, func, m, n" Name="StandardGCochainCached" Label="for IsGroup, IsFunction, IsInt, IsInt"/>
+  <Oper Arg="func, nu, m" Name="StandardGCochainCached" Label="for IsFunction, IsStandardGCochain, IsInt"/>
+  <Oper Arg="c" Name="StandardGCochainCached" Label="for IsStandardGCochain and IsStandardGCochainRep"/>
+ <Returns>a standard <Code>G</Code>-<Code>m</Code>-cocyle in coefficient <Code>ZmodnZ(n)</Code>
+</Returns>
+ <Description>
+The same as <Code>StandardGCochain</Code> but the result is cached.
+<P/>
+<Code>StandardGCochainCached(c)</Code> gives the cached version of a <Code>StandardGCochain</Code> <Code>c</Code>.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="c" Name="Coefficient" Label="for IsStandardGCochain and IsStandardGCochainRep"/>
+ <Returns>the coefficient additive group of <Code>c</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="c1, c2" Name="CupProduct" Label="for IsStandardGCochain and IsStandardGCochainRep, IsStandardGCochain and IsStandardGCochainRep"/>
+ <Returns>The cup product of <Code>c1</Code> and <Code>c2</Code>.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`LeftTwistedGroupAlgebraModule`">
+<Heading><Code>LeftTwistedGroupAlgebraModule</Code></Heading>
+
+<P/>
+<ManSection>
+  <Filt Arg="M" Type="Category" Name="IsLeftTwistedGroupAlgebraModule" Label="for IsAlgebraModule and IsLeftAlgebraModuleElementCollection"/>
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection Label="`LeftTwistedGroupAlgebraModule`">
+  <Oper Arg="A, op, V" Name="LeftTwistedGroupAlgebraModule" Label="for IsTwistedGroupAlgebra, IsFunction, IsVectorSpace"/>
+  <Oper Arg="A, gens, imags" Name="LeftTwistedGroupAlgebraModule" Label="for IsTwistedGroupAlgebra, IsList, IsList"/>
+  <Oper Arg="A, gens, imags" Name="LeftTwistedGroupAlgebraModuleNC" Label="for IsTwistedGroupAlgebra, IsList, IsList"/>
+  <Oper Arg="F, G, gens, imags" Name="LeftGroupAlgebraModule" Label="for IsField, IsGroup, IsList, IsList"/>
+  <Oper Arg="F, G, gens, imags" Name="LeftGroupAlgebraModuleNC" Label="for IsField, IsGroup, IsList, IsList"/>
+  <Oper Arg="A, d" Name="LeftTrivialGroupAlgebraModule" Label="for IsTwistedGroupAlgebra, IsInt"/>
+  <Oper Arg="F, G, d" Name="LeftTrivialGroupAlgebraModule" Label="for IsField, IsGroup, IsInt"/>
+ <Returns>a <Code>LeftAlgebraModule</Code>
+</Returns>
+ <Description>
+<Code>LeftTwistedGroupAlgebraModule( A, op, V )</Code>, where <Code>op</Code> is a function with input a group element <Code>g</Code> and a vector <Code>v</Code> in <Code>V</Code>. It returns the action of <Code>g</Code> on <Code>v</Code>.
+<Code>LeftTwistedGroupAlgebraModule( A, gens, imags )</Code>, where <Code>A</Code> is a twisted group algebra, <Code>gens</Code> is a list of group elements, <Code>imags</Code> is a list of matrices as images of <Code>gens</Code>.
+<P/>
+<Code>LeftGroupAlgebraModule( F, G, gens, imags )</Code>, where <Code>F</Code> is a field.
+<P/>
+<Code>TrivialGroupAlgebraModule( A, d )</Code>, where <Code>d</Code> is the dimension, it returns a trivial module.
+<Code>TrivialGroupAlgebraModule( F, G, d )</Code>, where <Code>d</Code> is the dimension, it returns a trivial module.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="M" Name="OrthogonalBasis" Label="for IsLeftTwistedGroupAlgebraModule"/>
+ <Returns>a basis of <Code>M</Code> that the <Math>G</Math>-action is orthogonal.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="M" Name="SignatureOfMetric" Label="for IsLeftTwistedGroupAlgebraModule"/>
+ <Returns>the signature of the metric <Code>[p, q]</Code>. <Code>p</Code> indicates the number of <Math>-1</Math> entries on the diagonal, and <Code>q</Code> indicates the number of <Math>+1</Math> entries on the diagonal.
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="V, v" Name="StabilizerOfVector" Label="for IsLeftTwistedGroupAlgebraModule, IsVector"/>
+ <Returns>the stabilizer group of <Code>v</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="A" Name="RealSpaceModule" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>a new module defined by <Math>g \cdot v = (-1)^{s(g)}gv</Math> for <Math>v\in V</Math>
+</Returns>
+ <Description>
+The input is a <Code>TwistedGroupCliffordAlgebra</Code> <Code>A</Code>, and the symmetry data of <Code>A</Code> contains <Math>V</Math>. It returns a new module defined by <Math>g \cdot v = (-1)^{s(g)}gv</Math> for <Math>v\in V</Math>.
+ </Description>
+</ManSection>
+
+<ManSection Label="Fermionic2Cocycle">
+  <Attr Arg="M" Name="Fermionic2Cocycle" Label="for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis"/>
+  <Attr Arg="M" Name="Fermionic2CocycleCached" Label="for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis"/>
+ <Returns>a 2-cocyle
+</Returns>
+ <Description>
+The input should be <Code>IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis</Code>. The output is the 2-cocyle corresponding to the group extension determined by the pullback of <Math>G\to O_Q</Math> along <Math>\mathrm{Pin}_Q\to O_Q</Math>.
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`CrystallinePointGroup`">
+<Heading><Code>CrystallinePointGroup</Code></Heading>
+
+<P/>
+<ManSection>
+  <Attr Arg="G" Name="NamesOfGenerators" Label="for IsCrystallinePointGroup"/>
+ <Returns>the list of names of generators
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="G" Name="CanonicalModule" Label="for IsCrystallinePointGroup"/>
+ <Returns>a <Code>LeftTwistedGroupAlgebraModule</Code> of <Code>TwistedGroupAlgebra</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="G" Name="SchoenfliesName" Label="for IsCrystallinePointGroup"/>
+ <Returns>a string of Schoenflies name
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection Label="CrystallinePointGroup">
+  <Oper Arg="n" Name="CrystallinePointGroupCn" Label="for IsInt"/>
+  <Oper Arg="n" Name="CrystallinePointGroupSn" Label="for IsInt"/>
+  <Oper Arg="n" Name="CrystallinePointGroupCnh" Label="for IsInt"/>
+  <Oper Arg="n" Name="CrystallinePointGroupCnv" Label="for IsInt"/>
+  <Oper Arg="n" Name="CrystallinePointGroupDn" Label="for IsInt"/>
+  <Oper Arg="n" Name="CrystallinePointGroupDnh" Label="for IsInt"/>
+  <Oper Arg="n" Name="CrystallinePointGroupDnd" Label="for IsInt"/>
+  <Oper Arg="" Name="CrystallinePointGroupT" />
+  <Oper Arg="" Name="CrystallinePointGroupTh" />
+  <Oper Arg="" Name="CrystallinePointGroupTd" />
+  <Oper Arg="" Name="CrystallinePointGroupO" />
+  <Oper Arg="" Name="CrystallinePointGroupOh" />
+ <Returns>a group
 </Returns>
  <Description>
 <P/>

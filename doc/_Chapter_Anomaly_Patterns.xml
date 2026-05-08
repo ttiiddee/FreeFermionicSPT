@@ -5,6 +5,142 @@
 <Heading>Anomaly Patterns</Heading>
 
 <P/>
-Under Construction.
+Be awared that <Code>AnomalyPatterns</Code> is a poset with elements to be <Code>AnomalyPattern</Code>.
+<P/>
+<Section Label="Chapter_Anomaly_Patterns_Section_`AnomalyPattern`">
+<Heading><Code>AnomalyPattern</Code></Heading>
+
+<P/>
+<ManSection>
+  <Filt Arg="ap" Type="Category" Name="IsAnomalyPattern" Label="for IsObject"/>
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Filt Arg="ap" Type="Collection" Name="IsAnomalyPatternCollection" />
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="fam, name" Name="AnomalyPattern" Label="for IsFamily, IsString"/>
+ <Returns>an <Code>AnomalyPattern</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Anomaly_Patterns_Section_`AnomalyPatterns`">
+<Heading><Code>AnomalyPatterns</Code></Heading>
+
+<P/>
+<ManSection>
+  <Filt Arg="aps" Type="Category" Name="IsAnomalyPatterns" Label="for IsPoset"/>
+ <Returns><K>true</K> or <K>false</K>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="set, rel" Name="AnomalyPatterns" Label="for IsList, IsList"/>
+ <Returns>an <Code>AnomalyPatterns</Code>
+</Returns>
+ <Description>
+<Code>set</Code> is a list of anomaly patterns. Each element of <Code>rel</Code> must be a pair <Code>[x,y]</Code> representing a covering relation <Code>x</Code> > <Code>y</Code>, where <Code>x</Code> and <Code>y</Code> are elements in <Code>set</Code>.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="aps, name" Name="GetAnomalyPatternByName" Label="for IsAnomalyPatterns, IsString"/>
+ <Returns>an <Code>AnomalyPattern</Code> in the <Code>AnomalyPatterns</Code> <Code>aps</Code> with name to be <Code>name</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection Label="AnomalyPatternsG">
+  <Oper Arg="A, n" Name="AnomalyPatternsCn" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A, n" Name="AnomalyPatternsSn" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A, n" Name="AnomalyPatternsCnh" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A, n" Name="AnomalyPatternsCnv" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A, n" Name="AnomalyPatternsDn" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A, n" Name="AnomalyPatternsDnh" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A, n" Name="AnomalyPatternsDnd" Label="for IsTwistedGroupCliffordAlgebra, IsInt"/>
+  <Oper Arg="A" Name="AnomalyPatternsT" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Oper Arg="A" Name="AnomalyPatternsTh" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Oper Arg="A" Name="AnomalyPatternsTd" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Oper Arg="A" Name="AnomalyPatternsO" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Oper Arg="A" Name="AnomalyPatternsOh" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>an <Code>AnomalyPatterns</Code>
+</Returns>
+ <Description>
+<Code>A</Code> is a <Code>TwistedGroupCliffordAlgebra</Code>.
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Anomaly_Patterns_Section_Computation">
+<Heading>Computation</Heading>
+
+<ManSection>
+  <Attr Arg="ap" Name="KGroup" Label="for IsAnomalyPattern"/>
+ <Returns>the <Code>SubFGAb</Code> <Math>K_{ap}</Math> of <Code>Classification(A)</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="ap" Name="UpperBoundKGroup" Label="for IsAnomalyPattern"/>
+ <Returns>the upper bound <Code>SubFGAb</Code> <Math>K_{ap}</Math> of <Code>Classification(A)</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="ap" Name="LowerBoundKGroup" Label="for IsAnomalyPattern"/>
+ <Returns>the lower bound <Code>SubFGAb</Code> <Math>K_{ap}</Math> of <Code>Classification(A)</Code>
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="ap" Name="CalculationOfAnomalyPatterns" Label="for IsAnomalyPatterns"/>
+ <Returns>true if the <Code>KGroup</Code> of all anomaly patterns are calculated
+</Returns>
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="ap" Name="ClosureOfAnomalyPatterns" Label="for IsAnomalyPatterns"/>
+ <Description>
+Calculating <Code>KGroup</Code> of anomaly patterns from known <Code>KGroup</Code> using the poset structure.
+ </Description>
+</ManSection>
+
+</Section>
+
 </Chapter>
 

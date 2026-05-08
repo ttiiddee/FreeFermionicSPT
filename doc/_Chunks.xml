@@ -1,0 +1,66 @@
+<#GAPDoc Label="Main_Example">
+<Listing Type="Code"><![CDATA[
+# D3d \times Z2^C \times Z2^T with T^2 = C^2 = -1 Spin-1/2
+# Input data
+# Input crystalline group
+Gcry := CrystallinePointGroupDnd(3);;
+Z2 := Group([(1,2)]);;
+# Add C and T to obtain G
+G := DirectProduct(Gcry, Z2, Z2);;
+# Generators of G
+s6 := Embedding(G, 1)(GeneratorsOfGroup(Gcry)[1]);;
+my := Embedding(G, 1)(GeneratorsOfGroup(Gcry)[2]);;
+C := Embedding(G, 2)((1,2));;
+T := Embedding(G, 3)((1,2));;
+gensG := [s6, my, C, T];;
+# s:G -> Z2 antilinear group homomorphism
+s := GroupHomomorphismByImages(G, Z2, gensG, [(), (), (1,2), (1,2)]);;
+# h:G -> Z2 anti-symmetry group homomorphism
+h := GroupHomomorphismByImages(G, Z2, gensG, [(), (), (1,2), ()]);;
+# V: Real representation of G corresponding to momentum space
+V := LeftGroupAlgebraModuleNC( RealCyclotomics, G, GeneratorsOfGroup(G), Concatenation(GeneratorsOfGroup(Gcry), [ReflectionMatrix(3, [1,2,3]), ReflectionMatrix(3, [1,2,3])]) );;
+# Specify an orthogonal basis for V
+# SetSignatureOfMetric specifies how many positive and negative Clifford generators are in A_{sym}^V
+SetOrthogonalBasis(V, Basis(V));;
+SetSignatureOfMetric(V, [0, Dimension(V)]);;
+# omega: 2-cocycle of the projective representation
+# Here Fermionic2Cocycle is needed to extract the 2-cocycle of the crystalline group from a real group representation
+# SetSignatureOfMetric is used to specify the (p, q) used in lifting O(q,p) to Pin(q,p). Note that Pin(0,d) = Pin_{-}(d) and Pin(d,0) = Pin_{+}(d). Here p = d and q = 0 are used, i.e., lifting the crystalline group to Pin_{-}(d).
+W := LeftGroupAlgebraModuleNC(RealCyclotomics, Gcry, GeneratorsOfGroup(Gcry), GeneratorsOfGroup(Gcry));;
+SetOrthogonalBasis(W, Basis(W));
+SetSignatureOfMetric(W, [Dimension(W), 0]);;
+# Fermionic2CocycleCached is the cached version. There is also a non-cached version Fermionic2Cocycle, which is very slow.
+omega_Pin_minus := Fermionic2CocycleCached(W);;
+omega_func := function(g1, g2)
+    local lst1, lst2, w1, w2;
+    lst1 := [ Projection(G, 1)(g1), Projection(G, 2)(g1), Projection(G, 3)(g1) ];
+    lst2 := [ Projection(G, 1)(g2), Projection(G, 2)(g2), Projection(G, 3)(g2) ];
+    w1 := Zero(ZmodnZ(2));
+    if lst1[2] = (1, 2) and lst2[2] = (1, 2) then
+        w1 := ZmodnZObj(1, 2);
+    fi;
+    w2 := Zero(ZmodnZ(2));
+    if lst1[3] = (1, 2) and lst2[3] = (1, 2) then
+        w2 := ZmodnZObj(1, 2);
+    fi;
+    return omega_Pin_minus(lst1[1], lst2[1]) +  w1 + w2;
+end;;
+# StandardGCochainCached is the cached version of StandardGCochain.
+omega := StandardGCochainCached(G, s, omega_func, 2, ZmodnZ(2));;
+
+##################################
+# The input parameter for A^V_{sym} is a record named symmetryinfo.
+symmetryinfo := rec(G := G, omega := omega, s := s, h := h, V := V);;
+A := TwistedGroupCliffordAlgebra(symmetryinfo);;
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Main_Example_Simplified">
+<Listing Type="Code"><![CDATA[
+Gcry := CrystallinePointGroupDnd(3);;
+# [-1, -1, 1] means T^2 = C^2 = -1
+symmetryinfo := TenfoldSymmetryInfo(Gcry, [-1, -1, 1]);;
+A := TwistedGroupCliffordAlgebra(symmetryinfo);;
+]]></Listing>
+
+<#/GAPDoc>

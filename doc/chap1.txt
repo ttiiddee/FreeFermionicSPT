@@ -1,118 +1,118 @@
   
-  [1X1 [33X[0;0YAlgebras in Free Fermionic Syetems[133X[101X
+  [1X1 [33X[0;0YIntroduction[133X[101X
   
   
-  [1X1.1 [33X[0;0YTwistedGroupCliffordAlgebra[133X[101X
+  [1X1.1 [33X[0;0YStart Up[133X[101X
   
-  [33X[0;0Y[10XTwistedGroupCliffordAlgebra[110X is the algebra [23XA_{\mathrm{sym}}^V[123X in our paper.[133X
+  [33X[0;0YThis package is based on our papers [23X\color{red}{\textrm{(add this later)}}[123X.[133X
   
-  [1X1.1-1 IsTwistedGroupCliffordAlgebra[101X
+  [33X[0;0YThe  functions related to anomaly patterns need unofficial packages [10XFGAb[110X and
+  [10Xposet[110X.  [10XFGAb[110X is a package for finitely generated abelian groups developed by
+  myself,  see  the  homepage  ([7Xhttps://github.com/ttiiddee/FGAb[107X).  [10Xposet[110X is a
+  package         for         poset,         see         their        homepage
+  ([7Xhttps://github.com/isadofschi/posets[107X). [10XFGAb[110X is used to[133X
   
-  [33X[1;0Y[29X[2XIsTwistedGroupCliffordAlgebra[102X( [3XA[103X ) [32X Category[133X
-  [6XReturns:[106X  [33X[0;10Y[9Xtrue[109X or [9Xfalse[109X[133X
+  [33X[0;0YYou first need to [10XLoadPackage[110X.[133X
   
-  [1X1.1-2 TwistedGroupAlgebraElement[101X
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27XLoadPackage("freefermionicspt");[127X[104X
+  [4X[32X[104X
   
-  [33X[1;0Y[29X[2XTwistedGroupAlgebraElement[102X( [3XA[103X, [3Xg[103X ) [32X operation[133X
-  [6XReturns:[106X  [33X[0;10Yg as an element of A[133X
-  
-  [1X1.1-3 TwistedGroupCliffordAlgebra[101X
-  
-  [33X[1;0Y[29X[2XTwistedGroupCliffordAlgebra[102X( [3Xsymmetryinfo[103X ) [32X operation[133X
-  [6XReturns:[106X  [33X[0;10Yan algebra[133X
-  
-  [33X[0;0Y[10Xsymmetryinfo[110X  is a record with [10XG[110X, [10Xomega[110X, [10Xs[110X, [10Xh[110X, [10XV[110X to be a group [23XG[123X, a 2-cocyle
-  [23X\omega[123X,  a  group homomorphism [23Xs:G \to \mathbb{Z}_2[123X for antilinear symmetry,
-  [23Xh:G   \to   \mathbb{Z}_2[123X   for   Z2-grading   or   antisymmetry,  orthogonal
-  representation  [23XV[123X  (orthogonal under the attribute [10XOrthogonalBasis(V)[110X and it
-  should has the attribute [10XSignatureOfMetric(V)[110X that is [23Xp[123X and [23Xq[123X for [23XCl^{p,q}[123X).[133X
-  
-  [1X1.1-4 SymmetryInfo[101X
-  
-  [33X[1;0Y[29X[2XSymmetryInfo[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ya record[133X
-  
-  [33X[0;0YIt returns the symmetry info of A.[133X
-  
-  [1X1.1-5 SeperationOfVariableInfo[101X
-  
-  [33X[1;0Y[29X[2XSeperationOfVariableInfo[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ya record[133X
-  
-  [33X[0;0YIt returns the [10XSymmetryInfo[110X used to construct [10XSeperationOfVariable[110X.[133X
-  
-  [1X1.1-6 SeperationOfVariable[101X
-  
-  [33X[1;0Y[29X[2XSeperationOfVariable[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Yan algebra isomorphism[133X
-  
-  [33X[0;0YIt  returns  the isomorphism from [10XA[110X to the seperation of variable algebra [10XB[110X.
-  You can use [10XInverseGeneralMapping[110X to get the inverse.[133X
-  
-  [1X1.1-7 ImaginaryUnit[101X
-  
-  [33X[1;0Y[29X[2XImaginaryUnit[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ythe imaginary unit [23Xi[123X.[133X
-  
-  [1X1.1-8 GeneratorsOfGroup[101X
-  
-  [33X[1;0Y[29X[2XGeneratorsOfGroup[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Yan  list  of  algebra  elements  of  [10XA[110X  that  corresponds  to  the
-            underlying group [23XG[123X.[133X
-  
-  [1X1.1-9 UnderlyingGroup[101X
-  
-  [33X[1;0Y[29X[2XUnderlyingGroup[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ythe underlying group [23XG[123X.[133X
-  
-  [1X1.1-10 GeneratorsOfCliffordAlgebra[101X
-  
-  [33X[1;0Y[29X[2XGeneratorsOfCliffordAlgebra[102X( [3XA[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10YThe    generators    of    Clifford    algebra,    i.e.   [23Xe_1\dots
-            e_p\tilde{e}_1\dots \tilde{e}_q[123X.[133X
-  
-  [1X1.1-11 SubalgebraBySubgroup[101X
-  
-  [33X[1;0Y[29X[2XSubalgebraBySubgroup[102X( [3XA[103X, [3XH[103X ) [32X operation[133X
-  [6XReturns:[106X  [33X[0;10YThe  restriction of [10XA[110X to the subalgebra determined by the subgroup
-            [23XH[123X.[133X
+  [33X[0;0YMake  sure  that  in your root directory, there is a directory [10X\pkg[110X, and the
+  package  should  in  [10X\pkg\freefermionicSPT[110X. If you don't want to install the
+  package  to your gap system, you can use [10XExtendRootDirectories(["."])[110X to add
+  your workspace to the [10XRootDirectories[110X.[133X
   
   
-  [1X1.2 [33X[0;0YRealZ2NDivisionAlgebra[133X[101X
+  [1X1.2 [33X[0;0YA Short Tutorial[133X[101X
   
-  [33X[0;0Y[10XRealZ2NDivisionAlgebra[110X is [23X\mathbb{Z}_2^N[123X-graded division algebra.[133X
+  [33X[0;0YThe   main   object   we   studying   is   the  [23X\mathbb{Z}_2[123X-graded  algebra
+  [23XA_{\mathrm{sym}}^V[123X. To construct [23XA_{\mathrm{sym}}^V[123X, we need to input data a
+  group   [23XG[123X,  a  2-cocycle  [23X\omega[123X,  a  group  homomorphism  [23Xs[123X  of  antilinear
+  symmetries,  a  group  homomorphism  [23Xh[123X  of  antisymmetries, and a orthogonal
+  [23XG[123X-representation [23XV[123X.[133X
   
-  [1X1.2-1 RealZ2NDivisionAlgebra[101X
+  [33X[0;0YYou  can  simply  use the following codes to get [23XA_{\mathrm{sym}}^V[123X with [23XG =
+  D_{3d}    \times   \mathbb{Z}_2^{\hat{C}}   \times   \mathbb{Z}_2^{\hat{T}}[123X,
+  [23X\hat{T}^2 = \hat{C}^2 = -1[123X and Spin-1/2.[133X
   
-  [33X[1;0Y[29X[2XRealZ2NDivisionAlgebra[102X( [3Xn[103X, [3Xa[103X, [3Xlistij[103X ) [32X operation[133X
-  [6XReturns:[106X  [33X[0;10Yan algebra[133X
+  [4X[32X  Code  [32X[104X
+    [4XGcry := CrystallinePointGroupDnd(3);;[104X
+    [4X# [-1, -1, 1] means T^2 = C^2 = -1[104X
+    [4Xsymmetryinfo := TenfoldSymmetryInfo(Gcry, [-1, -1, 1]);;[104X
+    [4XA := TwistedGroupCliffordAlgebra(symmetryinfo);;[104X
+  [4X[32X[104X
   
-  [33X[0;0YWe  use  [10X[n,  a][110X  to  denote  a  [23X\mathbb{Z}_2[123X-graded algebra. [10Xn = 1, 2 and 3[110X
-  correspond  to  [23X\mathbb{R}[123X,  [23X\mathbb{C}[123X  and  [23X\mathbb{H}[123X. For [23X\mathbb{R}[123X and
-  [23X\mathbb{H}[123X, [10Xa = 1 or -1[110X, which means the grading generator [23X\theta^2 = a[123X. For
-  [23X\mathbb{C}[123X, if [10Xa = 1 or -1[110X, [23X\theta[123X is antilinear with [23X\theta^2 = a[123X. And if [10Xa
-  = 0[110X, [23X\theta[123X is linear with [23X\theta^2 = 1[123X.[133X
+  [33X[0;0YIf  you  want  to input a more complicated data, you will find the following
+  codes to be helpful. These codes are just the unpacking of above codes.[133X
   
-  [33X[0;0Y[10Xa  :=  [a1,  a2,..., aN][110X is a list of the integer such that [10X[n, a_i][110X are the
-  data  used  to construct a [23X\mathbb{Z}_2[123X-graded division algebra. [10Xlistij[110X is a
-  list of [10X[i,j][110X that [23X(\theta_i \theta_j)^2 = -1[123X (not the commutation rule).[133X
+  [4X[32X  Code  [32X[104X
+    [4X# D3d \times Z2^C \times Z2^T with T^2 = C^2 = -1 Spin-1/2[104X
+    [4X# Input data[104X
+    [4X# Input crystalline group[104X
+    [4XGcry := CrystallinePointGroupDnd(3);;[104X
+    [4XZ2 := Group([(1,2)]);;[104X
+    [4X# Add C and T to obtain G[104X
+    [4XG := DirectProduct(Gcry, Z2, Z2);;[104X
+    [4X# Generators of G[104X
+    [4Xs6 := Embedding(G, 1)(GeneratorsOfGroup(Gcry)[1]);;[104X
+    [4Xmy := Embedding(G, 1)(GeneratorsOfGroup(Gcry)[2]);;[104X
+    [4XC := Embedding(G, 2)((1,2));;[104X
+    [4XT := Embedding(G, 3)((1,2));;[104X
+    [4XgensG := [s6, my, C, T];;[104X
+    [4X# s:G -> Z2 antilinear group homomorphism[104X
+    [4Xs := GroupHomomorphismByImages(G, Z2, gensG, [(), (), (1,2), (1,2)]);;[104X
+    [4X# h:G -> Z2 anti-symmetry group homomorphism[104X
+    [4Xh := GroupHomomorphismByImages(G, Z2, gensG, [(), (), (1,2), ()]);;[104X
+    [4X# V: Real representation of G corresponding to momentum space[104X
+    [4XV := LeftGroupAlgebraModuleNC( RealCyclotomics, G, GeneratorsOfGroup(G), Concatenation(GeneratorsOfGroup(Gcry), [ReflectionMatrix(3, [1,2,3]), ReflectionMatrix(3, [1,2,3])]) );;[104X
+    [4X# Specify an orthogonal basis for V[104X
+    [4X# SetSignatureOfMetric specifies how many positive and negative Clifford generators are in A_{sym}^V[104X
+    [4XSetOrthogonalBasis(V, Basis(V));;[104X
+    [4XSetSignatureOfMetric(V, [0, Dimension(V)]);;[104X
+    [4X# omega: 2-cocycle of the projective representation[104X
+    [4X# Here Fermionic2Cocycle is needed to extract the 2-cocycle of the crystalline group from a real group representation[104X
+    [4X# SetSignatureOfMetric is used to specify the (p, q) used in lifting O(q,p) to Pin(q,p). Note that Pin(0,d) = Pin_{-}(d) and Pin(d,0) = Pin_{+}(d). Here p = d and q = 0 are used, i.e., lifting the crystalline group to Pin_{-}(d).[104X
+    [4XW := LeftGroupAlgebraModuleNC(RealCyclotomics, Gcry, GeneratorsOfGroup(Gcry), GeneratorsOfGroup(Gcry));;[104X
+    [4XSetOrthogonalBasis(W, Basis(W));[104X
+    [4XSetSignatureOfMetric(W, [Dimension(W), 0]);;[104X
+    [4X# Fermionic2CocycleCached is the cached version. There is also a non-cached version Fermionic2Cocycle, which is very slow.[104X
+    [4Xomega_Pin_minus := Fermionic2CocycleCached(W);;[104X
+    [4Xomega_func := function(g1, g2)[104X
+    [4X    local lst1, lst2, w1, w2;[104X
+    [4X    lst1 := [ Projection(G, 1)(g1), Projection(G, 2)(g1), Projection(G, 3)(g1) ];[104X
+    [4X    lst2 := [ Projection(G, 1)(g2), Projection(G, 2)(g2), Projection(G, 3)(g2) ];[104X
+    [4X    w1 := Zero(ZmodnZ(2));[104X
+    [4X    if lst1[2] = (1, 2) and lst2[2] = (1, 2) then[104X
+    [4X        w1 := ZmodnZObj(1, 2);[104X
+    [4X    fi;[104X
+    [4X    w2 := Zero(ZmodnZ(2));[104X
+    [4X    if lst1[3] = (1, 2) and lst2[3] = (1, 2) then[104X
+    [4X        w2 := ZmodnZObj(1, 2);[104X
+    [4X    fi;[104X
+    [4X    return omega_Pin_minus(lst1[1], lst2[1]) +  w1 + w2;[104X
+    [4Xend;;[104X
+    [4X# StandardGCochainCached is the cached version of StandardGCochain.[104X
+    [4Xomega := StandardGCochainCached(G, s, omega_func, 2, ZmodnZ(2));;[104X
+    [4X[104X
+    [4X##################################[104X
+    [4X# The input parameter for A^V_{sym} is a record named symmetryinfo.[104X
+    [4Xsymmetryinfo := rec(G := G, omega := omega, s := s, h := h, V := V);;[104X
+    [4XA := TwistedGroupCliffordAlgebra(symmetryinfo);;[104X
+  [4X[32X[104X
   
-  [33X[0;0YWhen  [10Xn  = 2[110X, if there are antilinear elements, we assume that there is only
-  one antilinear signed algebra generator, and it must be the first generator,
-  i.e. [10Xa1 = 1 or -1[110X. Other [10Xai[110X must be 0.[133X
+  [33X[0;0YYou    can    use    [10XZ2WedderburnDecomposition(A)[110X   to   get   a   list   of
+  [23X\mathbb{Z}_2[123X-graded  Wedderburn-Artin  decompositions,  which  is  a algebra
+  homomorphism from [23XA_{\mathrm{sym}}^V[123X to a [23X\mathbb{Z}_2[123X-graded matrix algebra
+  over a [23X\mathbb{Z}_2[123X-graded division algebra.[133X
   
-  [1X1.2-2 WhichRealZ2NGradedDivisionAlgebra[101X
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xrho := Z2WedderburnDecomposition(A)[1];;[127X[104X
+    [4X[25Xgap>[125X [27XgensG := GeneratorsOfGroup(A);;[127X[104X
+    [4X[25Xgap>[125X [27Xrho(gensG[1]);[127X[104X
+    [4X[28X[ [ (0), (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2) ],   [ (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2), (0) ],   [ (0), (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11) ],   [ (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0) ],   [ (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0) ],   [ (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0), (0) ],   [ (0), (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0) ],   [ (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0), (0) ] ][128X[104X
+  [4X[32X[104X
   
-  [33X[1;0Y[29X[2XWhichRealZ2NGradedDivisionAlgebra[102X( [3Xn[103X, [3Xa[103X, [3Xlistij[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ythe input data [10X[n, a, listij][110X[133X
-  
-  [1X1.2-3 GeneratorsOfD0[101X
-  
-  [33X[1;0Y[29X[2XGeneratorsOfD0[102X( [3Xn[103X, [3Xa[103X, [3Xlistij[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ythe generators of [23XD_0[123X that is [23X\mathbb{R}[123X, [23X\mathbb{C}[123X or [23X\mathbb{H}[123X[133X
-  
-  [1X1.2-4 GeneratorsOfGrading[101X
-  
-  [33X[1;0Y[29X[2XGeneratorsOfGrading[102X( [3Xn[103X, [3Xa[103X, [3Xlistij[103X ) [32X attribute[133X
-  [6XReturns:[106X  [33X[0;10Ythe list of [23X\theta_i[123X[133X
+  [33X[0;0YWe     also    computed    the    anomaly    patterns.    You    can    open
+  [10X\freefermionicSPT\data\anomaly_patterns_data.html[110X to see the results.[133X
   

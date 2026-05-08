@@ -18,12 +18,20 @@ DeclareOperation( "LiftMatrixToCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra
 
 # Fermionic2Cocycle( V )
 # V is a group algebra module such that it has OrthogonalBasis and SignatureOfMetric.
+#! @BeginGroup Fermionic2Cocycle
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `LeftTwistedGroupAlgebraModule`
+#! @Arguments M
+#! @Returns a 2-cocyle
+#! @Description The input should be `IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis`. The output is the 2-cocyle corresponding to the group extension determined by the pullback of $G\to O_Q$ along $\mathrm{Pin}_Q\to O_Q$.
 DeclareAttribute( "Fermionic2Cocycle", IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis );
 
 # Fermionic2CocycleCached( V )
 # V is a group algebra module such that it has OrthogonalBasis and SignatureOfMetric.
 # We make a cache for lifting and cocycle.
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `LeftTwistedGroupAlgebraModule`
+#! @Arguments M
 DeclareAttribute( "Fermionic2CocycleCached", IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis );
+#! @EndGroup
 
 ##################################################################
 

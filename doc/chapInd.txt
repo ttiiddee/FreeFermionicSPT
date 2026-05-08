@@ -2,21 +2,100 @@
   
   [1XIndex[101X
   
-  [2XGeneratorsOfCliffordAlgebra[102X, for IsTwistedGroupCliffordAlgebra 1.1-10 
-  [2XGeneratorsOfD0[102X, for IsRealZ2NDivisionAlgebra 1.2-3 
-  [2XGeneratorsOfGrading[102X, for IsRealZ2NDivisionAlgebra 1.2-4 
-  [2XGeneratorsOfGroup[102X, for IsTwistedGroupCliffordAlgebra 1.1-8 
-  [2XImaginaryUnit[102X, for IsTwistedGroupCliffordAlgebra 1.1-7 
-  [2XIsTwistedGroupCliffordAlgebra[102X, for IsAlgebraWithOne 1.1-1 
-  [2XRealZ2NDivisionAlgebra[102X, for IsInt, IsList, IsList 1.2-1 
-  [2XSeperationOfVariable[102X, for IsTwistedGroupCliffordAlgebra 1.1-6 
-  [2XSeperationOfVariableInfo[102X, for IsTwistedGroupCliffordAlgebra 1.1-5 
-  [2XSubalgebraBySubgroup[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 1.1-11 
-  [2XSymmetryInfo[102X, for IsTwistedGroupCliffordAlgebra 1.1-4 
-  [2XTwistedGroupAlgebraElement[102X, for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne 1.1-2 
-  [2XTwistedGroupCliffordAlgebra[102X, for IsRecord 1.1-3 
-  [2XUnderlyingGroup[102X, for IsTwistedGroupCliffordAlgebra 1.1-9 
-  [2XWhichRealZ2NGradedDivisionAlgebra[102X, for IsRealZ2NDivisionAlgebra 1.2-2 
+  [2XAnomalyPattern[102X, for IsFamily, IsString 4.1-3 
+  [2XAnomalyPatterns[102X, for IsList, IsList 4.2-2 
+  [2XAnomalyPatternsCn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsCnh[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsCnv[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsDn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsDnd[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsDnh[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsO[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
+  [2XAnomalyPatternsOh[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
+  [2XAnomalyPatternsSn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
+  [2XAnomalyPatternsT[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
+  [2XAnomalyPatternsTd[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
+  [2XAnomalyPatternsTh[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
+  [2XCalculationOfAnomalyPatterns[102X, for IsAnomalyPatterns 4.3-4 
+  [2XCanonicalModule[102X, for IsCrystallinePointGroup 2.5-2 
+  [2XClassification[102X, for IsTwistedGroupCliffordAlgebra 3.1-1 
+  [2XClassificationInfo[102X, for IsTwistedGroupCliffordAlgebra 3.1-1 
+  [2XClassificationOfMoreSphere[102X, for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule 3.1-3 
+  [2XClassificationOfMoreSphereInfo[102X, for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule 3.1-3 
+  [2XClassificationOfSubgroup[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 3.1-2 
+  [2XClassificationOfSubgroupInfo[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 3.1-2 
+  [2XClassificationSymmetryClass[102X, for IsTwistedGroupCliffordAlgebra 3.1-1 
+  [2XClosureOfAnomalyPatterns[102X, for IsAnomalyPatterns 4.3-5 
+  [2XCoefficient[102X, for IsStandardGCochain and IsStandardGCochainRep 2.3-5 
+  [2XCrystallinePointGroupCn[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupCnh[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupCnv[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupDn[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupDnd[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupDnh[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupO[102X 2.5-4 
+  [2XCrystallinePointGroupOh[102X 2.5-4 
+  [2XCrystallinePointGroupSn[102X, for IsInt 2.5-4 
+  [2XCrystallinePointGroupT[102X 2.5-4 
+  [2XCrystallinePointGroupTd[102X 2.5-4 
+  [2XCrystallinePointGroupTh[102X 2.5-4 
+  [2XCupProduct[102X, for IsStandardGCochain and IsStandardGCochainRep, IsStandardGCochain and IsStandardGCochainRep 2.3-6 
+  [2XFermionic2Cocycle[102X, for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis 2.4-7 
+  [2XFermionic2CocycleCached[102X, for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis 2.4-7 
+  [2XGeneratorsOfCliffordAlgebra[102X, for IsTwistedGroupCliffordAlgebra 2.1-10 
+  [2XGeneratorsOfD0[102X, for IsRealZ2NDivisionAlgebra 2.2-3 
+  [2XGeneratorsOfGrading[102X, for IsRealZ2NDivisionAlgebra 2.2-4 
+  [2XGeneratorsOfGroup[102X, for IsTwistedGroupCliffordAlgebra 2.1-8 
+  [2XGetAnomalyPatternByName[102X, for IsAnomalyPatterns, IsString 4.2-3 
+  [2XImaginaryUnit[102X, for IsTwistedGroupCliffordAlgebra 2.1-7 
+  [2XIsAnomalyPattern[102X, for IsObject 4.1-1 
+  [2XIsAnomalyPatternCollection[102X 4.1-2 
+  [2XIsAnomalyPatterns[102X, for IsPoset 4.2-1 
+  [2XIsLeftTwistedGroupAlgebraModule[102X, for IsAlgebraModule and IsLeftAlgebraModuleElementCollection 2.4-1 
+  [2XIsMultiplicativeStandardGCochain[102X, for IsStandardGCochain 2.3-2 
+  [2XIsStandardGCochain[102X, for IsAdditiveElementWithInverse and IsAdditiveElementWithZero 2.3-1 
+  [2XIsTwistedGroupCliffordAlgebra[102X, for IsAlgebraWithOne 2.1-1 
+  [2XKGroup[102X, for IsAnomalyPattern 4.3-1 
+  [2XLeftGroupAlgebraModule[102X, for IsField, IsGroup, IsList, IsList 2.4-2 
+  [2XLeftGroupAlgebraModuleNC[102X, for IsField, IsGroup, IsList, IsList 2.4-2 
+  [2XLeftTrivialGroupAlgebraModule[102X, for IsField, IsGroup, IsInt 2.4-2 
+      for IsTwistedGroupAlgebra, IsInt 2.4-2 
+  [2XLeftTwistedGroupAlgebraModule[102X, for IsTwistedGroupAlgebra, IsFunction, IsVectorSpace 2.4-2 
+      for IsTwistedGroupAlgebra, IsList, IsList 2.4-2 
+  [2XLeftTwistedGroupAlgebraModuleNC[102X, for IsTwistedGroupAlgebra, IsList, IsList 2.4-2 
+  [2XLowerBoundKGroup[102X, for IsAnomalyPattern 4.3-3 
+  [2XMatrixGrading[102X, for IsAlgebraWithOne 3.2-4 
+  [2XNamesOfGenerators[102X, for IsCrystallinePointGroup 2.5-1 
+  [2XOrthogonalBasis[102X, for IsLeftTwistedGroupAlgebraModule 2.4-3 
+  [2XPhiInverse[102X, for IsAlgebraHomomorphism, IsMatrix 3.2-3 
+  [2XRealSpaceModule[102X, for IsTwistedGroupCliffordAlgebra 2.4-6 
+  [2XRealZ2NDivisionAlgebra[102X, for IsInt, IsList, IsList 2.2-1 
+  [2XSchoenfliesName[102X, for IsCrystallinePointGroup 2.5-3 
+  [2XSeperationOfVariable[102X, for IsTwistedGroupCliffordAlgebra 2.1-6 
+  [2XSeperationOfVariableInfo[102X, for IsTwistedGroupCliffordAlgebra 2.1-5 
+  [2XSignatureOfMetric[102X, for IsLeftTwistedGroupAlgebraModule 2.4-4 
+  [2XStabilizerOfVector[102X, for IsLeftTwistedGroupAlgebraModule, IsVector 2.4-5 
+  [2XStandardGCochain[102X, for IsFunction, IsStandardGCochain, IsInt 2.3-3 
+      for IsGroup, IsFunction, IsInt, IsInt 2.3-3 
+      for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt 2.3-3 
+  [2XStandardGCochainCached[102X, for IsFunction, IsStandardGCochain, IsInt 2.3-4 
+      for IsGroup, IsFunction, IsInt, IsInt 2.3-4 
+      for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt 2.3-4 
+      for IsStandardGCochain and IsStandardGCochainRep 2.3-4 
+  [2XSubalgebraBySubgroup[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 2.1-11 
+  [2XSymmetryInfo[102X, for IsTwistedGroupCliffordAlgebra 2.1-4 
+  [2XTenfoldSymmetryInfo[102X, for IsCrystallinePointGroup, IsList 2.1-12 
+      for IsCrystallinePointGroup, IsList, IsGroupHomomorphism 2.1-12 
+      for IsCrystallinePointGroup, IsList, IsInt 2.1-12 
+      for IsCrystallinePointGroup, IsList, IsInt, IsGroupHomomorphism 2.1-12 
+  [2XTwistedGroupAlgebraElement[102X, for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne 2.1-2 
+  [2XTwistedGroupCliffordAlgebra[102X, for IsRecord 2.1-3 
+  [2XUnderlyingGroup[102X, for IsTwistedGroupCliffordAlgebra 2.1-9 
+  [2XUpperBoundKGroup[102X, for IsAnomalyPattern 4.3-2 
+  [2XWhichRealZ2NGradedDivisionAlgebra[102X, for IsRealZ2NDivisionAlgebra 2.2-2 
+  [2XZ2WADecompOfUnderlyingTwistedGroupAlgebra[102X, for IsTwistedGroupCliffordAlgebra 3.2-2 
+  [2XZ2WADecompOfUnderlyingTwistedGroupAlgebraInfo[102X, for IsTwistedGroupCliffordAlgebra 3.2-2 
+  [2XZ2WedderburnDecomposition[102X, for IsAlgebra 3.2-1 
   
   
   -------------------------------------------------------

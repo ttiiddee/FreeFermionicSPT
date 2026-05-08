@@ -5,5 +5,84 @@
 <Heading>Representations</Heading>
 
 <P/>
+<Section Label="Chapter_Representations_Section_Classifications">
+<Heading>Classifications</Heading>
+
+<P/>
+<ManSection Label="`Classification`">
+  <Attr Arg="A" Name="ClassificationInfo" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Attr Arg="A" Name="Classification" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Attr Arg="A" Name="ClassificationSymmetryClass" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Description>
+<Code>ClassificationInfo(A)</Code> returns a list <Code>[a1, a2,...]</Code>. When <Code>ai = 0</Code>, it corresponds <Math>\mathbb{Z}</Math>. When <Code>ai = n</Code>, it corresponds to <Math>\mathbb{Z}_n</Math>. <Math>\mathbb{Z}_1</Math> is actually 0.
+<Code>Classification(A)</Code> returns a <Code>FGAb</Code>.
+<Code>ClassificationSymmetryClass(A)</Code> returns a list of <Code>[&quot;real&quot;, n]</Code> or <Code>[&quot;complex&quot;, m]</Code>. <Code>n</Code> takes valuesin <Math>0\dots 7</Math> and <Code>m</Code> takes values in 0 or 1, which correspond to 8 real classes and 2 complex classes.
+ </Description>
+</ManSection>
+
+<ManSection Label="`ClassificationOfSubgroup`">
+  <Oper Arg="A, H" Name="ClassificationOfSubgroupInfo" Label="for IsTwistedGroupCliffordAlgebra, IsGroup"/>
+  <Oper Arg="A, H" Name="ClassificationOfSubgroup" Label="for IsTwistedGroupCliffordAlgebra, IsGroup"/>
+ <Description>
+<Code>ClassificationOfSubgroupInfo(A, H)</Code> returns a record <Code>rec(matrix := m, B := B, mapping := induced_mapping, kernel := Kernel(induced_mapping))</Code>.
+<Code>ClassificationOfSubgroup(A, H)</Code> returns the <Code>SubFGAb</Code> of <Code>Classification(A)</Code> that is trivial as an element in <Code>Classification(B)</Code>, where <Code>B</Code> is the subalgebra of <Code>A</Code> determined by the subgroup <Code>H</Code>.
+ </Description>
+</ManSection>
+
+<ManSection Label="`ClassificationOfMoreSphere`">
+  <Oper Arg="A, W" Name="ClassificationOfMoreSphereInfo" Label="for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule"/>
+  <Oper Arg="A, W" Name="ClassificationOfMoreSphere" Label="for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule"/>
+ <Description>
+<Code>ClassificationOfMoreSphereInfo(A, W)</Code> returns a record <Code>rec(matrix := m, B := B, mapping := induced_mapping, images := Images(induced_mapping))</Code>.
+<Code>ClassificationOfMoreSphere(A, W)</Code> returns the <Code>SubFGAb</Code> of <Code>Classification(A)</Code> that is the image of <Code>Classification(B)</Code>, where <Code>B</Code> is an extended algebra defined by <Math>V\oplus W</Math>.
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Representations_Section_$mathbb{Z}_2$-graded_Wedderburn-Artin_Decompositions">
+<Heading><Math>\mathbb{Z} 2</Math>-graded Wedderburn-Artin Decompositions</Heading>
+
+<P/>
+<ManSection>
+  <Attr Arg="A" Name="Z2WedderburnDecomposition" Label="for IsAlgebra"/>
+ <Returns>a list of algebra homomorphisms
+</Returns>
+ <Description>
+This is the <Math>\mathbb{Z}_2</Math>-graded Wedderburn-Artin decomposition of <Math>A_{\mathrm{sym}}^{(V,Q)}</Math>.
+ </Description>
+</ManSection>
+
+<ManSection Label="`Z2WADecompOfUnderlyingTwistedGroupAlgebra`">
+  <Attr Arg="A" Name="Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Attr Arg="A" Name="Z2WADecompOfUnderlyingTwistedGroupAlgebra" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Description>
+There is an isomorphism <Math>A_{\mathrm{sym}}^{(V,Q)}\cong Cl_Q\hat{\otimes}_{\mathbb{R}}\mathbb{C}[G,\omega',s]</Math>. This is the <Math>\mathbb{Z}_2</Math>-graded Wedderburn-Artin decomposition of <Math>\mathbb{C}[G,\omega',s]</Math>.
+ The <Keyword>Info</Keyword> returns a list of <Code>rec(D := D, dim := dim, matrixgrading := matrixgrading, isomorphism := isomorphism)</Code>.
+ <Code>D</Code> is a <Math>\mathbb{Z}_2</Math>-graded division algebra, <Code>dim</Code> is the dimension of the WA component, <Code>matrixgrading</Code> is a list of grading elements with length equal to <Code>dim</Code>, <Code>isomorphism</Code> is the isomorphism from the <Math>\mathbb{Z}_2\times \mathbb{Z}_2</Math>-graded division algebra to a simple <Math>\mathbb{Z}_2</Math>-graded algebra.
+<P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="rho, f" Name="PhiInverse" Label="for IsAlgebraHomomorphism, IsMatrix"/>
+ <Returns>an element in <Math>\mathbb{C}[G,\omega',s]</Math>
+</Returns>
+ <Description>
+<Code>rho</Code> must be a WA component of <Math>\mathbb{C}[G,\omega',s]</Math>. It returns the inverse image of <Code>f</Code>, where <Code>f</Code> is an element in <Code>Range(rho)</Code>, and we obtain an element in <Math>\mathbb{C}[G,\omega',s]</Math>.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Attr Arg="matalg" Name="MatrixGrading" Label="for IsAlgebraWithOne"/>
+ <Returns>a list of group elements in <Math>\mathbb{Z}_2</Math>
+</Returns>
+ <Description>
+It returns the list of group elements in <Math>\mathbb{Z}_2</Math> that corresponds to the grading of the <Math>\mathbb{Z}_2</Math>-graded matrix algebra <Code>matalg</Code>, i.e. <Math>\bar{c}=(c_1,\dots,c_d)\in \mathbb{Z}_2^d</Math> in <Math>M_d(A)(\bar{c})</Math>.
+ </Description>
+</ManSection>
+
+</Section>
+
 </Chapter>
 

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_Introduction">
+<Heading>Introduction</Heading>
+
+<P/>
+<Section Label="Chapter_Introduction_Section_Start_Up">
+<Heading>Start Up</Heading>
+
+<P/>
+This package is based on our papers <Math>\color{red}{\textrm{(add this later)}}</Math>.
+<P/>
+The functions related to anomaly patterns need unofficial packages <Code>FGAb</Code> and <Code>poset</Code>. <Code>FGAb</Code> is a package for finitely generated abelian groups developed by myself, see the <URL Text="homepage">https://github.com/ttiiddee/FGAb</URL>. <Code>poset</Code> is a package for poset, see their <URL Text="homepage">https://github.com/isadofschi/posets</URL>. <Code>FGAb</Code> is used to
+<P/>
+You first need to <Code>LoadPackage</Code>.
+<Example><![CDATA[
+gap> LoadPackage("freefermionicspt");
+]]></Example>
+
+Make sure that in your root directory, there is a directory <Code>\pkg</Code>, and the package should in <Code>\pkg\freefermionicSPT</Code>. If you don't want to install the package to your gap system, you can use <Code>ExtendRootDirectories([&quot;.&quot;])</Code> to add your workspace to the <Code>RootDirectories</Code>.
+<P/>
+</Section>
+
+<Section Label="Chapter_Introduction_Section_A_Short_Tutorial">
+<Heading>A Short Tutorial</Heading>
+
+<P/>
+The main object we studying is the <Math>\mathbb{Z}_2</Math>-graded algebra <Math>A_{\mathrm{sym}}^V</Math>. To construct <Math>A_{\mathrm{sym}}^V</Math>, we need to input data a group <Math>G</Math>, a 2-cocycle <Math>\omega</Math>, a group homomorphism <Math>s</Math> of antilinear symmetries, a group homomorphism <Math>h</Math> of antisymmetries, and a orthogonal <Math>G</Math>-representation <Math>V</Math>.
+<P/>
+You can simply use the following codes to get <Math>A_{\mathrm{sym}}^V</Math> with <Math>G = D_{3d} \times \mathbb{Z}_2^{\hat{C}} \times \mathbb{Z}_2^{\hat{T}}</Math>, <Math>\hat{T}^2 = \hat{C}^2 = -1</Math> and Spin-1/2.
+<P/>
+<#Include Label="Main_Example_Simplified">
+<P/>
+If you want to input a more complicated data, you will find the following codes to be helpful. These codes are just the unpacking of above codes.
+<P/>
+<#Include Label="Main_Example">
+<P/>
+You can use <Code>Z2WedderburnDecomposition(A)</Code> to get a list of <Math>\mathbb{Z}_2</Math>-graded Wedderburn-Artin decompositions, which is a algebra homomorphism from <Math>A_{\mathrm{sym}}^V</Math> to a <Math>\mathbb{Z}_2</Math>-graded matrix algebra over a <Math>\mathbb{Z}_2</Math>-graded division algebra.
+<Example><![CDATA[
+gap> rho := Z2WedderburnDecomposition(A)[1];;
+gap> gensG := GeneratorsOfGroup(A);;
+gap> rho(gensG[1]);
+[ [ (0), (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2) ],   [ (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2), (0) ],   [ (0), (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11) ],   [ (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0) ],   [ (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0) ],   [ (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0), (0) ],   [ (0), (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0) ],   [ (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0), (0) ] ]
+]]></Example>
+
+<P/>
+We also computed the anomaly patterns. You can open <Code>\freefermionicSPT\data\anomaly_patterns_data.html</Code> to see the results. 
+<P/>
+</Section>
+
+</Chapter>
+

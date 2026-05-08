@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<title>GAP (freefermionicSPT) - Chapter 4: Anomaly Patterns</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap4"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap3.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chapInd.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap4_mj.html">[MathJax on]</a></p>
+<p><a id="X7D8DE0E0790D6654" name="X7D8DE0E0790D6654"></a></p>
+<div class="ChapSects"><a href="chap4.html#X7D8DE0E0790D6654">4 <span class="Heading">Anomaly Patterns</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap4.html#X7BC1011E8037A8D3">4.1 <span class="Heading"><code class="code">AnomalyPattern</code></span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7DB718D67CACCB99">4.1-1 IsAnomalyPattern</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7FB337357D03E257">4.1-2 IsAnomalyPatternCollection</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X80AE017B86BFC6F1">4.1-3 AnomalyPattern</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap4.html#X8600C9EC7B4486A9">4.2 <span class="Heading"><code class="code">AnomalyPatterns</code></span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7A7B10DD81AD4DFB">4.2-1 IsAnomalyPatterns</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X83C2BCE37956375D">4.2-2 AnomalyPatterns</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7EC7472685830915">4.2-3 GetAnomalyPatternByName</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X85AC2C7C7F28E713">4.2-4 AnomalyPatternsCn</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap4.html#X8348BA867D692703">4.3 <span class="Heading">Computation</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X83C933D57ACE8661">4.3-1 KGroup</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X878F0E2479888FD2">4.3-2 UpperBoundKGroup</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X78882993834F64DF">4.3-3 LowerBoundKGroup</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7F242F5D87D1987E">4.3-4 CalculationOfAnomalyPatterns</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X817340CE7D470552">4.3-5 ClosureOfAnomalyPatterns</a></span>
+</div></div>
+</div>
+
+<h3>4 <span class="Heading">Anomaly Patterns</span></h3>
+
+<p>Be awared that <code class="code">AnomalyPatterns</code> is a poset with elements to be <code class="code">AnomalyPattern</code>.</p>
+
+<p><a id="X7BC1011E8037A8D3" name="X7BC1011E8037A8D3"></a></p>
+
+<h4>4.1 <span class="Heading"><code class="code">AnomalyPattern</code></span></h4>
+
+<p><a id="X7DB718D67CACCB99" name="X7DB718D67CACCB99"></a></p>
+
+<h5>4.1-1 IsAnomalyPattern</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; IsAnomalyPattern</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;category&nbsp;)</td></tr></table></div>
+<p>Returns: <code class="keyw">true</code> or <code class="keyw">false</code></p>
+
+<p><a id="X7FB337357D03E257" name="X7FB337357D03E257"></a></p>
+
+<h5>4.1-2 IsAnomalyPatternCollection</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; IsAnomalyPatternCollection</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;collection&nbsp;)</td></tr></table></div>
+<p>Returns: <code class="keyw">true</code> or <code class="keyw">false</code></p>
+
+<p><a id="X80AE017B86BFC6F1" name="X80AE017B86BFC6F1"></a></p>
+
+<h5>4.1-3 AnomalyPattern</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPattern</code>( <var class="Arg">fam</var>, <var class="Arg">name</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an <code class="code">AnomalyPattern</code></p>
+
+<p><a id="X8600C9EC7B4486A9" name="X8600C9EC7B4486A9"></a></p>
+
+<h4>4.2 <span class="Heading"><code class="code">AnomalyPatterns</code></span></h4>
+
+<p><a id="X7A7B10DD81AD4DFB" name="X7A7B10DD81AD4DFB"></a></p>
+
+<h5>4.2-1 IsAnomalyPatterns</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; IsAnomalyPatterns</code>( <var class="Arg">aps</var> )</td><td class="tdright">(&nbsp;category&nbsp;)</td></tr></table></div>
+<p>Returns: <code class="keyw">true</code> or <code class="keyw">false</code></p>
+
+<p><a id="X83C2BCE37956375D" name="X83C2BCE37956375D"></a></p>
+
+<h5>4.2-2 AnomalyPatterns</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatterns</code>( <var class="Arg">set</var>, <var class="Arg">rel</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an <code class="code">AnomalyPatterns</code></p>
+
+<p><code class="code">set</code> is a list of anomaly patterns. Each element of <code class="code">rel</code> must be a pair <code class="code">[x,y]</code> representing a covering relation <code class="code">x</code> &gt; <code class="code">y</code>, where <code class="code">x</code> and <code class="code">y</code> are elements in <code class="code">set</code>.</p>
+
+<p><a id="X7EC7472685830915" name="X7EC7472685830915"></a></p>
+
+<h5>4.2-3 GetAnomalyPatternByName</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; GetAnomalyPatternByName</code>( <var class="Arg">aps</var>, <var class="Arg">name</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an <code class="code">AnomalyPattern</code> in the <code class="code">AnomalyPatterns</code> <code class="code">aps</code> with name to be <code class="code">name</code></p>
+
+<p><a id="X85AC2C7C7F28E713" name="X85AC2C7C7F28E713"></a></p>
+
+<h5>4.2-4 AnomalyPatternsCn</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsCn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsSn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsCnh</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsCnv</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsDn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsDnh</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsDnd</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsT</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsTh</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsTd</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsO</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsOh</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an <code class="code">AnomalyPatterns</code></p>
+
+<p><code class="code">A</code> is a <code class="code">TwistedGroupCliffordAlgebra</code>.</p>
+
+<p><a id="X8348BA867D692703" name="X8348BA867D692703"></a></p>
+
+<h4>4.3 <span class="Heading">Computation</span></h4>
+
+<p><a id="X83C933D57ACE8661" name="X83C933D57ACE8661"></a></p>
+
+<h5>4.3-1 KGroup</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; KGroup</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;attribute&nbsp;)</td></tr></table></div>
+<p>Returns: the <code class="code">SubFGAb</code> <span class="Math">K_{ap}</span> of <code class="code">Classification(A)</code></p>
+
+<p><a id="X878F0E2479888FD2" name="X878F0E2479888FD2"></a></p>
+
+<h5>4.3-2 UpperBoundKGroup</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; UpperBoundKGroup</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;attribute&nbsp;)</td></tr></table></div>
+<p>Returns: the upper bound <code class="code">SubFGAb</code> <span class="Math">K_{ap}</span> of <code class="code">Classification(A)</code></p>
+
+<p><a id="X78882993834F64DF" name="X78882993834F64DF"></a></p>
+
+<h5>4.3-3 LowerBoundKGroup</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; LowerBoundKGroup</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;attribute&nbsp;)</td></tr></table></div>
+<p>Returns: the lower bound <code class="code">SubFGAb</code> <span class="Math">K_{ap}</span> of <code class="code">Classification(A)</code></p>
+
+<p><a id="X7F242F5D87D1987E" name="X7F242F5D87D1987E"></a></p>
+
+<h5>4.3-4 CalculationOfAnomalyPatterns</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; CalculationOfAnomalyPatterns</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: true if the <code class="code">KGroup</code> of all anomaly patterns are calculated</p>
+
+<p><a id="X817340CE7D470552" name="X817340CE7D470552"></a></p>
+
+<h5>4.3-5 ClosureOfAnomalyPatterns</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; ClosureOfAnomalyPatterns</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Calculating <code class="code">KGroup</code> of anomaly patterns from known <code class="code">KGroup</code> using the poset structure.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap3.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chapInd.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>

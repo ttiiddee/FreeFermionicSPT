@@ -119,15 +119,138 @@
 \newpage
 
      
-\chapter{\textcolor{Chapter }{Algebras in Free Fermionic Syetems}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems}
+\chapter{\textcolor{Chapter }{Introduction}}\label{Chapter_Introduction}
 \logpage{[ 1, 0, 0 ]}
+\hyperdef{L}{X7DFB63A97E67C0A1}{}
+{
+  
+
+ 
+\section{\textcolor{Chapter }{Start Up}}\label{Chapter_Introduction_Section_Start_Up}
+\logpage{[ 1, 1, 0 ]}
+\hyperdef{L}{X81E645747A9F9AFA}{}
+{
+  
+
+ This package is based on our papers $\color{red}{\textrm{(add this later)}}$. 
+
+ The functions related to anomaly patterns need unofficial packages \texttt{FGAb} and \texttt{poset}. \texttt{FGAb} is a package for finitely generated abelian groups developed by myself, see
+the \href{https://github.com/ttiiddee/FGAb} {homepage}. \texttt{poset} is a package for poset, see their \href{https://github.com/isadofschi/posets} {homepage}. \texttt{FGAb} is used to 
+
+ You first need to \texttt{LoadPackage}. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@LoadPackage("freefermionicspt");|
+\end{Verbatim}
+ Make sure that in your root directory, there is a directory \texttt{\texttt{\symbol{92}}pkg}, and the package should in \texttt{\texttt{\symbol{92}}pkg\texttt{\symbol{92}}freefermionicSPT}. If you don't want to install the package to your gap system, you can use \texttt{ExtendRootDirectories(["."])} to add your workspace to the \texttt{RootDirectories}. 
+
+ }
+
+ 
+\section{\textcolor{Chapter }{A Short Tutorial}}\label{Chapter_Introduction_Section_A_Short_Tutorial}
+\logpage{[ 1, 2, 0 ]}
+\hyperdef{L}{X799B7E607E96D15F}{}
+{
+  
+
+ The main object we studying is the $\mathbb{Z}_2$\texttt{\symbol{45}}graded algebra $A_{\mathrm{sym}}^V$. To construct $A_{\mathrm{sym}}^V$, we need to input data a group $G$, a 2\texttt{\symbol{45}}cocycle $\omega$, a group homomorphism $s$ of antilinear symmetries, a group homomorphism $h$ of antisymmetries, and a orthogonal $G$\texttt{\symbol{45}}representation $V$. 
+
+ You can simply use the following codes to get $A_{\mathrm{sym}}^V$ with $G = D_{3d} \times \mathbb{Z}_2^{\hat{C}} \times \mathbb{Z}_2^{\hat{T}}$, $\hat{T}^2 = \hat{C}^2 = -1$ and Spin\texttt{\symbol{45}}1/2. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  Gcry := CrystallinePointGroupDnd(3);;
+  # [-1, -1, 1] means T^2 = C^2 = -1
+  symmetryinfo := TenfoldSymmetryInfo(Gcry, [-1, -1, 1]);;
+  A := TwistedGroupCliffordAlgebra(symmetryinfo);;
+\end{Verbatim}
+ 
+
+ If you want to input a more complicated data, you will find the following
+codes to be helpful. These codes are just the unpacking of above codes. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  # D3d \times Z2^C \times Z2^T with T^2 = C^2 = -1 Spin-1/2
+  # Input data
+  # Input crystalline group
+  Gcry := CrystallinePointGroupDnd(3);;
+  Z2 := Group([(1,2)]);;
+  # Add C and T to obtain G
+  G := DirectProduct(Gcry, Z2, Z2);;
+  # Generators of G
+  s6 := Embedding(G, 1)(GeneratorsOfGroup(Gcry)[1]);;
+  my := Embedding(G, 1)(GeneratorsOfGroup(Gcry)[2]);;
+  C := Embedding(G, 2)((1,2));;
+  T := Embedding(G, 3)((1,2));;
+  gensG := [s6, my, C, T];;
+  # s:G -> Z2 antilinear group homomorphism
+  s := GroupHomomorphismByImages(G, Z2, gensG, [(), (), (1,2), (1,2)]);;
+  # h:G -> Z2 anti-symmetry group homomorphism
+  h := GroupHomomorphismByImages(G, Z2, gensG, [(), (), (1,2), ()]);;
+  # V: Real representation of G corresponding to momentum space
+  V := LeftGroupAlgebraModuleNC( RealCyclotomics, G, GeneratorsOfGroup(G), Concatenation(GeneratorsOfGroup(Gcry), [ReflectionMatrix(3, [1,2,3]), ReflectionMatrix(3, [1,2,3])]) );;
+  # Specify an orthogonal basis for V
+  # SetSignatureOfMetric specifies how many positive and negative Clifford generators are in A_{sym}^V
+  SetOrthogonalBasis(V, Basis(V));;
+  SetSignatureOfMetric(V, [0, Dimension(V)]);;
+  # omega: 2-cocycle of the projective representation
+  # Here Fermionic2Cocycle is needed to extract the 2-cocycle of the crystalline group from a real group representation
+  # SetSignatureOfMetric is used to specify the (p, q) used in lifting O(q,p) to Pin(q,p). Note that Pin(0,d) = Pin_{-}(d) and Pin(d,0) = Pin_{+}(d). Here p = d and q = 0 are used, i.e., lifting the crystalline group to Pin_{-}(d).
+  W := LeftGroupAlgebraModuleNC(RealCyclotomics, Gcry, GeneratorsOfGroup(Gcry), GeneratorsOfGroup(Gcry));;
+  SetOrthogonalBasis(W, Basis(W));
+  SetSignatureOfMetric(W, [Dimension(W), 0]);;
+  # Fermionic2CocycleCached is the cached version. There is also a non-cached version Fermionic2Cocycle, which is very slow.
+  omega_Pin_minus := Fermionic2CocycleCached(W);;
+  omega_func := function(g1, g2)
+      local lst1, lst2, w1, w2;
+      lst1 := [ Projection(G, 1)(g1), Projection(G, 2)(g1), Projection(G, 3)(g1) ];
+      lst2 := [ Projection(G, 1)(g2), Projection(G, 2)(g2), Projection(G, 3)(g2) ];
+      w1 := Zero(ZmodnZ(2));
+      if lst1[2] = (1, 2) and lst2[2] = (1, 2) then
+          w1 := ZmodnZObj(1, 2);
+      fi;
+      w2 := Zero(ZmodnZ(2));
+      if lst1[3] = (1, 2) and lst2[3] = (1, 2) then
+          w2 := ZmodnZObj(1, 2);
+      fi;
+      return omega_Pin_minus(lst1[1], lst2[1]) +  w1 + w2;
+  end;;
+  # StandardGCochainCached is the cached version of StandardGCochain.
+  omega := StandardGCochainCached(G, s, omega_func, 2, ZmodnZ(2));;
+  
+  ##################################
+  # The input parameter for A^V_{sym} is a record named symmetryinfo.
+  symmetryinfo := rec(G := G, omega := omega, s := s, h := h, V := V);;
+  A := TwistedGroupCliffordAlgebra(symmetryinfo);;
+\end{Verbatim}
+ 
+
+ You can use \texttt{Z2WedderburnDecomposition(A)} to get a list of $\mathbb{Z}_2$\texttt{\symbol{45}}graded Wedderburn\texttt{\symbol{45}}Artin decompositions,
+which is a algebra homomorphism from $A_{\mathrm{sym}}^V$ to a $\mathbb{Z}_2$\texttt{\symbol{45}}graded matrix algebra over a $\mathbb{Z}_2$\texttt{\symbol{45}}graded division algebra. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@rho := Z2WedderburnDecomposition(A)[1];;|
+  !gapprompt@gap>| !gapinput@gensG := GeneratorsOfGroup(A);;|
+  !gapprompt@gap>| !gapinput@rho(gensG[1]);|
+  [ [ (0), (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2) ],   [ (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2), (0) ],   [ (0), (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11) ],   [ (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0) ],   [ (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0) ],   [ (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0), (0) ],   [ (0), (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0) ],   [ (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0), (0) ] ]
+\end{Verbatim}
+ 
+
+ We also computed the anomaly patterns. You can open \texttt{\texttt{\symbol{92}}freefermionicSPT\texttt{\symbol{92}}data\texttt{\symbol{92}}anomaly{\textunderscore}patterns{\textunderscore}data.html} to see the results. 
+
+ }
+
+ }
+
+   
+\chapter{\textcolor{Chapter }{Algebras in Free Fermionic Syetems}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems}
+\logpage{[ 2, 0, 0 ]}
 \hyperdef{L}{X7DDC78CB7F8263BB}{}
 {
   
 
  
-\section{\textcolor{Chapter }{TwistedGroupCliffordAlgebra}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_TwistedGroupCliffordAlgebra}
-\logpage{[ 1, 1, 0 ]}
+\section{\textcolor{Chapter }{\texttt{TwistedGroupCliffordAlgebra}}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`TwistedGroupCliffordAlgebra`}
+\logpage{[ 2, 1, 0 ]}
 \hyperdef{L}{X851B134D82D2EE7A}{}
 {
   
@@ -137,7 +260,7 @@
  
 
 \subsection{\textcolor{Chapter }{IsTwistedGroupCliffordAlgebra (for IsAlgebraWithOne)}}
-\logpage{[ 1, 1, 1 ]}\nobreak
+\logpage{[ 2, 1, 1 ]}\nobreak
 \hyperdef{L}{X8524318B803B15D2}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsTwistedGroupCliffordAlgebra({\mdseries\slshape A})\index{IsTwistedGroupCliffordAlgebra@\texttt{IsTwistedGroupCliffordAlgebra}!for IsAlgebraWithOne}
 \label{IsTwistedGroupCliffordAlgebra:for IsAlgebraWithOne}
@@ -154,7 +277,7 @@
  
 
 \subsection{\textcolor{Chapter }{TwistedGroupAlgebraElement (for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne)}}
-\logpage{[ 1, 1, 2 ]}\nobreak
+\logpage{[ 2, 1, 2 ]}\nobreak
 \hyperdef{L}{X7F0E60AD81CE48A1}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{TwistedGroupAlgebraElement({\mdseries\slshape A, g})\index{TwistedGroupAlgebraElement@\texttt{TwistedGroupAlgebraElement}!for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne}
 \label{TwistedGroupAlgebraElement:for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne}
@@ -171,7 +294,7 @@ g as an element of A
  
 
 \subsection{\textcolor{Chapter }{TwistedGroupCliffordAlgebra (for IsRecord)}}
-\logpage{[ 1, 1, 3 ]}\nobreak
+\logpage{[ 2, 1, 3 ]}\nobreak
 \hyperdef{L}{X873582768216AB0C}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{TwistedGroupCliffordAlgebra({\mdseries\slshape symmetryinfo})\index{TwistedGroupCliffordAlgebra@\texttt{TwistedGroupCliffordAlgebra}!for IsRecord}
 \label{TwistedGroupCliffordAlgebra:for IsRecord}
@@ -186,7 +309,7 @@ an algebra
  
 
 \subsection{\textcolor{Chapter }{SymmetryInfo (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 4 ]}\nobreak
+\logpage{[ 2, 1, 4 ]}\nobreak
 \hyperdef{L}{X868EFDF07F1A5EDE}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{SymmetryInfo({\mdseries\slshape A})\index{SymmetryInfo@\texttt{SymmetryInfo}!for IsTwistedGroupCliffordAlgebra}
 \label{SymmetryInfo:for IsTwistedGroupCliffordAlgebra}
@@ -201,7 +324,7 @@ a record
  
 
 \subsection{\textcolor{Chapter }{SeperationOfVariableInfo (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 5 ]}\nobreak
+\logpage{[ 2, 1, 5 ]}\nobreak
 \hyperdef{L}{X80E535C47CF6D505}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{SeperationOfVariableInfo({\mdseries\slshape A})\index{SeperationOfVariableInfo@\texttt{SeperationOfVariableInfo}!for IsTwistedGroupCliffordAlgebra}
 \label{SeperationOfVariableInfo:for IsTwistedGroupCliffordAlgebra}
@@ -216,7 +339,7 @@ a record
  
 
 \subsection{\textcolor{Chapter }{SeperationOfVariable (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 6 ]}\nobreak
+\logpage{[ 2, 1, 6 ]}\nobreak
 \hyperdef{L}{X7DCAC5307F01EF8F}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{SeperationOfVariable({\mdseries\slshape A})\index{SeperationOfVariable@\texttt{SeperationOfVariable}!for IsTwistedGroupCliffordAlgebra}
 \label{SeperationOfVariable:for IsTwistedGroupCliffordAlgebra}
@@ -231,7 +354,7 @@ an algebra isomorphism
  
 
 \subsection{\textcolor{Chapter }{ImaginaryUnit (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 7 ]}\nobreak
+\logpage{[ 2, 1, 7 ]}\nobreak
 \hyperdef{L}{X80FDD6117FB5F459}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ImaginaryUnit({\mdseries\slshape A})\index{ImaginaryUnit@\texttt{ImaginaryUnit}!for IsTwistedGroupCliffordAlgebra}
 \label{ImaginaryUnit:for IsTwistedGroupCliffordAlgebra}
@@ -248,7 +371,7 @@ the imaginary unit $i$.
  
 
 \subsection{\textcolor{Chapter }{GeneratorsOfGroup (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 8 ]}\nobreak
+\logpage{[ 2, 1, 8 ]}\nobreak
 \hyperdef{L}{X87949B068668ADD7}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{GeneratorsOfGroup({\mdseries\slshape A})\index{GeneratorsOfGroup@\texttt{GeneratorsOfGroup}!for IsTwistedGroupCliffordAlgebra}
 \label{GeneratorsOfGroup:for IsTwistedGroupCliffordAlgebra}
@@ -265,7 +388,7 @@ an list of algebra elements of \texttt{A} that corresponds to the underlying gro
  
 
 \subsection{\textcolor{Chapter }{UnderlyingGroup (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 9 ]}\nobreak
+\logpage{[ 2, 1, 9 ]}\nobreak
 \hyperdef{L}{X851596347D58697E}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{UnderlyingGroup({\mdseries\slshape A})\index{UnderlyingGroup@\texttt{UnderlyingGroup}!for IsTwistedGroupCliffordAlgebra}
 \label{UnderlyingGroup:for IsTwistedGroupCliffordAlgebra}
@@ -282,7 +405,7 @@ the underlying group $G$.
  
 
 \subsection{\textcolor{Chapter }{GeneratorsOfCliffordAlgebra (for IsTwistedGroupCliffordAlgebra)}}
-\logpage{[ 1, 1, 10 ]}\nobreak
+\logpage{[ 2, 1, 10 ]}\nobreak
 \hyperdef{L}{X7C90B4127C317DE0}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{GeneratorsOfCliffordAlgebra({\mdseries\slshape A})\index{GeneratorsOfCliffordAlgebra@\texttt{GeneratorsOfCliffordAlgebra}!for IsTwistedGroupCliffordAlgebra}
 \label{GeneratorsOfCliffordAlgebra:for IsTwistedGroupCliffordAlgebra}
@@ -299,7 +422,7 @@ The generators of Clifford algebra, i.e. $e_1\dots e_p\tilde{e}_1\dots \tilde{e}
  
 
 \subsection{\textcolor{Chapter }{SubalgebraBySubgroup (for IsTwistedGroupCliffordAlgebra, IsGroup)}}
-\logpage{[ 1, 1, 11 ]}\nobreak
+\logpage{[ 2, 1, 11 ]}\nobreak
 \hyperdef{L}{X85B228257854D026}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{SubalgebraBySubgroup({\mdseries\slshape A, H})\index{SubalgebraBySubgroup@\texttt{SubalgebraBySubgroup}!for IsTwistedGroupCliffordAlgebra, IsGroup}
 \label{SubalgebraBySubgroup:for IsTwistedGroupCliffordAlgebra, IsGroup}
@@ -313,11 +436,38 @@ The restriction of \texttt{A} to the subalgebra determined by the subgroup $H$.
 
  }
 
+ 
+
+\subsection{\textcolor{Chapter }{TenfoldSymmetryInfo (for IsCrystallinePointGroup, IsList, IsInt, IsGroupHomomorphism)}}
+\logpage{[ 2, 1, 12 ]}\nobreak
+\label{`TenfoldSymmetryInfo`}
+\hyperdef{L}{X84DA9C1F7BA7831B}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{TenfoldSymmetryInfo({\mdseries\slshape Gcry, list, spin, theta})\index{TenfoldSymmetryInfo@\texttt{TenfoldSymmetryInfo}!for IsCrystallinePointGroup, IsList, IsInt, IsGroupHomomorphism}
+\label{TenfoldSymmetryInfo:for IsCrystallinePointGroup, IsList, IsInt, IsGroupHomomorphism}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{TenfoldSymmetryInfo({\mdseries\slshape Gcry, list, spin})\index{TenfoldSymmetryInfo@\texttt{TenfoldSymmetryInfo}!for IsCrystallinePointGroup, IsList, IsInt}
+\label{TenfoldSymmetryInfo:for IsCrystallinePointGroup, IsList, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{TenfoldSymmetryInfo({\mdseries\slshape Gcry, list, theta})\index{TenfoldSymmetryInfo@\texttt{TenfoldSymmetryInfo}!for IsCrystallinePointGroup, IsList, IsGroupHomomorphism}
+\label{TenfoldSymmetryInfo:for IsCrystallinePointGroup, IsList, IsGroupHomomorphism}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{TenfoldSymmetryInfo({\mdseries\slshape Gcry, list})\index{TenfoldSymmetryInfo@\texttt{TenfoldSymmetryInfo}!for IsCrystallinePointGroup, IsList}
+\label{TenfoldSymmetryInfo:for IsCrystallinePointGroup, IsList}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+a record 
+
+
+
+ 
+
+ }
+
  }
 
  
-\section{\textcolor{Chapter }{RealZ2NDivisionAlgebra}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_RealZ2NDivisionAlgebra}
-\logpage{[ 1, 2, 0 ]}
+\section{\textcolor{Chapter }{\texttt{RealZ2NDivisionAlgebra}}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`RealZ2NDivisionAlgebra`}
+\logpage{[ 2, 2, 0 ]}
 \hyperdef{L}{X85D9E1407F2555A0}{}
 {
   
@@ -327,7 +477,7 @@ The restriction of \texttt{A} to the subalgebra determined by the subgroup $H$.
  
 
 \subsection{\textcolor{Chapter }{RealZ2NDivisionAlgebra (for IsInt, IsList, IsList)}}
-\logpage{[ 1, 2, 1 ]}\nobreak
+\logpage{[ 2, 2, 1 ]}\nobreak
 \hyperdef{L}{X8240B52080FAAF97}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RealZ2NDivisionAlgebra({\mdseries\slshape n, a, listij})\index{RealZ2NDivisionAlgebra@\texttt{RealZ2NDivisionAlgebra}!for IsInt, IsList, IsList}
 \label{RealZ2NDivisionAlgebra:for IsInt, IsList, IsList}
@@ -347,7 +497,7 @@ antilinear signed algebra generator, and it must be the first generator, i.e. \t
  
 
 \subsection{\textcolor{Chapter }{WhichRealZ2NGradedDivisionAlgebra (for IsRealZ2NDivisionAlgebra)}}
-\logpage{[ 1, 2, 2 ]}\nobreak
+\logpage{[ 2, 2, 2 ]}\nobreak
 \hyperdef{L}{X839DAB35814DF6D9}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{WhichRealZ2NGradedDivisionAlgebra({\mdseries\slshape n, a, listij})\index{WhichRealZ2NGradedDivisionAlgebra@\texttt{WhichRealZ2NGradedDivisionAlgebra}!for IsRealZ2NDivisionAlgebra}
 \label{WhichRealZ2NGradedDivisionAlgebra:for IsRealZ2NDivisionAlgebra}
@@ -364,7 +514,7 @@ the input data \texttt{[n, a, listij]}
  
 
 \subsection{\textcolor{Chapter }{GeneratorsOfD0 (for IsRealZ2NDivisionAlgebra)}}
-\logpage{[ 1, 2, 3 ]}\nobreak
+\logpage{[ 2, 2, 3 ]}\nobreak
 \hyperdef{L}{X7CD6AE0A867839D6}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{GeneratorsOfD0({\mdseries\slshape n, a, listij})\index{GeneratorsOfD0@\texttt{GeneratorsOfD0}!for IsRealZ2NDivisionAlgebra}
 \label{GeneratorsOfD0:for IsRealZ2NDivisionAlgebra}
@@ -381,7 +531,7 @@ the generators of $D_0$ that is $\mathbb{R}$, $\mathbb{C}$ or $\mathbb{H}$
  
 
 \subsection{\textcolor{Chapter }{GeneratorsOfGrading (for IsRealZ2NDivisionAlgebra)}}
-\logpage{[ 1, 2, 4 ]}\nobreak
+\logpage{[ 2, 2, 4 ]}\nobreak
 \hyperdef{L}{X7C7927797B3EBB47}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{GeneratorsOfGrading({\mdseries\slshape n, a, listij})\index{GeneratorsOfGrading@\texttt{GeneratorsOfGrading}!for IsRealZ2NDivisionAlgebra}
 \label{GeneratorsOfGrading:for IsRealZ2NDivisionAlgebra}
@@ -397,25 +547,812 @@ the list of $\theta_i$
 
  }
 
+ 
+\section{\textcolor{Chapter }{\texttt{StandardGCochain}}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`StandardGCochain`}
+\logpage{[ 2, 3, 0 ]}
+\hyperdef{L}{X85EB1F2380057DA1}{}
+{
+  
+
+ This section has not yet related to the GAP package \texttt{HAP}. Perhaps we can do it in the future, since \texttt{HAP} doesn't have a usable abstraction of cochain. 
+
+ 
+
+\subsection{\textcolor{Chapter }{IsStandardGCochain (for IsAdditiveElementWithInverse and IsAdditiveElementWithZero)}}
+\logpage{[ 2, 3, 1 ]}\nobreak
+\hyperdef{L}{X7A4F8B3C7B2ECE32}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsStandardGCochain({\mdseries\slshape c})\index{IsStandardGCochain@\texttt{IsStandardGCochain}!for IsAdditiveElementWithInverse and IsAdditiveElementWithZero}
+\label{IsStandardGCochain:for IsAdditiveElementWithInverse and IsAdditiveElementWithZero}
+}\hfill{\scriptsize (Category)}}\\
+\textbf{\indent Returns:\ }
+\texttt{true} or \texttt{false} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{IsMultiplicativeStandardGCochain (for IsStandardGCochain)}}
+\logpage{[ 2, 3, 2 ]}\nobreak
+\hyperdef{L}{X83BEB0BE8281C51A}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsMultiplicativeStandardGCochain({\mdseries\slshape c})\index{IsMultiplicativeStandardGCochain@\texttt{IsMultiplicativeStandardGCochain}!for IsStandardGCochain}
+\label{IsMultiplicativeStandardGCochain:for IsStandardGCochain}
+}\hfill{\scriptsize (Category)}}\\
+\textbf{\indent Returns:\ }
+\texttt{true} or \texttt{false} 
+
+
+
+ If this is true, then \texttt{CupProduct} is available. }
+
+ 
+
+\subsection{\textcolor{Chapter }{StandardGCochain (for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt)}}
+\logpage{[ 2, 3, 3 ]}\nobreak
+\label{`StandardGCochain`}
+\hyperdef{L}{X83D3ED428738EC8F}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochain({\mdseries\slshape G, s, func, m, n})\index{StandardGCochain@\texttt{StandardGCochain}!for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt}
+\label{StandardGCochain:for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochain({\mdseries\slshape G, func, m, n})\index{StandardGCochain@\texttt{StandardGCochain}!for IsGroup, IsFunction, IsInt, IsInt}
+\label{StandardGCochain:for IsGroup, IsFunction, IsInt, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochain({\mdseries\slshape func, nu, m})\index{StandardGCochain@\texttt{StandardGCochain}!for IsFunction, IsStandardGCochain, IsInt}
+\label{StandardGCochain:for IsFunction, IsStandardGCochain, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+a standard \texttt{G}\texttt{\symbol{45}}\texttt{m}\texttt{\symbol{45}}cocyle in coefficient \texttt{ZmodnZ(n)} 
+
+
+
+ \texttt{G} is a group, \texttt{s} is a group homomorphism from $G$ to $\mathbb{Z}_2$, \texttt{func} is the function of cochain, \texttt{m} is the degree, \texttt{n} represents the coefficient $\mathbb{Z}_n$. \texttt{s} is trivial if omitted. \texttt{StandardGCochain( func, nu, m )} means constructing a \texttt{StandardGCochain} that is the same as another \texttt{StandardGCochain} \texttt{nu} but with different \texttt{func}. }
+
+ 
+
+\subsection{\textcolor{Chapter }{StandardGCochainCached (for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt)}}
+\logpage{[ 2, 3, 4 ]}\nobreak
+\label{`StandardGCochainCached`}
+\hyperdef{L}{X7972D2837AC91EDB}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochainCached({\mdseries\slshape G, s, func, m, n})\index{StandardGCochainCached@\texttt{StandardGCochainCached}!for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt}
+\label{StandardGCochainCached:for IsGroup, IsGroupHomomorphism, IsFunction, IsInt, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochainCached({\mdseries\slshape G, func, m, n})\index{StandardGCochainCached@\texttt{StandardGCochainCached}!for IsGroup, IsFunction, IsInt, IsInt}
+\label{StandardGCochainCached:for IsGroup, IsFunction, IsInt, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochainCached({\mdseries\slshape func, nu, m})\index{StandardGCochainCached@\texttt{StandardGCochainCached}!for IsFunction, IsStandardGCochain, IsInt}
+\label{StandardGCochainCached:for IsFunction, IsStandardGCochain, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StandardGCochainCached({\mdseries\slshape c})\index{StandardGCochainCached@\texttt{StandardGCochainCached}!for IsStandardGCochain and IsStandardGCochainRep}
+\label{StandardGCochainCached:for IsStandardGCochain and IsStandardGCochainRep}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+a standard \texttt{G}\texttt{\symbol{45}}\texttt{m}\texttt{\symbol{45}}cocyle in coefficient \texttt{ZmodnZ(n)} 
+
+
+
+ The same as \texttt{StandardGCochain} but the result is cached. 
+
+ \texttt{StandardGCochainCached(c)} gives the cached version of a \texttt{StandardGCochain} \texttt{c}. }
+
+ 
+
+\subsection{\textcolor{Chapter }{Coefficient (for IsStandardGCochain and IsStandardGCochainRep)}}
+\logpage{[ 2, 3, 5 ]}\nobreak
+\hyperdef{L}{X78EF8D887C7625CF}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Coefficient({\mdseries\slshape c})\index{Coefficient@\texttt{Coefficient}!for IsStandardGCochain and IsStandardGCochainRep}
+\label{Coefficient:for IsStandardGCochain and IsStandardGCochainRep}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+the coefficient additive group of \texttt{c} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{CupProduct (for IsStandardGCochain and IsStandardGCochainRep, IsStandardGCochain and IsStandardGCochainRep)}}
+\logpage{[ 2, 3, 6 ]}\nobreak
+\hyperdef{L}{X874F0AFD782C6086}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CupProduct({\mdseries\slshape c1, c2})\index{CupProduct@\texttt{CupProduct}!for IsStandardGCochain and IsStandardGCochainRep, IsStandardGCochain and IsStandardGCochainRep}
+\label{CupProduct:for IsStandardGCochain and IsStandardGCochainRep, IsStandardGCochain and IsStandardGCochainRep}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+The cup product of \texttt{c1} and \texttt{c2}. 
+
+
+
+ 
+
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{\texttt{LeftTwistedGroupAlgebraModule}}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`LeftTwistedGroupAlgebraModule`}
+\logpage{[ 2, 4, 0 ]}
+\hyperdef{L}{X8051A4137CC147D4}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{IsLeftTwistedGroupAlgebraModule (for IsAlgebraModule and IsLeftAlgebraModuleElementCollection)}}
+\logpage{[ 2, 4, 1 ]}\nobreak
+\hyperdef{L}{X7FC34C037FF5AC1A}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsLeftTwistedGroupAlgebraModule({\mdseries\slshape M})\index{IsLeftTwistedGroupAlgebraModule@\texttt{IsLeftTwistedGroupAlgebraModule}!for IsAlgebraModule and IsLeftAlgebraModuleElementCollection}
+\label{IsLeftTwistedGroupAlgebraModule:for IsAlgebraModule and IsLeftAlgebraModuleElementCollection}
+}\hfill{\scriptsize (Category)}}\\
+\textbf{\indent Returns:\ }
+\texttt{true} or \texttt{false} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{LeftTwistedGroupAlgebraModule (for IsTwistedGroupAlgebra, IsFunction, IsVectorSpace)}}
+\logpage{[ 2, 4, 2 ]}\nobreak
+\label{`LeftTwistedGroupAlgebraModule`}
+\hyperdef{L}{X83A6F4567E9EF293}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftTwistedGroupAlgebraModule({\mdseries\slshape A, op, V})\index{LeftTwistedGroupAlgebraModule@\texttt{LeftTwistedGroupAlgebraModule}!for IsTwistedGroupAlgebra, IsFunction, IsVectorSpace}
+\label{LeftTwistedGroupAlgebraModule:for IsTwistedGroupAlgebra, IsFunction, IsVectorSpace}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftTwistedGroupAlgebraModule({\mdseries\slshape A, gens, imags})\index{LeftTwistedGroupAlgebraModule@\texttt{LeftTwistedGroupAlgebraModule}!for IsTwistedGroupAlgebra, IsList, IsList}
+\label{LeftTwistedGroupAlgebraModule:for IsTwistedGroupAlgebra, IsList, IsList}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftTwistedGroupAlgebraModuleNC({\mdseries\slshape A, gens, imags})\index{LeftTwistedGroupAlgebraModuleNC@\texttt{LeftTwistedGroupAlgebraModuleNC}!for IsTwistedGroupAlgebra, IsList, IsList}
+\label{LeftTwistedGroupAlgebraModuleNC:for IsTwistedGroupAlgebra, IsList, IsList}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftGroupAlgebraModule({\mdseries\slshape F, G, gens, imags})\index{LeftGroupAlgebraModule@\texttt{LeftGroupAlgebraModule}!for IsField, IsGroup, IsList, IsList}
+\label{LeftGroupAlgebraModule:for IsField, IsGroup, IsList, IsList}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftGroupAlgebraModuleNC({\mdseries\slshape F, G, gens, imags})\index{LeftGroupAlgebraModuleNC@\texttt{LeftGroupAlgebraModuleNC}!for IsField, IsGroup, IsList, IsList}
+\label{LeftGroupAlgebraModuleNC:for IsField, IsGroup, IsList, IsList}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftTrivialGroupAlgebraModule({\mdseries\slshape A, d})\index{LeftTrivialGroupAlgebraModule@\texttt{LeftTrivialGroupAlgebraModule}!for IsTwistedGroupAlgebra, IsInt}
+\label{LeftTrivialGroupAlgebraModule:for IsTwistedGroupAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LeftTrivialGroupAlgebraModule({\mdseries\slshape F, G, d})\index{LeftTrivialGroupAlgebraModule@\texttt{LeftTrivialGroupAlgebraModule}!for IsField, IsGroup, IsInt}
+\label{LeftTrivialGroupAlgebraModule:for IsField, IsGroup, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+a \texttt{LeftAlgebraModule} 
+
+
+
+ \texttt{LeftTwistedGroupAlgebraModule( A, op, V )}, where \texttt{op} is a function with input a group element \texttt{g} and a vector \texttt{v} in \texttt{V}. It returns the action of \texttt{g} on \texttt{v}. \texttt{LeftTwistedGroupAlgebraModule( A, gens, imags )}, where \texttt{A} is a twisted group algebra, \texttt{gens} is a list of group elements, \texttt{imags} is a list of matrices as images of \texttt{gens}. 
+
+ \texttt{LeftGroupAlgebraModule( F, G, gens, imags )}, where \texttt{F} is a field. 
+
+ \texttt{TrivialGroupAlgebraModule( A, d )}, where \texttt{d} is the dimension, it returns a trivial module. \texttt{TrivialGroupAlgebraModule( F, G, d )}, where \texttt{d} is the dimension, it returns a trivial module. }
+
+ 
+
+\subsection{\textcolor{Chapter }{OrthogonalBasis (for IsLeftTwistedGroupAlgebraModule)}}
+\logpage{[ 2, 4, 3 ]}\nobreak
+\hyperdef{L}{X84D402217BCA1DAA}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{OrthogonalBasis({\mdseries\slshape M})\index{OrthogonalBasis@\texttt{OrthogonalBasis}!for IsLeftTwistedGroupAlgebraModule}
+\label{OrthogonalBasis:for IsLeftTwistedGroupAlgebraModule}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a basis of \texttt{M} that the $G$\texttt{\symbol{45}}action is orthogonal. 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{SignatureOfMetric (for IsLeftTwistedGroupAlgebraModule)}}
+\logpage{[ 2, 4, 4 ]}\nobreak
+\hyperdef{L}{X8261A47F7ED36D7A}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{SignatureOfMetric({\mdseries\slshape M})\index{SignatureOfMetric@\texttt{SignatureOfMetric}!for IsLeftTwistedGroupAlgebraModule}
+\label{SignatureOfMetric:for IsLeftTwistedGroupAlgebraModule}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+the signature of the metric \texttt{[p, q]}. \texttt{p} indicates the number of $-1$ entries on the diagonal, and \texttt{q} indicates the number of $+1$ entries on the diagonal. 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{StabilizerOfVector (for IsLeftTwistedGroupAlgebraModule, IsVector)}}
+\logpage{[ 2, 4, 5 ]}\nobreak
+\hyperdef{L}{X7ABA23847BF4A78F}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{StabilizerOfVector({\mdseries\slshape V, v})\index{StabilizerOfVector@\texttt{StabilizerOfVector}!for IsLeftTwistedGroupAlgebraModule, IsVector}
+\label{StabilizerOfVector:for IsLeftTwistedGroupAlgebraModule, IsVector}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+the stabilizer group of \texttt{v} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{RealSpaceModule (for IsTwistedGroupCliffordAlgebra)}}
+\logpage{[ 2, 4, 6 ]}\nobreak
+\hyperdef{L}{X8546912F7A298F68}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RealSpaceModule({\mdseries\slshape A})\index{RealSpaceModule@\texttt{RealSpaceModule}!for IsTwistedGroupCliffordAlgebra}
+\label{RealSpaceModule:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a new module defined by $g \cdot v = (-1)^{s(g)}gv$ for $v\in V$ 
+
+
+
+ The input is a \texttt{TwistedGroupCliffordAlgebra} \texttt{A}, and the symmetry data of \texttt{A} contains $V$. It returns a new module defined by $g \cdot v = (-1)^{s(g)}gv$ for $v\in V$. }
+
+ 
+
+\subsection{\textcolor{Chapter }{Fermionic2Cocycle (for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis)}}
+\logpage{[ 2, 4, 7 ]}\nobreak
+\label{Fermionic2Cocycle}
+\hyperdef{L}{X8590F8EF79B583E2}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Fermionic2Cocycle({\mdseries\slshape M})\index{Fermionic2Cocycle@\texttt{Fermionic2Cocycle}!for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis}
+\label{Fermionic2Cocycle:for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis}
+}\hfill{\scriptsize (attribute)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Fermionic2CocycleCached({\mdseries\slshape M})\index{Fermionic2CocycleCached@\texttt{Fermionic2CocycleCached}!for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis}
+\label{Fermionic2CocycleCached:for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a 2\texttt{\symbol{45}}cocyle 
+
+
+
+ The input should be \texttt{IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and
+HasOrthogonalBasis}. The output is the 2\texttt{\symbol{45}}cocyle corresponding to the group
+extension determined by the pullback of $G\to O_Q$ along $\mathrm{Pin}_Q\to O_Q$. 
+
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{\texttt{CrystallinePointGroup}}}\label{Chapter_Algebras_in_Free_Fermionic_Syetems_Section_`CrystallinePointGroup`}
+\logpage{[ 2, 5, 0 ]}
+\hyperdef{L}{X821BCC937AA23A0B}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{NamesOfGenerators (for IsCrystallinePointGroup)}}
+\logpage{[ 2, 5, 1 ]}\nobreak
+\hyperdef{L}{X8294D3D78423BCA1}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{NamesOfGenerators({\mdseries\slshape G})\index{NamesOfGenerators@\texttt{NamesOfGenerators}!for IsCrystallinePointGroup}
+\label{NamesOfGenerators:for IsCrystallinePointGroup}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+the list of names of generators 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{CanonicalModule (for IsCrystallinePointGroup)}}
+\logpage{[ 2, 5, 2 ]}\nobreak
+\hyperdef{L}{X82D40DA67C7703A9}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CanonicalModule({\mdseries\slshape G})\index{CanonicalModule@\texttt{CanonicalModule}!for IsCrystallinePointGroup}
+\label{CanonicalModule:for IsCrystallinePointGroup}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a \texttt{LeftTwistedGroupAlgebraModule} of \texttt{TwistedGroupAlgebra} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{SchoenfliesName (for IsCrystallinePointGroup)}}
+\logpage{[ 2, 5, 3 ]}\nobreak
+\hyperdef{L}{X80851F237B1BE99F}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{SchoenfliesName({\mdseries\slshape G})\index{SchoenfliesName@\texttt{SchoenfliesName}!for IsCrystallinePointGroup}
+\label{SchoenfliesName:for IsCrystallinePointGroup}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a string of Schoenflies name 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{CrystallinePointGroupCn (for IsInt)}}
+\logpage{[ 2, 5, 4 ]}\nobreak
+\label{CrystallinePointGroup}
+\hyperdef{L}{X782E975281B5DA1E}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupCn({\mdseries\slshape n})\index{CrystallinePointGroupCn@\texttt{CrystallinePointGroupCn}!for IsInt}
+\label{CrystallinePointGroupCn:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupSn({\mdseries\slshape n})\index{CrystallinePointGroupSn@\texttt{CrystallinePointGroupSn}!for IsInt}
+\label{CrystallinePointGroupSn:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupCnh({\mdseries\slshape n})\index{CrystallinePointGroupCnh@\texttt{CrystallinePointGroupCnh}!for IsInt}
+\label{CrystallinePointGroupCnh:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupCnv({\mdseries\slshape n})\index{CrystallinePointGroupCnv@\texttt{CrystallinePointGroupCnv}!for IsInt}
+\label{CrystallinePointGroupCnv:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupDn({\mdseries\slshape n})\index{CrystallinePointGroupDn@\texttt{CrystallinePointGroupDn}!for IsInt}
+\label{CrystallinePointGroupDn:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupDnh({\mdseries\slshape n})\index{CrystallinePointGroupDnh@\texttt{CrystallinePointGroupDnh}!for IsInt}
+\label{CrystallinePointGroupDnh:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupDnd({\mdseries\slshape n})\index{CrystallinePointGroupDnd@\texttt{CrystallinePointGroupDnd}!for IsInt}
+\label{CrystallinePointGroupDnd:for IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupT({\mdseries\slshape })\index{CrystallinePointGroupT@\texttt{CrystallinePointGroupT}}
+\label{CrystallinePointGroupT}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupTh({\mdseries\slshape })\index{CrystallinePointGroupTh@\texttt{CrystallinePointGroupTh}}
+\label{CrystallinePointGroupTh}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupTd({\mdseries\slshape })\index{CrystallinePointGroupTd@\texttt{CrystallinePointGroupTd}}
+\label{CrystallinePointGroupTd}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupO({\mdseries\slshape })\index{CrystallinePointGroupO@\texttt{CrystallinePointGroupO}}
+\label{CrystallinePointGroupO}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CrystallinePointGroupOh({\mdseries\slshape })\index{CrystallinePointGroupOh@\texttt{CrystallinePointGroupOh}}
+\label{CrystallinePointGroupOh}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+a group 
+
+
+
+ 
+
+ }
+
+ }
+
  }
 
    
 \chapter{\textcolor{Chapter }{Representations}}\label{Chapter_Representations}
-\logpage{[ 2, 0, 0 ]}
+\logpage{[ 3, 0, 0 ]}
 \hyperdef{L}{X7EABCC537D3BC549}{}
 {
   
+
+ 
+\section{\textcolor{Chapter }{Classifications}}\label{Chapter_Representations_Section_Classifications}
+\logpage{[ 3, 1, 0 ]}
+\hyperdef{L}{X7ACB9C5D873F71EE}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{ClassificationInfo (for IsTwistedGroupCliffordAlgebra)}}
+\logpage{[ 3, 1, 1 ]}\nobreak
+\label{`Classification`}
+\hyperdef{L}{X82E9DA34872A3196}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationInfo({\mdseries\slshape A})\index{ClassificationInfo@\texttt{ClassificationInfo}!for IsTwistedGroupCliffordAlgebra}
+\label{ClassificationInfo:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Classification({\mdseries\slshape A})\index{Classification@\texttt{Classification}!for IsTwistedGroupCliffordAlgebra}
+\label{Classification:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationSymmetryClass({\mdseries\slshape A})\index{ClassificationSymmetryClass@\texttt{ClassificationSymmetryClass}!for IsTwistedGroupCliffordAlgebra}
+\label{ClassificationSymmetryClass:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+
+
+ \texttt{ClassificationInfo(A)} returns a list \texttt{[a1, a2,...]}. When \texttt{ai = 0}, it corresponds $\mathbb{Z}$. When \texttt{ai = n}, it corresponds to $\mathbb{Z}_n$. $\mathbb{Z}_1$ is actually 0. \texttt{Classification(A)} returns a \texttt{FGAb}. \texttt{ClassificationSymmetryClass(A)} returns a list of \texttt{["real", n]} or \texttt{["complex", m]}. \texttt{n} takes valuesin $0\dots 7$ and \texttt{m} takes values in 0 or 1, which correspond to 8 real classes and 2 complex
+classes. }
+
+ 
+
+\subsection{\textcolor{Chapter }{ClassificationOfSubgroupInfo (for IsTwistedGroupCliffordAlgebra, IsGroup)}}
+\logpage{[ 3, 1, 2 ]}\nobreak
+\label{`ClassificationOfSubgroup`}
+\hyperdef{L}{X7837845A7EE1BAAA}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationOfSubgroupInfo({\mdseries\slshape A, H})\index{ClassificationOfSubgroupInfo@\texttt{ClassificationOfSubgroupInfo}!for IsTwistedGroupCliffordAlgebra, IsGroup}
+\label{ClassificationOfSubgroupInfo:for IsTwistedGroupCliffordAlgebra, IsGroup}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationOfSubgroup({\mdseries\slshape A, H})\index{ClassificationOfSubgroup@\texttt{ClassificationOfSubgroup}!for IsTwistedGroupCliffordAlgebra, IsGroup}
+\label{ClassificationOfSubgroup:for IsTwistedGroupCliffordAlgebra, IsGroup}
+}\hfill{\scriptsize (operation)}}\\
+
+
+ \texttt{ClassificationOfSubgroupInfo(A, H)} returns a record \texttt{rec(matrix := m, B := B, mapping := induced{\textunderscore}mapping, kernel :=
+Kernel(induced{\textunderscore}mapping))}. \texttt{ClassificationOfSubgroup(A, H)} returns the \texttt{SubFGAb} of \texttt{Classification(A)} that is trivial as an element in \texttt{Classification(B)}, where \texttt{B} is the subalgebra of \texttt{A} determined by the subgroup \texttt{H}. }
+
+ 
+
+\subsection{\textcolor{Chapter }{ClassificationOfMoreSphereInfo (for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule)}}
+\logpage{[ 3, 1, 3 ]}\nobreak
+\label{`ClassificationOfMoreSphere`}
+\hyperdef{L}{X8392A8BF83ADBF44}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationOfMoreSphereInfo({\mdseries\slshape A, W})\index{ClassificationOfMoreSphereInfo@\texttt{ClassificationOfMoreSphereInfo}!for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}
+\label{ClassificationOfMoreSphereInfo:for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationOfMoreSphere({\mdseries\slshape A, W})\index{ClassificationOfMoreSphere@\texttt{ClassificationOfMoreSphere}!for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}
+\label{ClassificationOfMoreSphere:for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}
+}\hfill{\scriptsize (operation)}}\\
+
+
+ \texttt{ClassificationOfMoreSphereInfo(A, W)} returns a record \texttt{rec(matrix := m, B := B, mapping := induced{\textunderscore}mapping, images :=
+Images(induced{\textunderscore}mapping))}. \texttt{ClassificationOfMoreSphere(A, W)} returns the \texttt{SubFGAb} of \texttt{Classification(A)} that is the image of \texttt{Classification(B)}, where \texttt{B} is an extended algebra defined by $V\oplus W$. }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{$\mathbb{Z} 2$\texttt{\symbol{45}}graded Wedderburn\texttt{\symbol{45}}Artin Decompositions}}\label{Chapter_Representations_Section_$mathbb{Z}_2$-graded_Wedderburn-Artin_Decompositions}
+\logpage{[ 3, 2, 0 ]}
+\hyperdef{L}{X79550C6C7E20F2B5}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{Z2WedderburnDecomposition (for IsAlgebra)}}
+\logpage{[ 3, 2, 1 ]}\nobreak
+\hyperdef{L}{X791B723A7C4E2D3A}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Z2WedderburnDecomposition({\mdseries\slshape A})\index{Z2WedderburnDecomposition@\texttt{Z2WedderburnDecomposition}!for IsAlgebra}
+\label{Z2WedderburnDecomposition:for IsAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a list of algebra homomorphisms 
+
+
+
+ This is the $\mathbb{Z}_2$\texttt{\symbol{45}}graded Wedderburn\texttt{\symbol{45}}Artin decomposition
+of $A_{\mathrm{sym}}^{(V,Q)}$. }
+
+ 
+
+\subsection{\textcolor{Chapter }{Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo (for IsTwistedGroupCliffordAlgebra)}}
+\logpage{[ 3, 2, 2 ]}\nobreak
+\label{`Z2WADecompOfUnderlyingTwistedGroupAlgebra`}
+\hyperdef{L}{X829CB08D835EB145}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo({\mdseries\slshape A})\index{Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo@\texttt{Z2W}\-\texttt{A}\-\texttt{Decomp}\-\texttt{Of}\-\texttt{Underlying}\-\texttt{Twisted}\-\texttt{Group}\-\texttt{Algebra}\-\texttt{Info}!for IsTwistedGroupCliffordAlgebra}
+\label{Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{Z2WADecompOfUnderlyingTwistedGroupAlgebra({\mdseries\slshape A})\index{Z2WADecompOfUnderlyingTwistedGroupAlgebra@\texttt{Z2W}\-\texttt{A}\-\texttt{Decomp}\-\texttt{Of}\-\texttt{Underlying}\-\texttt{Twisted}\-\texttt{Group}\-\texttt{Algebra}!for IsTwistedGroupCliffordAlgebra}
+\label{Z2WADecompOfUnderlyingTwistedGroupAlgebra:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+
+
+ There is an isomorphism $A_{\mathrm{sym}}^{(V,Q)}\cong
+Cl_Q\hat{\otimes}_{\mathbb{R}}\mathbb{C}[G,\omega',s]$. This is the $\mathbb{Z}_2$\texttt{\symbol{45}}graded Wedderburn\texttt{\symbol{45}}Artin decomposition
+of $\mathbb{C}[G,\omega',s]$. The \texttt{Info} returns a list of \texttt{rec(D := D, dim := dim, matrixgrading := matrixgrading, isomorphism :=
+isomorphism)}. \texttt{D} is a $\mathbb{Z}_2$\texttt{\symbol{45}}graded division algebra, \texttt{dim} is the dimension of the WA component, \texttt{matrixgrading} is a list of grading elements with length equal to \texttt{dim}, \texttt{isomorphism} is the isomorphism from the $\mathbb{Z}_2\times \mathbb{Z}_2$\texttt{\symbol{45}}graded division algebra to a simple $\mathbb{Z}_2$\texttt{\symbol{45}}graded algebra. 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{PhiInverse (for IsAlgebraHomomorphism, IsMatrix)}}
+\logpage{[ 3, 2, 3 ]}\nobreak
+\hyperdef{L}{X8719E43A7D409080}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{PhiInverse({\mdseries\slshape rho, f})\index{PhiInverse@\texttt{PhiInverse}!for IsAlgebraHomomorphism, IsMatrix}
+\label{PhiInverse:for IsAlgebraHomomorphism, IsMatrix}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an element in $\mathbb{C}[G,\omega',s]$ 
+
+
+
+ \texttt{rho} must be a WA component of $\mathbb{C}[G,\omega',s]$. It returns the inverse image of \texttt{f}, where \texttt{f} is an element in \texttt{Range(rho)}, and we obtain an element in $\mathbb{C}[G,\omega',s]$. }
+
+ 
+
+\subsection{\textcolor{Chapter }{MatrixGrading (for IsAlgebraWithOne)}}
+\logpage{[ 3, 2, 4 ]}\nobreak
+\hyperdef{L}{X7E9B7F4C80D08C1F}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{MatrixGrading({\mdseries\slshape matalg})\index{MatrixGrading@\texttt{MatrixGrading}!for IsAlgebraWithOne}
+\label{MatrixGrading:for IsAlgebraWithOne}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a list of group elements in $\mathbb{Z}_2$ 
+
+
+
+ It returns the list of group elements in $\mathbb{Z}_2$ that corresponds to the grading of the $\mathbb{Z}_2$\texttt{\symbol{45}}graded matrix algebra \texttt{matalg}, i.e. $\bar{c}=(c_1,\dots,c_d)\in \mathbb{Z}_2^d$ in $M_d(A)(\bar{c})$. }
+
+ }
 
  }
 
    
 \chapter{\textcolor{Chapter }{Anomaly Patterns}}\label{Chapter_Anomaly_Patterns}
-\logpage{[ 3, 0, 0 ]}
+\logpage{[ 4, 0, 0 ]}
 \hyperdef{L}{X7D8DE0E0790D6654}{}
 {
   
 
- Under Construction. }
+ Be awared that \texttt{AnomalyPatterns} is a poset with elements to be \texttt{AnomalyPattern}. 
+
+ 
+\section{\textcolor{Chapter }{\texttt{AnomalyPattern}}}\label{Chapter_Anomaly_Patterns_Section_`AnomalyPattern`}
+\logpage{[ 4, 1, 0 ]}
+\hyperdef{L}{X7BC1011E8037A8D3}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{IsAnomalyPattern (for IsObject)}}
+\logpage{[ 4, 1, 1 ]}\nobreak
+\hyperdef{L}{X7DB718D67CACCB99}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsAnomalyPattern({\mdseries\slshape ap})\index{IsAnomalyPattern@\texttt{IsAnomalyPattern}!for IsObject}
+\label{IsAnomalyPattern:for IsObject}
+}\hfill{\scriptsize (Category)}}\\
+\textbf{\indent Returns:\ }
+\texttt{true} or \texttt{false} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{IsAnomalyPatternCollection}}
+\logpage{[ 4, 1, 2 ]}\nobreak
+\hyperdef{L}{X7FB337357D03E257}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsAnomalyPatternCollection({\mdseries\slshape ap})\index{IsAnomalyPatternCollection@\texttt{IsAnomalyPatternCollection}}
+\label{IsAnomalyPatternCollection}
+}\hfill{\scriptsize (Collection)}}\\
+\textbf{\indent Returns:\ }
+\texttt{true} or \texttt{false} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPattern (for IsFamily, IsString)}}
+\logpage{[ 4, 1, 3 ]}\nobreak
+\hyperdef{L}{X80AE017B86BFC6F1}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPattern({\mdseries\slshape fam, name})\index{AnomalyPattern@\texttt{AnomalyPattern}!for IsFamily, IsString}
+\label{AnomalyPattern:for IsFamily, IsString}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an \texttt{AnomalyPattern} 
+
+
+
+ 
+
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{\texttt{AnomalyPatterns}}}\label{Chapter_Anomaly_Patterns_Section_`AnomalyPatterns`}
+\logpage{[ 4, 2, 0 ]}
+\hyperdef{L}{X8600C9EC7B4486A9}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{IsAnomalyPatterns (for IsPoset)}}
+\logpage{[ 4, 2, 1 ]}\nobreak
+\hyperdef{L}{X7A7B10DD81AD4DFB}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IsAnomalyPatterns({\mdseries\slshape aps})\index{IsAnomalyPatterns@\texttt{IsAnomalyPatterns}!for IsPoset}
+\label{IsAnomalyPatterns:for IsPoset}
+}\hfill{\scriptsize (Category)}}\\
+\textbf{\indent Returns:\ }
+\texttt{true} or \texttt{false} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatterns (for IsList, IsList)}}
+\logpage{[ 4, 2, 2 ]}\nobreak
+\hyperdef{L}{X83C2BCE37956375D}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatterns({\mdseries\slshape set, rel})\index{AnomalyPatterns@\texttt{AnomalyPatterns}!for IsList, IsList}
+\label{AnomalyPatterns:for IsList, IsList}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an \texttt{AnomalyPatterns} 
+
+
+
+ \texttt{set} is a list of anomaly patterns. Each element of \texttt{rel} must be a pair \texttt{[x,y]} representing a covering relation \texttt{x} {\textgreater} \texttt{y}, where \texttt{x} and \texttt{y} are elements in \texttt{set}. }
+
+ 
+
+\subsection{\textcolor{Chapter }{GetAnomalyPatternByName (for IsAnomalyPatterns, IsString)}}
+\logpage{[ 4, 2, 3 ]}\nobreak
+\hyperdef{L}{X7EC7472685830915}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{GetAnomalyPatternByName({\mdseries\slshape aps, name})\index{GetAnomalyPatternByName@\texttt{GetAnomalyPatternByName}!for IsAnomalyPatterns, IsString}
+\label{GetAnomalyPatternByName:for IsAnomalyPatterns, IsString}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an \texttt{AnomalyPattern} in the \texttt{AnomalyPatterns} \texttt{aps} with name to be \texttt{name} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatternsCn (for IsTwistedGroupCliffordAlgebra, IsInt)}}
+\logpage{[ 4, 2, 4 ]}\nobreak
+\label{AnomalyPatternsG}
+\hyperdef{L}{X85AC2C7C7F28E713}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsCn({\mdseries\slshape A, n})\index{AnomalyPatternsCn@\texttt{AnomalyPatternsCn}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsCn:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsSn({\mdseries\slshape A, n})\index{AnomalyPatternsSn@\texttt{AnomalyPatternsSn}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsSn:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsCnh({\mdseries\slshape A, n})\index{AnomalyPatternsCnh@\texttt{AnomalyPatternsCnh}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsCnh:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsCnv({\mdseries\slshape A, n})\index{AnomalyPatternsCnv@\texttt{AnomalyPatternsCnv}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsCnv:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsDn({\mdseries\slshape A, n})\index{AnomalyPatternsDn@\texttt{AnomalyPatternsDn}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsDn:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsDnh({\mdseries\slshape A, n})\index{AnomalyPatternsDnh@\texttt{AnomalyPatternsDnh}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsDnh:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsDnd({\mdseries\slshape A, n})\index{AnomalyPatternsDnd@\texttt{AnomalyPatternsDnd}!for IsTwistedGroupCliffordAlgebra, IsInt}
+\label{AnomalyPatternsDnd:for IsTwistedGroupCliffordAlgebra, IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsT({\mdseries\slshape A})\index{AnomalyPatternsT@\texttt{AnomalyPatternsT}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatternsT:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsTh({\mdseries\slshape A})\index{AnomalyPatternsTh@\texttt{AnomalyPatternsTh}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatternsTh:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsTd({\mdseries\slshape A})\index{AnomalyPatternsTd@\texttt{AnomalyPatternsTd}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatternsTd:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsO({\mdseries\slshape A})\index{AnomalyPatternsO@\texttt{AnomalyPatternsO}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatternsO:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsOh({\mdseries\slshape A})\index{AnomalyPatternsOh@\texttt{AnomalyPatternsOh}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatternsOh:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an \texttt{AnomalyPatterns} 
+
+
+
+ \texttt{A} is a \texttt{TwistedGroupCliffordAlgebra}. 
+
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Computation}}\label{Chapter_Anomaly_Patterns_Section_Computation}
+\logpage{[ 4, 3, 0 ]}
+\hyperdef{L}{X8348BA867D692703}{}
+{
+  
+
+\subsection{\textcolor{Chapter }{KGroup (for IsAnomalyPattern)}}
+\logpage{[ 4, 3, 1 ]}\nobreak
+\hyperdef{L}{X83C933D57ACE8661}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{KGroup({\mdseries\slshape ap})\index{KGroup@\texttt{KGroup}!for IsAnomalyPattern}
+\label{KGroup:for IsAnomalyPattern}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+the \texttt{SubFGAb} $K_{ap}$ of \texttt{Classification(A)} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{UpperBoundKGroup (for IsAnomalyPattern)}}
+\logpage{[ 4, 3, 2 ]}\nobreak
+\hyperdef{L}{X878F0E2479888FD2}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{UpperBoundKGroup({\mdseries\slshape ap})\index{UpperBoundKGroup@\texttt{UpperBoundKGroup}!for IsAnomalyPattern}
+\label{UpperBoundKGroup:for IsAnomalyPattern}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+the upper bound \texttt{SubFGAb} $K_{ap}$ of \texttt{Classification(A)} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{LowerBoundKGroup (for IsAnomalyPattern)}}
+\logpage{[ 4, 3, 3 ]}\nobreak
+\hyperdef{L}{X78882993834F64DF}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LowerBoundKGroup({\mdseries\slshape ap})\index{LowerBoundKGroup@\texttt{LowerBoundKGroup}!for IsAnomalyPattern}
+\label{LowerBoundKGroup:for IsAnomalyPattern}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+the lower bound \texttt{SubFGAb} $K_{ap}$ of \texttt{Classification(A)} 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{CalculationOfAnomalyPatterns (for IsAnomalyPatterns)}}
+\logpage{[ 4, 3, 4 ]}\nobreak
+\hyperdef{L}{X7F242F5D87D1987E}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CalculationOfAnomalyPatterns({\mdseries\slshape ap})\index{CalculationOfAnomalyPatterns@\texttt{CalculationOfAnomalyPatterns}!for IsAnomalyPatterns}
+\label{CalculationOfAnomalyPatterns:for IsAnomalyPatterns}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+true if the \texttt{KGroup} of all anomaly patterns are calculated 
+
+
+
+ 
+
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{ClosureOfAnomalyPatterns (for IsAnomalyPatterns)}}
+\logpage{[ 4, 3, 5 ]}\nobreak
+\hyperdef{L}{X817340CE7D470552}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClosureOfAnomalyPatterns({\mdseries\slshape ap})\index{ClosureOfAnomalyPatterns@\texttt{ClosureOfAnomalyPatterns}!for IsAnomalyPatterns}
+\label{ClosureOfAnomalyPatterns:for IsAnomalyPatterns}
+}\hfill{\scriptsize (operation)}}\\
+
+
+ Calculating \texttt{KGroup} of anomaly patterns from known \texttt{KGroup} using the poset structure. }
+
+ }
+
+ }
 
  \def\indexname{Index\logpage{[ "Ind", 0, 0 ]}
 \hyperdef{L}{X83A0356F839C696F}{}
@@ -428,6 +1365,49 @@ the list of $\theta_i$
 
 \printindex
 
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
+\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
 \immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
 \immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
 \immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}

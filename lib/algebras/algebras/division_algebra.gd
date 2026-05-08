@@ -148,7 +148,7 @@ DeclareCategory( "IsRealZ2NDivisionAlgebra", IsAlgebraWithOne and IsSignedAlgebr
 # We use [n, a] to denote a Z2-graded algebra. n = 1, 2 and 3 correspond to R, C and H. For R and H, a = 1 or -1, which means the grading generator \theta^2 = a. For C, if a = 1 or -1, \theta is antilinear with \theta^2 = a. And if a = 0, \theta is linear with \theta^2 = 1.
 # a = [a1, a2,..., aN] is a list of the integer such that [n, a_i] are the data used to construct a Z2-graded division algebra. listij is a list of [i,j] that (\theta_i theta_j)^2 = -1 (not the commutation rule).
 # When n = 2, if there are antilinear elements, we assume that there is only one antilinear signed algebra generator, and it must be the first generator, i.e. a1 = 1 or -1. Other ai must be 0.
-#! @ChapterInfo Algebras in Free Fermionic Syetems, RealZ2NDivisionAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `RealZ2NDivisionAlgebra`
 #! @Arguments n, a, listij
 #! @Returns an algebra
 #! @Description We use `[n, a]` to denote a $\mathbb{Z}_2$-graded algebra. `n = 1, 2 and 3` correspond to $\mathbb{R}$, $\mathbb{C}$ and $\mathbb{H}$. For $\mathbb{R}$ and $\mathbb{H}$, `a = 1 or -1`, which means the grading generator $\theta^2 = a$. For $\mathbb{C}$, if `a = 1 or -1`, $\theta$ is antilinear with $\theta^2 = a$. And if `a = 0`, $\theta$ is linear with $\theta^2 = 1$.
@@ -159,17 +159,17 @@ DeclareCategory( "IsRealZ2NDivisionAlgebra", IsAlgebraWithOne and IsSignedAlgebr
 DeclareOperation( "RealZ2NDivisionAlgebra", [ IsInt, IsList, IsList ] );
 
 # It returns the input [n, a, listij].
-#! @ChapterInfo Algebras in Free Fermionic Syetems, RealZ2NDivisionAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `RealZ2NDivisionAlgebra`
 #! @Arguments n, a, listij
 #! @Returns the input data `[n, a, listij]`
 DeclareAttribute( "WhichRealZ2NGradedDivisionAlgebra", IsRealZ2NDivisionAlgebra );
 
-#! @ChapterInfo Algebras in Free Fermionic Syetems, RealZ2NDivisionAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `RealZ2NDivisionAlgebra`
 #! @Arguments n, a, listij
 #! @Returns the generators of $D_0$ that is $\mathbb{R}$, $\mathbb{C}$ or $\mathbb{H}$
 DeclareAttribute( "GeneratorsOfD0", IsRealZ2NDivisionAlgebra );
 
-#! @ChapterInfo Algebras in Free Fermionic Syetems, RealZ2NDivisionAlgebra
+#! @ChapterInfo Algebras in Free Fermionic Syetems, `RealZ2NDivisionAlgebra`
 #! @Arguments n, a, listij
 #! @Returns the list of $\theta_i$
 DeclareAttribute( "GeneratorsOfGrading", IsRealZ2NDivisionAlgebra );

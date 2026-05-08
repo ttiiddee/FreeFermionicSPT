@@ -1,17 +1,19 @@
 # The GAP package freefermionicSPT
 
-TODO: add a description of your package; perhaps also instructions how how to
-install and use it, resp. where to find out more
+This package is developed for computation problems in free fermionic SPT systems. This package is based on our papers $\color{red}{\textrm{(add this later)}}$.
 
+## Dependency
+
+The functions related to anomaly patterns need unofficial packages `FGAb` and `poset`. `FGAb` is a package for finitely generated abelian groups developed by myself, see the [homepage](https://github.com/ttiiddee/FGAb). `poset` is a package for poset, see their [homepage](https://github.com/isadofschi/posets).
+
+## Tutorial
+
+See the manual, you can open the html file `doc/chap0_mj.html` in your browser.
 
 ## Contact
 
-TODO: add info on how to contact you and/or how to report issues with your
-package
+My email is: ttiiddee@foxmail.com
 
 ## License
 
-TODO: Provide information on the license of your package. A license is
-important as it determines who has a right to distribute your package. The
-"default" license to consider is GNU General Public License v2 or later, as
-that is the license of GAP itself.
+GNU GENERAL PUBLIC LICENSE Version 3
