@@ -24,7 +24,7 @@ A := TwistedGroupCliffordAlgebra(info);
 | `"spin-point"` | A catalog `group` ID, or explicit `group`, `realSpace`, `spinSpace` | A finite spin point group with independently specified real-space and magnetic-moment actions |
 | `"custom"` | `data` | Validate complete existing symmetry data without adding symmetry operations |
 
-Ordinary point groups accept all 32 crystallographic Schoenflies names and common Hermann-Mauguin aliases, such as `"C4v"`, as well as existing group objects. Magnetic and spin point groups can be selected from the bundled catalogs or supplied explicitly. Catalog selections determine their own actions; do not also supply action overrides.
+Ordinary point groups accept all 32 crystallographic Schoenflies names and common Hermann-Mauguin aliases, such as `"C4v"`, as well as existing group objects. Magnetic and spin point groups can be selected from the bundled catalogs or supplied explicitly. Catalog selections determine their ambient actions, so direct action overrides are rejected. Use `dimension` and `spatialBasis` to restrict these actions to an invariant spatial subspace.
 
 The supported Schoenflies names are listed below. Names are case-insensitive, and `C3i` is an alias for `S6`.
 
@@ -70,6 +70,85 @@ Central fermion parity in an electron double group is encoded by `omega` at this
 - `"custom"` requires `omega`, an additive `StandardGCochain` with `ZmodnZ` or `QmodZ` coefficients.
 
 These are the multipliers of the original electron symmetries. The existing algebra algorithm still handles the Clifford separation correction associated with `V`; do not add that correction a second time.
+
+## Spatial dimension and invariant subspaces
+
+The `"point"`, `"magnetic-point"`, and `"spin-point"` templates accept `dimension := d`, including `d = 0, 1, 2`. The default is the dimension of the supplied ambient real-space action, which is 3 for named point groups and catalog entries. For explicit `realSpace` input, keep the original ambient matrices: `dimension` selects the target subspace and need not equal the input matrix size. The `"custom"` template instead uses the dimension already encoded in its complete input data.
+
+An optional `spatialBasis` selects the spatial subspace and its coordinates. It is a list of `d` exact, real, orthonormal row vectors, each of length `ambientDimension`. Its rows are basis vectors in the ambient coordinates, even though action matrices act on column vectors. With neither option, the full ambient space is used. With only `dimension`, the basis is the first `d` coordinate vectors. With only `spatialBasis`, `d` is inferred from the number of rows. If both are supplied, their dimensions must agree, and `0 <= d <= ambientDimension`.
+
+The selected subspace must be invariant under every input spatial operation. A noninvariant choice raises an error; the constructor does not replace the group by a subgroup that preserves it. For example, the default x axis is not an invariant one-dimensional subspace of `C4v`, while its z axis and xy plane are invariant.
+
+Dimension selection preserves the full abstract group, antiunitary grading, and electron multiplier. It restricts only the coordinate action used to construct `V`. Elements that act trivially on the selected space remain internal symmetries. In particular, `spinSpace` is still a three-dimensional magnetic-moment action, and the spin-half lift is computed from the original spin operations. Spatial dimension does not set the dimension of spin space. Subsequent pairing applies its usual residual-symmetry restriction.
+
+An explicit magnetic-point input with native `d`-by-`d` matrices keeps the existing Pin-lift convention in that ambient dimension. Such matrices alone do not specify a physical three-dimensional spin operation. To retain that information, supply the ambient three-dimensional action and restrict it with these options, or use `"spin-point"` with an independent `spinSpace` action.
+
+### Zero-dimensional class D
+
+```gap
+info0 := BuildSymmetryInfo(rec(
+    template := "point",
+    group := "C1",
+    dimension := 0,
+    lift := "spinless",
+    azClass := "D"
+));
+Dimension(info0.V);  # 0
+A0 := TwistedGroupCliffordAlgebra(info0);
+```
+
+In zero dimensions, `spatialBasis` is `[]` and every restricted real-space matrix is the empty matrix `[]`. The group and its internal symmetry relations remain present, including particle-hole symmetry in this class-D example. Dimension changes the Clifford classification problem; the standard tenfold-way reference is Ryu, Schnyder, Furusaki, and Ludwig, [Topological insulators and superconductors: ten-fold way and dimensional hierarchy](https://arxiv.org/abs/0912.2157).
+
+### One-dimensional reflection
+
+The ordinary point-group constructor `"Cs"` (also named `"m"`) reflects the ambient z coordinate. Select that axis to obtain a spatial reflection in one dimension:
+
+```gap
+info1 := BuildSymmetryInfo(rec(
+    template := "point",
+    group := "Cs",
+    spatialBasis := [[0,0,1]],
+    lift := "spin-half"
+));
+Dimension(info1.V);  # 1, inferred from spatialBasis
+```
+
+By contrast, `dimension := 2` with the default xy basis makes this same ordinary `Cs` operation internal: its restricted real-space action is the identity. Its spin action and electron multiplier are retained. Catalog groups can use different ambient axis conventions, so inspect their actions before selecting a basis.
+
+### Two dimensions with pairing and catalog groups
+
+The xy plane is invariant under the ordinary `C4v` constructor, so it supports the default two-dimensional restriction, including superconducting pairing:
+
+```gap
+info2 := BuildSymmetryInfo(rec(
+    template := "point",
+    group := "C4v",
+    dimension := 2,
+    lift := "spin-half",
+    system := "bdg",
+    pairing := rec(kind := "trivial")
+));
+Dimension(info2.V);  # 2
+```
+
+The same options work for named magnetic and finite spin point groups:
+
+```gap
+magnetic0 := BuildSymmetryInfo(rec(
+    template := "magnetic-point",
+    group := "2'",
+    dimension := 0,
+    lift := "spin-half"
+));
+spin2 := BuildSymmetryInfo(rec(
+    template := "spin-point",
+    group := "1.1.1.P",
+    dimension := 2,
+    lift := "spin-half"
+));
+```
+
+The first example keeps the combined antiunitary operation as an internal symmetry. The second retains its pure-spin reflection with its original three-dimensional spin action. These options select finite point-group actions in lower spatial dimensions; they do not introduce translations, layer groups, or rod groups. Lower-dimensional support covers the unified symmetry-data constructor and the general `Classification` interface; specialized helpers such as `AnomalyPatternsCn` still assume three dimensions.
 
 ## Magnetic point group with a combined antiunitary operation
 
@@ -164,13 +243,14 @@ The list gives pairing phases in generator order. Use `rec(kind := "trivial")` f
 
 ### Multidimensional pairing and a condensate direction
 
-This example uses the real two-dimensional representation of `C4v` with a complex condensate direction. In the existing point-group constructor, the first two coordinates form the rotation plane:
+This example uses the real two-dimensional pairing representation of `C4v` with a complex condensate direction in a two-dimensional system. The ambient point-group elements remain three-by-three matrices; their first two coordinates form the rotation plane:
 
 ```gap
 D := g -> List([1,2], i -> g[i]{[1,2]});
 info := BuildSymmetryInfo(rec(
     template := "point",
     group := "C4v",
+    dimension := 2,
     lift := "spinless",
     system := "bdg",
     pairing := rec(
@@ -215,12 +295,16 @@ The core output fields remain `G,s,h,omega,V`. Here `G` is the final full group.
 | `normalTimeReversal` | Normal-state time-reversal element added by the point-group template, when present |
 | `brokenElements` | Normal-state elements removed by BdG pairing |
 | `catalog` | Metadata for the resolved magnetic or finite spin catalog entry, when selected by name or ID |
+| `dimension` | Dimension of the selected spatial subspace and output `V` |
+| `ambientDimension` | Dimension of the original real-space action |
+| `spatialBasis` | Orthonormal row basis used for the spatial restriction |
+| `ambientRealSpace` | Original real-space action before the spatial restriction |
 
 For example, `Size(info.construction.residualGroup)` gives the group order after pairing. Applying `pairingPhase` to a residual-group element returns an exact cyclotomic number.
 
 If the residual group contains antiunitary elements, the constructor chooses a reference antiunitary element and divides all antiunitary pairing phases by its raw phase. Unitary phases are unchanged. `inputPairingPhase` retains the raw phases from the input direction; `pairingPhase` contains the normalized phases used in the multiplier. They need not agree on antiunitary elements.
 
-The compatibility branch for old tenfold-way calls has `construction.legacyAZ`. It preserves the existing full symmetry data and records `normalGroup` and `residualGroup` as `Kernel(h)`, with `physicalEmbedding` its inclusion into the full `G`. For superconducting presets this subgroup excludes particle-hole symmetry; for AIII it excludes the chiral operation. Superconducting presets also provide `particleHole` and `particleHoleSquare`; presets with `T` provide `normalTimeReversal`.
+The compatibility branch for old tenfold-way calls has `construction.legacyAZ`. It preserves the existing `G,s,h,omega`, while `V` reflects the selected spatial subspace. Without `dimension` or `spatialBasis`, the existing three-dimensional point-group behavior is unchanged. It records `normalGroup` and `residualGroup` as `Kernel(h)`, with `physicalEmbedding` its inclusion into the full `G`. For superconducting presets this subgroup excludes particle-hole symmetry; for AIII it excludes the chiral operation. Superconducting presets also provide `particleHole` and `particleHoleSquare`; presets with `T` provide `normalTimeReversal`.
 
 ```gap
 report := ValidateSymmetryInfo(info);
@@ -230,7 +314,7 @@ report.errors;
 
 Validation checks finiteness, homomorphism and representation relations, the metric and antiunitary grading, and the twisted cocycle condition. Use exact integers, rationals, and cyclotomic numbers such as `E(4)`, rather than floating-point approximations. A custom electron multiplier must also be compatible with the pairing representation.
 
-The constructor may use `QmodZ` internally, but converts output multipliers to finite `ZmodnZ` coefficients with a common denominator. It also performs this conversion for `QmodZ` multipliers in complete custom data. Unknown fields and fields unused by a template are rejected. For example, `omega` requires `lift := "custom"`; ordinary point groups do not accept `realSpace` or `spinSpace` overrides; and `data` belongs only to the `"custom"` template. Explicit square options that conflict with an AZ preset are rejected: `azClass := "AII"` cannot be combined with `timeReversalSquare := 0` or `1`.
+The constructor may use `QmodZ` internally, but converts output multipliers to finite `ZmodnZ` coefficients with a common denominator. It also performs this conversion for `QmodZ` multipliers in complete custom data. Unknown fields and fields unused by a template are rejected. For example, `omega` requires `lift := "custom"`; ordinary point groups do not accept direct `realSpace` or `spinSpace` overrides; and `data` belongs only to the `"custom"` template. Select an invariant spatial subspace with `dimension` and `spatialBasis` rather than overriding a named group's ambient action. Invalid dimensions, nonorthonormal bases, and noninvariant subspaces are rejected. Explicit square options that conflict with an AZ preset are rejected: `azClass := "AII"` cannot be combined with `timeReversalSquare := 0` or `1`.
 
 The pairing-phase convention is `U_g C = chi(g) C U_g`. For a general complex electron multiplier `alpha(g,h)`, the pairing representation obeys a semilinear multiplication law with multiplier `alpha(g,h)^2`; it need not be an ordinary group homomorphism. The standard spinless and spin-half electron multipliers are signs, whose squares are trivial.
 

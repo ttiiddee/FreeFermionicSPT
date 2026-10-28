@@ -126,6 +126,45 @@ BindGlobal("FFSPT_ST_OrthogonalAction", function(ctx,input,dimension,label)
     return values;
 end);
 
+# Restrict only the spatial representation. The electron lift is computed from
+# the ambient action first, and the abstract group is never replaced by its image.
+# Rows of B are an orthonormal basis of the chosen invariant subspace.
+BindGlobal("FFSPT_ST_SpatialRestriction", function(matrices,spec)
+    local n,d,B,R,A,restricted;
+    n:=Length(matrices[1]);
+    if IsBound(spec.spatialBasis) then
+        B:=spec.spatialBasis;
+        if not IsList(B) or not ForAll(B,row->IsList(row) and Length(row)=n and
+           ForAll(row,x->IsCyclotomic(x) and ComplexConjugate(x)=x)) then
+            FFSPT_ST_Fail("spatialBasis must contain exact real row vectors of the ambient dimension");
+        fi;
+        d:=Length(B);
+        if IsBound(spec.dimension) and spec.dimension<>d then
+            FFSPT_ST_Fail("dimension disagrees with the number of spatialBasis vectors");
+        fi;
+    else
+        d:=FFSPT_ST_Field(spec,"dimension",n);
+        if d>n then FFSPT_ST_Fail("dimension exceeds the ambient spatial dimension"); fi;
+        B:=IdentityMat(n){[1..d]};
+    fi;
+    if d>n then FFSPT_ST_Fail("spatialBasis exceeds the ambient spatial dimension"); fi;
+    if d>0 and B*TransposedMat(B)<>IdentityMat(d) then
+        FFSPT_ST_Fail("spatialBasis must be orthonormal");
+    fi;
+    restricted:=[];
+    for R in matrices do
+        if d=0 then A:=[];
+        else
+            A:=B*R*TransposedMat(B);
+            if B*R<>A*B then
+                FFSPT_ST_Fail("the selected spatial subspace is not invariant under the full input group");
+            fi;
+        fi;
+        Add(restricted,A);
+    od;
+    return rec(matrices:=restricted,basis:=StructuralCopy(B),dimension:=d,ambientDimension:=n);
+end);
+
 BindGlobal("FFSPT_ST_Parity", function(ctx,input)
     local values,i,j;
     if IsMapping(input) then
@@ -405,10 +444,10 @@ InstallGlobalFunction(BuildSymmetryInfo,function(spec)
           i,j,s,omega,odd,momentum,info,az,kappa,normalInfo,pairing,residual,H,
           full,fullctx,projH,projC,embedH,C,z2,idx,cbit,phi,fullParity,fullOdd,
           fullAlpha,fullMomentum,baseIndex,construction,checkT,t,sourceGroup,
-          legacy,normalT,spatialInput,magneticType,P,antiInput,raw,name,allowed,catalogData;
+          legacy,normalT,spatialInput,magneticType,P,antiInput,raw,name,allowed,catalogData,spatial,ambientR;
     if not IsRecord(spec) or not IsBound(spec.template) then FFSPT_ST_Fail("spec needs template"); fi;
     allowed:=["template","group","realSpace","spinSpace","lift","system","pairing","omega",
-              "dimension","antiunitary","azClass","particleHoleSquare","timeReversalSquare","data"];
+              "dimension","spatialBasis","antiunitary","azClass","particleHoleSquare","timeReversalSquare","data"];
     for name in RecNames(spec) do
         if not name in allowed then FFSPT_ST_Fail(Concatenation("unknown spec field: ",name)); fi;
     od;
@@ -432,15 +471,18 @@ InstallGlobalFunction(BuildSymmetryInfo,function(spec)
         return raw;
     fi;
     if not template in ["point","magnetic-point","spin-point"] then FFSPT_ST_Fail("unknown template"); fi;
+    if IsBound(spec.dimension) and (not IsInt(spec.dimension) or spec.dimension<0) then
+        FFSPT_ST_Fail("dimension must be a nonnegative integer");
+    fi;
     if IsBound(spec.data) then FFSPT_ST_Fail("data is only used by the custom template"); fi;
-    if template="point" and ForAny(["realSpace","spinSpace","antiunitary","dimension"],name->IsBound(spec.(name))) then
+    if template="point" and ForAny(["realSpace","spinSpace","antiunitary"],name->IsBound(spec.(name))) then
         FFSPT_ST_Fail("point template derives its spatial action; use magnetic-point or spin-point for explicit actions");
     fi;
     if template="magnetic-point" and IsBound(spec.spinSpace) then FFSPT_ST_Fail("spinSpace requires the spin-point template"); fi;
     if not IsBound(spec.group) then FFSPT_ST_Fail("template needs group"); fi;
     sourceGroup:=spec.group; catalogData:=fail;
     if template in ["magnetic-point","spin-point"] and (IsString(spec.group) or IsInt(spec.group)) then
-        if ForAny(["realSpace","spinSpace","antiunitary","dimension"],name->IsBound(spec.(name))) then
+        if ForAny(["realSpace","spinSpace","antiunitary"],name->IsBound(spec.(name))) then
             FFSPT_ST_Fail("catalog groups provide their own actions; use an explicit group to override them");
         fi;
         if template="magnetic-point" then catalogData:=MagneticPointGroupData(spec.group);
@@ -489,6 +531,23 @@ InstallGlobalFunction(BuildSymmetryInfo,function(spec)
                 legacy.construction.particleHole:=Image(Embedding(legacy.G,j),GeneratorsOfGroup(GroupOfZ2N(1))[1]);
                 legacy.construction.particleHoleSquare:=az[2];
             fi;
+            # Keep the established electron multiplier and AZ generator sections.
+            # Only the momentum Clifford module changes with spatial dimension.
+            ctx:=FFSPT_ST_Context(legacy.G);
+            if HasDirectProductInfo(legacy.G) then
+                R:=List(ctx.elements,g->Image(Projection(legacy.G,1),g));
+            else R:=ctx.elements; fi;
+            spatial:=FFSPT_ST_SpatialRestriction(R,spec);
+            momentum:=List([1..ctx.size],i->
+                (-1)^FFSPT_ST_Nontrivial(Image(legacy.s,ctx.elements[i]))*spatial.matrices[i]);
+            if IsBound(spec.dimension) or IsBound(spec.spatialBasis) then
+                legacy.V:=FFSPT_ST_Module(ctx,momentum,[0,spatial.dimension]);
+            fi;
+            legacy.construction.ambientRealSpace:=legacy.construction.realSpace;
+            legacy.construction.realSpace:=List(Elements(H),g->spatial.matrices[Position(ctx.elements,g)]);
+            legacy.construction.dimension:=spatial.dimension;
+            legacy.construction.ambientDimension:=spatial.ambientDimension;
+            legacy.construction.spatialBasis:=spatial.basis;
             return FFSPT_ST_RequireValid(legacy);
         fi;
         if az<>fail then
@@ -525,7 +584,8 @@ InstallGlobalFunction(BuildSymmetryInfo,function(spec)
         if az<>fail or normalT<>0 then FFSPT_ST_Fail("for magnetic/spin templates include internal T in the input group explicitly"); fi;
         G:=spec.group; ctx:=FFSPT_ST_Context(G);
         if not IsBound(spec.realSpace) then FFSPT_ST_Fail("template needs realSpace"); fi;
-        R:=FFSPT_ST_OrthogonalAction(ctx,spec.realSpace,FFSPT_ST_Field(spec,"dimension",fail),"realSpace");
+        i:=FFSPT_ST_MatrixDimension(ctx,spec.realSpace,FFSPT_ST_Field(spec,"dimension",fail),"realSpace");
+        R:=FFSPT_ST_OrthogonalAction(ctx,spec.realSpace,i,"realSpace");
         if template="spin-point" then
             if not IsBound(spec.spinSpace) then FFSPT_ST_Fail("spin-point needs spinSpace"); fi;
             S:=FFSPT_ST_OrthogonalAction(ctx,spec.spinSpace,3,"spinSpace");
@@ -565,11 +625,16 @@ InstallGlobalFunction(BuildSymmetryInfo,function(spec)
                 FFSPT_ST_AdditivePhase(spinOmega(ctx.elements[i],ctx.elements[j]))+QmodZObj(parity[i]*parity[j]/2)));
         fi;
     fi;
+    ambientR:=R;
+    spatial:=FFSPT_ST_SpatialRestriction(R,spec);
+    R:=spatial.matrices;
     momentum:=List([1..ctx.size],i->(-1)^parity[i]*R[i]);
     info:=FFSPT_ST_Info(ctx,parity,odd,alpha,momentum);
     FFSPT_ST_RequireValid(info);
     construction:=rec(template:=template,normalGroup:=G,realSpace:=R,lift:=lift,
-                      sourceGroup:=sourceGroup,normalElements:=ctx.elements);
+                      sourceGroup:=sourceGroup,normalElements:=ctx.elements,
+                      ambientRealSpace:=ambientR,dimension:=spatial.dimension,
+                      ambientDimension:=spatial.ambientDimension,spatialBasis:=spatial.basis);
     if catalogData<>fail then construction.catalog:=catalogData.catalog; fi;
     if IsBound(t) then construction.normalTimeReversal:=t; fi;
     if system="normal" then
