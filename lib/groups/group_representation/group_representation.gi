@@ -1237,6 +1237,9 @@ InstallMethod( Z2WedderburnDecomposition, "for a TwistedGroupCliffordAlgebra", [
         Cl := UnderlyingCliffordAlgebra(B);
         p := WhichCliffordAlgebra(Cl)[1];
         q := WhichCliffordAlgebra(Cl)[2];
+        # This tensor product is over R; CG already contains the complex
+        # structure. Reusing B's complex FieldInfo here doubles real factors.
+        Cl := CliffordAlgebra(RealCyclotomics, p, q);
 
         # We first get the decomp of B = Cl \hat{\otimes} CG over R C H or a Clifford algebra from rho: CG -> M_n(D), matalg_rho = M_n(D) has a matrix grading, i.e. we want to get B -> Cl \hat{\otimes} M_n(D) ->(this is isomorphism) M_n(tensor), tensor = Cl \hat{\otimes} D is R C H or a Clifford algebra.
 
@@ -1337,6 +1340,12 @@ InstallMethod( Z2WedderburnDecomposition, "for a TwistedGroupCliffordAlgebra", [
             SetMatrixGrading(matalg_tensor, set_grad);
 
             gensD := Concatenation(GeneratorsOfD0(D), GeneratorsOfGrading(D));
+            # A trivial grading may be represented by [One(D)].  The Clifford
+            # tensor constructor omits that redundant identity from imgsD.
+            if Length(gensD) <> Length(info.imgsD)
+               and ForAll(GeneratorsOfGrading(D), IsOne) then
+                gensD := GeneratorsOfD0(D);
+            fi;
             homD := AlgebraHomomorphismByImages(D, tensor, gensD, info.imgsD);
 
             func := function(b)
