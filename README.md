@@ -10,6 +10,8 @@ The functions related to anomaly patterns need unofficial packages `FGAb` and `p
 
 See the manual, you can open the html file `doc/chap0_mj.html` in your browser.
 
+For finite symmetry templates and superconducting pairing, see [the symmetry-template guide](doc/symmetry_templates.md).
+
 ## Contact
 
 My email is: ttiiddee@foxmail.com

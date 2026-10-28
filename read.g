@@ -46,6 +46,14 @@ ReadPackage( pkgname, "lib/groups/examples/crystalline_point_group.gi");
 
 ReadPackage( pkgname, "lib/groups/examples/tenfold.gi");
 
+# Finite symmetry templates and superconducting pairing
+ReadPackage( pkgname, "lib/groups/examples/symmetry_templates.gi" );
+
+# Offline point-group catalogs
+ReadPackage( pkgname, "data/symmetry/magnetic_catalog_data.g" );
+ReadPackage( pkgname, "data/symmetry/spin_catalog_data.gi" );
+ReadPackage( pkgname, "lib/groups/examples/symmetry_catalogs.gi" );
+
 # anomaly patterns
 
 ReadPackage( pkgname, "lib/anomaly_patterns/anomaly_patterns.gi");

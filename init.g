@@ -48,6 +48,9 @@ ReadPackage( pkgname, "lib/groups/examples/crystalline_point_group.gd");
 
 ReadPackage( pkgname, "lib/groups/examples/tenfold.gd");
 
+# Finite symmetry templates and superconducting pairing
+ReadPackage( pkgname, "lib/groups/examples/symmetry_templates.gd" );
+
 # anomaly patterns
 
 ReadPackage( pkgname, "lib/anomaly_patterns/anomaly_patterns.gd");
