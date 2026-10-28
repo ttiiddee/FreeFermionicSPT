@@ -71,3 +71,5 @@ ReadPackage( pkgname, "lib/misc/json.gi");
 
 #ReadPackage( pkgname, "lib/groups/group_cohomology/calculation_of_standard_cocycle.gi");
 
+# Real-space Hamiltonians and finite mass classification
+ReadPackage( pkgname, "lib/real_space/real_space.gi" );

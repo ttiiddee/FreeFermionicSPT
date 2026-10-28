@@ -17,3 +17,7 @@ My email is: ttiiddee@foxmail.com
 ## License
 
 GNU GENERAL PUBLIC LICENSE Version 3
+
+## Real-space Hamiltonians
+
+The `lib/real_space` module uses the uniform upper-hemisphere construction and computes the complete finite class with ordinary numerical linear algebra. Certification and historical profile experiments are archived separately. See [the algorithm and usage guide](lib/real_space/README.md) for the single-radius entry, full point-group conventions, examples, and tests.
