@@ -1,0 +1,123 @@
+SPGENPOS finite spin point-group data snapshot
+============================================
+
+Source and attribution
+----------------------
+Bilbao Crystallographic Server, SPGENPOS:
+https://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos.pl
+Help:
+https://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos_help.pl
+
+Luis Elcoro, Jesus Etxebarria, J. Manuel Perez-Mato, and Emre S. Tasci,
+"Spin point group symmetry and classification of non-relativistic spin
+splitting in non-collinear magnetic structures: Identification of high-order
+spin splitting types (l=5,7, and 9)", arXiv:2606.19254v1, 17 June 2026.
+https://arxiv.org/abs/2606.19254v1
+The supporting information defines the identifiers, settings, and scope.
+The website requests citation of this reference for scientific use.
+
+The 598 non-coplanar reference groups use the enumeration of D. B. Litvin,
+"Spin point groups", Acta Cryst. A33, 279-287 (1977).
+https://doi.org/10.1107/S0567739477000709
+
+Snapshot retrieval date: 2026-10-28.
+The cited arXiv article is released under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+SPGENPOS does not state a separate data license in the retrieved pages.
+This snapshot contains factual symmetry matrices and identifiers; it does
+not relabel the database as CC BY or as the package's own software license.
+The local fetch/export scripts and basis conversion were written for this
+package; they are not upstream Bilbao software.
+
+Scope and stable identifiers
+----------------------------
+The live source lists 1249 groups in six categories. This data file contains
+the 1127 finite groups:
+  non:    598 non-coplanar groups, ID i.j
+  nonTR:  162 non-coplanar groups with time reversal, ID i.j.1'
+  cop:    253 coplanar groups, ID i.j.k.P
+  copTR:  114 coplanar groups with time reversal, ID i.j.k.P1'
+Here i is the Bilbao parent point-group number (1..32), and j is the Litvin
+number (1..598) of the non-coplanar reference group. The extra coplanar index
+k distinguishes settings/planes with the same reference group.
+The litvin field on cop/copTR/nonTR records is a REFERENCE number, not a
+unique ID. Integer lookup must restrict to type="non".
+
+The other 122 source entries (90 collinear, 32 collinear with time reversal)
+have continuous spin-only rotations. Their IDs are retained in
+FFSPT_ST_SPIN_CONTINUOUS_IDS so that a finite-group API can reject them
+explicitly. They are not replaced by arbitrary finite discretizations.
+
+The catalogue is not an enumeration of every finite spin point group.
+Its scope is the listed nontrivial/reference groups with their intrinsic
+spin-only group, optionally augmented by time reversal. The reference
+explicitly discusses elementary groups beyond a product of a Litvin group
+and a spin-only group, as well as arbitrary finite cyclic/dihedral spin
+rotations and icosahedral possibilities. A general finite pair-generator
+or quotient/fiber-product constructor is needed outside this catalogue.
+
+Basis and antiunitarity conventions
+---------------------------------
+SPGENPOS lists {U || R}; U acts on spin moments and R on real-space vectors.
+Antiunitarity is det(U)=-1. The prime on both displayed matrices indicates
+the same antiunitary operation; it is not an extra sign on R.
+For each space independently, source matrices use a hexagonal basis when
+its point group is trigonal/hexagonal (Bilbao number 16..27), and an
+orthogonal basis otherwise. Hexagonal axes have gamma=120 degrees.
+The source monoclinic real-space unique axis is b; the spin-space unique
+axis is c. Coplanar source spin-only reflection is perpendicular to w.
+
+Generated GAP matrices all act on CARTESIAN COLUMN VECTORS. Each hexagonal
+source matrix M is replaced by B*M*B^-1, independently in the two spaces,
+where
+  B = [[1,-1/2,0],[0,sqrt(3)/2,0],[0,0,1]].
+Every resulting entry is exact: an integer, rational, or rational*ER(3).
+realBasis/spinBasis record the ORIGINAL basis; matrixBasis="cartesian"
+records the basis of the delivered generators. No conversion should be
+applied to delivered generators a second time.
+
+Files and reproduction
+----------------------
+spin_catalog_data.gi:
+  Compact GAP records containing exact Cartesian generator pairs.
+spin_catalog_raw.json.gz:
+  Complete public source operation lists, identifiers, request parameters,
+  source basis metadata, and SHA256 hashes of the corresponding responses.
+  gzip compression has mtime=0 for deterministic output.
+spin_catalog_validation.json:
+  Validation summary and per-entry source SHA256/order/generator count.
+spin_catalog_fetch.py:
+  Reads the public HTML forms and operation tables, with four concurrent
+  requests and a response cache. Produces spin_catalog_raw.json and an index.
+  Requires Python 3, requests, and beautifulsoup4. Refreshing changes the
+  snapshot if the upstream database changes.
+spin_catalog_export.py:
+  Validates the stored factual matrices and regenerates GAP data. Requires
+  Python 3 and sympy. Reads spin_catalog_raw.json if present, otherwise the
+  compressed snapshot. It needs no network and no cached HTML.
+To regenerate, place the compressed snapshot next to the export script and
+run that script. To refresh upstream data, run fetch then export in a writable
+directory. The fetch script is for maintainers; runtime constructors are offline.
+
+Validation
+----------
+All 1127 finite entries have been checked for:
+  * unique operations and presence of the identity;
+  * exact preservation of the appropriate original metric in each space;
+  * determinants +/-1;
+  * generated finite closure equal to the entire source operation list;
+  * exact Cartesian orthogonality after the separate basis conversions;
+  * preservation of traces and determinants under the basis conversions.
+There are 25475 source operation pairs. Maximum group order is 192.
+The deterministic greedy reduction uses at most seven generators per group.
+The trivial group has one identity generator for compatibility with GAP.
+The source data are converted and validated, not inferred from group labels.
+
+SHA256 of released snapshot artifacts
+------------------------------------
+spin_catalog_data.gi:
+1742c6dcb7d0e21892ec2c453b6e1a822a944d2ed187f63262940769bf5f1955
+spin_catalog_raw.json.gz:
+556acfcd5058510a95a6025b3b67aabd15df0a98ae5dc6a7b683981e0901b3a1
+spin_catalog_validation.json:
+6868b53fc5d56cb2c94a476e1613ff0eb90d8ddca676d6ca28f0f4ab146eee03

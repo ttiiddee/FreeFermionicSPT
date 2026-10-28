@@ -1,0 +1,2 @@
+# Preserve the pinned upstream bytes used by offline regeneration checks.
+data/symmetry/magnetic_catalog_upstream_* -text -whitespace
