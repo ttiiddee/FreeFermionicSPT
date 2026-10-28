@@ -730,7 +730,7 @@ InstallMethod( RealZ2NDivisionAlgebra, "for an integer and two lists", [ IsInt, 
         # cache
         for entry in RealZ2NDivisionAlgebraCache do
             if entry[1] = n and entry[2] = a and entry[3] = listij then
-                # 如果找到了，直接返回缓存中的结果 A (即 entry 的第4项)
+                # If found, return the cached result A (the fourth entry).
                 return entry[4];
             fi;
         od;

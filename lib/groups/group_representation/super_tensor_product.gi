@@ -284,7 +284,7 @@ InstallMethod( SuperTensorProductInfo, "for two IsRealZ2NDivisionAlgebra", [ IsR
 # alg is R C H or CliffordAlgebra.
 InstallMethod( SuperTensorProductInfo, "for a CliffordAlgebra and a IsRealZ2NDivisionAlgebra", [ IsCliffordAlgebra, IsRealZ2NDivisionAlgebra ], 
     function(cl, D)
-        # 对于实Clifford代数和十种$\mathbb{Z}_2$-分次除代数的超张量积$\hat{\otimes}$，可以利用$Cl^{p,q}\hat{\otimes}\allowbreak Cl^{p',q'}\cong Cl^{p+p',q+q'}$，$Cl^{p,q}\hat{\otimes}\mathbb{C}l^{p'}\cong \mathbb{C}l^{p+p'+q}$，$Cl^{p,q}\hat{\otimes}\mathbb{H}\cong Cl^{p+3,p-1}$和$Cl^{p,q}\hat{\otimes}\mathbb{H}\cong Cl^{p-1,p+3}$得到Clifford代数。
+        # For the graded tensor product $\hat{\otimes}$ of a real Clifford algebra with one of the ten $\mathbb{Z}_2$-graded division algebras, obtain a Clifford algebra using $Cl^{p,q}\hat{\otimes}\allowbreak Cl^{p\prime,q\prime}\cong Cl^{p+p\prime,q+q\prime}$, $Cl^{p,q}\hat{\otimes}\mathbb{C}l^{p\prime}\cong \mathbb{C}l^{p+p\prime+q}$, $Cl^{p,q}\hat{\otimes}\mathbb{H}\cong Cl^{p+3,p-1}$, and $Cl^{p,q}\hat{\otimes}\mathbb{H}\cong Cl^{p-1,p+3}$.
         # The possible input of cl.
         # CliffordAlgebra(RealCyclotomics, p, q) is Cl^{p,q} 
         # CliffordAlgebra(p, q) is \mathbb{C}l^{p,q} 

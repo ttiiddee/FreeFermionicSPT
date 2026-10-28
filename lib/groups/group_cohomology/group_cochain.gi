@@ -65,37 +65,37 @@ InstallMethod( StandardGCochainCached, "for a group, a group homomorphism, a fun
     function(G, s, func, m, A)
         local dictcache, sample_key, func_cached, rst;
 
-        # 1. 创建缓存字典
-        # sample_key 提供给 GAP 作为推断内部存储结构(如哈希或排序)的参考
-        # 这里的键(Key)是传入 func 的参数列表 arg，它是一个长度为 m 的群元素列表
+        # 1. Create the cache dictionary.
+        # sample_key lets GAP choose an internal storage structure, such as hashing or sorting.
+        # Each key is the argument list arg passed to func: a list of m group elements.
         sample_key := ListWithIdenticalEntries(m, One(G));
         
-        # NewDictionary( sample, true ) 的 true 表示这是一个 Lookup Dictionary（键值对字典）
+        # The true argument in NewDictionary(sample, true) creates a lookup dictionary.
         dictcache := NewDictionary(sample_key, true);
 
-        # 2. 定义带缓存的包装函数
+        # 2. Define a cached wrapper.
         func_cached := function(arg)
             local value;
 
-            # 尝试从字典中直接查找，传入的 arg 本身就是一个列表，可直接作为 Key
+            # Look up arg directly; the argument list itself serves as the key.
             value := LookupDictionary(dictcache, arg);
 
-            # LookupDictionary 在找不到时会返回 fail。
-            # （由于群和模对象计算通常返回代数元素，不会恰好等于内置关键字 fail，因此这样判断是安全的）
+            # LookupDictionary returns fail when the key is absent.
+            # Group and module calculations return algebraic elements rather than fail, so this test is safe.
             if value <> fail then
                 return value;
             else
-                # 如果找不到，调用原函数计算结果
+                # If the key is absent, evaluate the original function.
                 value := CallFuncList(func, arg);
                 
-                # 将结果存入字典，以便下次直接读取
+                # Cache the result for subsequent calls.
                 AddDictionary(dictcache, arg, value);
 
                 return value;
             fi;
         end;
 
-        # 3. 生成 Cochain 并设定属性
+        # 3. Create the cochain and set its attributes.
         rst := StandardGCochain(G, s, func_cached, m, A);
         SetIsStandardGCochainCached(rst, true);
 

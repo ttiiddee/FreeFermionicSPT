@@ -14,7 +14,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
         p := WhichCliffordAlgebra(A)[1];
         q := WhichCliffordAlgebra(A)[2];
 
-        # 自定义张量积计算以允许基础结合代数(D)与实矩阵(S)混合运算生成新的分块结合代数
+        # Use a custom tensor product to combine the associative algebra D with real matrices S into a block algebra.
         kron := function(M, S)
             local r1, c1, r2, c2, res, i, j, k, l, row;
             r1 := Length(M); c1 := Length(M[1]);
@@ -336,7 +336,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
             return [iso, D];
         end;
 
-        # 定义 5 个反演求值函数 (我们将按倒序执行，所以此处执行的是同构的逆映射运算矩阵) 
+        # Define five inverse evaluation functions; reverse execution reconstructs the matrices under the inverse isomorphisms.
         # neg and pos are lists with length at most to be 3.
         func_minus1_minus1 := function(neg, pos)
             local I2, sX, isY, sZ, neg_new, pos_new, item, new_item, neg_last, pos_last;
@@ -400,27 +400,27 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
             local iso, neg_new, pos_new, item, h, h_mat;
 
             iso := GetHTensorH();
-            # 检查是否有两个 H。现在的结构中，如果有两个 H，元素的列表长度为 3 ([matrix, H1, H2])
+            # Check for two H factors: such elements have the form [matrix, H1, H2], of length 3.
             if (Length(neg) > 0 and Length(neg[1]) = 3) or (Length(pos) > 0 and Length(pos[1]) = 3) then
                 neg_new := [];       
                 for item in neg do
-                    # 提取第二位和第三位的 H 元素
+                    # Extract the H factors in the second and third positions.
                     h := [item[2], item[3]];
                     h_mat := iso( AlgebraTensorElement(Source(iso), h) );              
-                    # 缩并后只保留新的矩阵，去掉后面的 H 元素，使其变成长度为 1 的列表
+                    # After contraction, retain only the new matrix in a list of length 1.
                     Add(neg_new, [kron(item[1], h_mat)]);
                 od;          
                 pos_new := []; 
                 for item in pos do
-                    # 同样提取 H 缩并
+                    # Extract and contract the H factors in the same way.
                     h := [item[2], item[3]];
                     h_mat := iso( AlgebraTensorElement(Source(iso), h) );         
-                    # 置入新列表，长度回到 1
+                    # Store the new matrix in a list of length 1.
                     Add(pos_new, [kron(item[1], h_mat)]);
                 od;               
                 return [neg_new, pos_new];
             else
-                # 如果没有凑齐两个 H 或者列表为空，原样返回
+                # Return unchanged if there are fewer than two H factors or the lists are empty.
                 return [neg, pos];
             fi;
         end;
@@ -428,20 +428,20 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
             local neg_new, pos_new, item, new_item, pos_last, rst;
 
             neg_new := []; 
-            # 遍历 neg，将系数 One(H) 追加到内部列表的最后一位
+            # Append the coefficient One(H) to each inner list in neg.
             for item in neg do 
                 new_item := ShallowCopy(item);
-                Add(new_item, One(H));   # 加到列表末尾
+                Add(new_item, One(H));   # Append to the list.
                 Add(neg_new, new_item); 
             od;                   
             pos_new := []; 
-            # 遍历 pos (除了最后一个元素)
+            # Iterate over pos, excluding its last element.
             for item in pos{[1..Length(pos)-1]} do 
                 new_item := ShallowCopy(item);
                 Add(new_item, One(H));
                 Add(pos_new, new_item); 
             od;               
-            # 获取 pos 的最后一个元素进行拆分
+            # Split the last element of pos.
             pos_last := pos[Length(pos)];              
             new_item := ShallowCopy(pos_last);
             Add(new_item, I);
@@ -459,20 +459,20 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
             local neg_new, pos_new, item, new_item, neg_last, rst;
 
             neg_new := []; 
-            # 遍历 neg (除了最后一个元素)
+            # Iterate over neg, excluding its last element.
             for item in neg{[1..Length(neg)-1]} do 
                 new_item := ShallowCopy(item);
                 Add(new_item, One(H));
                 Add(neg_new, new_item); 
             od;   
             pos_new := [];  
-            # 遍历 pos，将系数 One(H) 追加到内部列表的最后一位
+            # Append the coefficient One(H) to each inner list in pos.
             for item in pos do 
                 new_item := ShallowCopy(item);
-                Add(new_item, One(H));   # 加到列表末尾
+                Add(new_item, One(H));   # Append to the list.
                 Add(pos_new, new_item); 
             od;                              
-            # 获取 neg 的最后一个元素进行拆分
+            # Split the last element of neg.
             neg_last := neg[Length(neg)];              
             new_item := ShallowCopy(neg_last);
             Add(new_item, I);
@@ -549,7 +549,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
             return [neg_new, pos_new];
         end;
 
-        # 获取约化步骤核心程序 (未作改动部分保证完全一致)
+        # Determine the sequence of reduction steps.
         get_process := function(p, q)
             local process_list;
             
@@ -557,19 +557,19 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
             curr_p := p;
             curr_q := q;
 
-            # 第一阶段：对角相消
-            # 只要两边都有指标且不全为1(避免落入0,0失效态)，就不断提出 M_2(R)
+            # Stage 1: cancel matched positive and negative generators.
+            # Extract M_2(R) while both indices are positive, stopping at (1,1) to avoid the invalid (0,0) reduction.
             while curr_p > 0 and curr_q > 0 do
                 if curr_p = 1 and curr_q = 1 then
-                    break; # 命中代数基底 Cl^{1,1}，停止相消
+                    break; # Stop cancellation at the base algebra Cl^{1,1}.
                 fi;
                 Add(process_list, func_minus1_minus1);
                 curr_p := curr_p - 1;
                 curr_q := curr_q - 1;
             od;
 
-            # 第二阶段：模8周期性大步长下降
-            # 针对 p >= 9，连续使用 3次公式4 + 1次公式5，整体实现 (-8, 0)
+            # Stage 2: reduce the indices using periodicity modulo 8.
+            # For p >= 9, apply formula 4 three times and formula 5 once, giving a net change of (-8, 0).
             while curr_p >= 9 do
                 Add(process_list, func_minus3_plus1);
                 Add(process_list, func_minus3_plus1);
@@ -578,7 +578,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
                 curr_p := curr_p - 8;
             od;
 
-            # 针对 q >= 9，连续使用 3次公式5 + 1次公式4，整体实现 (0, -8)
+            # For q >= 9, apply formula 5 three times and formula 4 once, giving a net change of (0, -8).
             while curr_q >= 9 do
                 Add(process_list, func_plus1_minus3);
                 Add(process_list, func_plus1_minus3);
@@ -587,7 +587,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
                 curr_q := curr_q - 8;
             od;
 
-            # 第三阶段：处理 5 <= n <= 8 的尾部收敛（精准避开 Cl^{0,0}）
+            # Stage 3: reduce the remaining cases with 5 <= n <= 8, avoiding Cl^{0,0}.
             if curr_p > 0 and curr_q = 0 then
                 if curr_p = 5 then
                     Add(process_list, func_p_equal_5);
@@ -605,7 +605,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
                     Add(process_list, func_minus3_plus1);
                     Add(process_list, func_minus3_plus1);
                     Add(process_list, func_minus1_minus1);
-                    curr_p := 1; curr_q := 1; # 安全落在 Cl^{1,1}
+                    curr_p := 1; curr_q := 1; # Reduce to Cl^{1,1}.
                 fi;
                 
             elif curr_p = 0 and curr_q > 0 then
@@ -625,18 +625,18 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
                     Add(process_list, func_plus1_minus3);
                     Add(process_list, func_plus1_minus3);
                     Add(process_list, func_minus1_minus1);
-                    curr_p := 1; curr_q := 1; # 安全落在 Cl^{1,1}
+                    curr_p := 1; curr_q := 1; # Reduce to Cl^{1,1}.
                 fi;
             fi;
 
-            # 至此，代数必然收缩在 (1,0),(2,0),(3,0),(4,0),(0,1),(0,2),(0,3),(0,4),(1,1),(0,0但只可能是原始输入0,0)上
-            # 返回装满函数对象的列表
+            # The final indices lie in (1,0),(2,0),(3,0),(4,0),(0,1),(0,2),(0,3),(0,4),(1,1), or (0,0) only for an original input of (0,0).
+            # Return the list of reduction functions.
             return process_list;
         end;
 
         process := get_process(p, q);
 
-        # 构造最终基底所在的根代数矩阵
+        # Construct the matrices in the base algebra for the final indices.
         root_rst := func_rst_small(curr_p, curr_q);
         iso := root_rst[1];
         D := root_rst[2];
@@ -644,7 +644,7 @@ InstallMethod( Z2WedderburnDecomposition, "for a Clifford algebra", [ IsClifford
         imgs_neg := List([1..curr_p], i -> [ MappingGeneratorsImages(iso)[2][i] ]);
         imgs_pos := List([1..curr_q], i -> [ MappingGeneratorsImages(iso)[2][curr_p + i] ]);
 
-        # 反向迭代所有下降操作还原初当代数生成元的映射
+        # Reverse the reduction steps to reconstruct the images of the original algebra generators.
         for i in [Length(process), Length(process)-1 .. 1] do
             apply_func := process[i];
             curr_state := apply_func(imgs_neg, imgs_pos);

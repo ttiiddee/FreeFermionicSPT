@@ -7,16 +7,16 @@ function(hom, U)
     gens := GeneratorsOfGroup(U);
     imgs := List(gens, i -> ImageElm(hom, i));
     
-    # 核心修改：直接使用原映射的 Range 作为新映射的 Range
-    # 只要 imgs 都在 Range(hom) 里，这是合法的。
+    # Use the original mapping range as the range of the restricted mapping.
+    # This is valid whenever every image in imgs belongs to Range(hom).
     rest := GroupHomomorphismByImagesNC(U, Range(hom), gens, imgs);
 
     if HasIsInjective(hom) and IsInjective(hom) then
       SetIsInjective(rest, true);
     fi;
-    # 注意：IsTotal 是关于定义域的，这里 rest 的定义域是 U，
-    # GroupHomomorphismByImagesNC 创建出来默认就是在定义域上 Total 的，
-    # 这里其实不需要设，或者设为 true 也没错。
+    # IsTotal concerns the domain, which is U for rest.
+    # GroupHomomorphismByImagesNC already creates a mapping total on its domain.
+    # Setting this property is unnecessary, but setting it to true is also valid.
     SetIsTotal(rest, true);
 
     return rest;
