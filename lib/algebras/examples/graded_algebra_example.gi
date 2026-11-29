@@ -487,30 +487,47 @@ InstallMethod( TwistedGroupCliffordAlgebra, "for a record", [ IsRecord ],
 # listV is the direct sum components of V.
 InstallMethod( TwistedGroupCliffordAlgebra, "for a record and a list", [ IsRecord, IsList ],
     function(symmetryinfo, listV)
-        local StandardStarFieldInfo, V, W, pq, new_symmetryinfo, A;
-
-        StandardStarFieldInfo := rec(    
-            D := RealDivisionAlgebra(2),
-            F := RealCyclotomics,
-            starAction := ComplexConjugate
-        );
-
-        V := DirectSumOfAlgebraModules(listV);
-        SetFilterObj(V, IsLeftTwistedGroupAlgebraModule);
-        pq := [0, 0];
+        local V, W, pq, info, A, G, gens, matrices, order, negative,
+              positive, offset, sig, g, blocks, matrix, n;
+        if IsEmpty(listV) then
+            Error("TwistedGroupCliffordAlgebra: the list of spatial modules must be nonempty");
+        fi;
+        G := symmetryinfo.G;
+        negative := []; positive := []; offset := 0; pq := [0,0];
         for W in listV do
-            pq := pq + SignatureOfMetric(W);
+            if UnderlyingGroup(ActingAlgebra(W)) <> G then
+                Error("TwistedGroupCliffordAlgebra: all spatial modules must act on the same group");
+            fi;
+            sig := SignatureOfMetric(W);
+            Append(negative, List([1..sig[1]], i -> offset+i));
+            Append(positive, List([1..sig[2]], i -> offset+sig[1]+i));
+            offset := offset + Dimension(W);
+            pq := pq + sig;
         od;
-        SetOrthogonalBasis(V, Basis(V));;
-        SetSignatureOfMetric(V, pq);;
-        new_symmetryinfo := ShallowCopy(symmetryinfo);
-        new_symmetryinfo.V := V; 
-
-        A := TwistedGroupCliffordAlgebraOp(StandardStarFieldInfo, new_symmetryinfo);
-        SetDirectSumComponents(A, listV);
-
+        # Clifford indices always list negative directions before positive
+        # directions. Use each summand's orthogonal, not ambient, coordinates.
+        order := Concatenation(negative,positive);
+        gens := GeneratorsOfGroup(G);
+        if offset = 0 or IsTrivial(G) then
+            V := LeftTrivialGroupAlgebraModule(GroupAlgebra(RealCyclotomics,G),offset);
+        else
+            matrices := [];
+            for g in gens do
+                blocks := List(Filtered(listV,W->Dimension(W)>0),W->
+                    MatrixOfAction(OrthogonalBasis(W),
+                        TwistedGroupAlgebraElement(ActingAlgebra(W),g)));
+                matrix := DirectSumMat(blocks);
+                Add(matrices,List(order,i->matrix[i]{order}));
+            od;
+            V := LeftGroupAlgebraModuleNC(RealCyclotomics,G,gens,matrices);
+        fi;
+        SetOrthogonalBasis(V,Basis(V));
+        SetSignatureOfMetric(V,pq);
+        info := ShallowCopy(symmetryinfo); info.V := V;
+        A := TwistedGroupCliffordAlgebra(info);
+        SetDirectSumComponents(A,listV);
         return A;
-    end 
+    end
 );
 
 # SUM_FLAGS is a very large number, it is copied from Basis in algrep.gi of "for a space of monomial elements".
@@ -626,89 +643,9 @@ InstallMethod( SeperationOfVariableInfo, "for a TwistedGroupCliffordAlgebra", [ 
     end 
 );
 
-# SeperationOfVariableInfo( A )
-# It returns the SymmetryInfo used to construct SeperationOfVariable.
-# This is for HasDirectSumComponents.
-# Warning: This method doesn't increase the efficiency.
-InstallMethod( SeperationOfVariableInfo, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra and HasDirectSumComponents ],
-    function( A )
-        local SymmetryInfo_B, G, s, V, listV, V_B, h, h_B, func_h, cochain_h, o, func_o, cochain_o, list_cochian_o, get_cochain_o, omega, omega_B, omega_Q, i, j;
-
-        G := SymmetryInfo(A).G;
-        s := SymmetryInfo(A).s;
-        V := SymmetryInfo(A).V;
-        listV := DirectSumComponents(A);
-        h := SymmetryInfo(A).h;
-        omega := SymmetryInfo(A).omega;
-
-        # We get the cochain form of h over the coefficient Z2.
-        func_h := function(arg)
-            local Z2, image;
-
-            Z2 := Range(h);
-            image := CallFuncList(h, arg);
-            
-            if image = One(Z2) then
-                return ZmodnZObj(0, 2);
-            else
-                return ZmodnZObj(1, 2);
-            fi;
-        end;
-        cochain_h := StandardGCochain( G, s, func_h, 1, ZmodnZ(2) );
-
-        # We get the cochain form of o over the coefficient Z2.
-        get_cochain_o := function(o)
-            local func_o;
-
-            func_o := function(arg)
-                local Z2, image;
-
-                Z2 := Range(o);
-                image := CallFuncList(o, arg);
-                
-                if image = One(Z2) then
-                    return ZmodnZObj(0, 2);
-                else
-                    return ZmodnZObj(1, 2);
-                fi;
-            end;
-
-            return StandardGCochain( G, s, func_o, 1, ZmodnZ(2) );
-        end;
-        list_cochian_o := [];
-        for i in [1..Length(listV)] do
-            o := Determinant(listV[i]);
-            Add(list_cochian_o, get_cochain_o(o));
-        od;
-        cochain_o := Sum(list_cochian_o);
-        # h_B
-        h_B := GroupHomomorphismByFunction( G, Range(s), g -> h(g) * o(g) );
-
-        # omega_B
-        omega_Q := Sum(listV, x -> Fermionic2CocycleCached(x));
-        # The anticommutativity cocycles between each Vi.    
-        for i in [2..Length(listV)] do
-            for j in [1..i-1] do
-                omega_Q := omega_Q + CupProduct(list_cochian_o[j], list_cochian_o[i]);
-            od;
-        od;
-        if IsOddInt( Size(Coefficient(omega)) ) then
-            omega_B := ZmodnZObj( omega, 2 * Size(Coefficient(omega)) ) + ZmodnZObj( omega_Q + CupProduct(cochain_h + cochain_o, cochain_o), 2 * Size(Coefficient(omega)) );
-        else
-            omega_B := omega + ZmodnZObj( omega_Q + CupProduct(cochain_h + cochain_o, cochain_o), Size(Coefficient(omega)) );
-        fi;
-
-        # V_B
-        V_B := LeftTrivialGroupAlgebraModule(LeftActingAlgebra(V), Dimension(V));
-
-        SymmetryInfo_B := ShallowCopy(SymmetryInfo(A));
-        SymmetryInfo_B.h := h_B;
-        SymmetryInfo_B.omega := StandardGCochainCached(omega_B);
-        SymmetryInfo_B.V := V_B;
-
-        return SymmetryInfo_B;
-    end 
-);
+# Direct sums use the same Pin section of the total orthogonal module as
+# SeperationOfVariable below. A separate sum-of-cocycles formula can differ by
+# a coboundary, and cannot be combined with independently chosen total lifts.
 
 # SeperationOfVariable( A )
 # It returns the isomorphism from A to the seperation of Variable algebra B.
@@ -756,6 +693,7 @@ InstallMethod( SeperationOfVariable, "for a TwistedGroupCliffordAlgebra", [ IsTw
                     Add(list_imgs, cl_elm * grp_elm);
                 fi;
             od;
+            if IsEmpty(list_imgs) then return Zero(B); fi;
             img := Sum(list_imgs);
 
             return img;
@@ -791,16 +729,18 @@ InstallMethod( SeperationOfVariable, "for a TwistedGroupCliffordAlgebra", [ IsTw
                     # The last term is a group element.
                     cl_elm := ObjByExtRepNC(fam_A, [mon{[1..Length(mon)-1]}, coeff]);
                     g := mon[Length(mon)];
-                    grp_elm := grp_img_func(g);
+                    grp_elm := grp_img_inv_func(g);
                     Add(list_imgs, cl_elm * grp_elm);
                 fi;
             od;
+            if IsEmpty(list_imgs) then return Zero(A); fi;
             img := Sum(list_imgs);
 
             return img;
         end;
-        isomorphism_inv := AlgebraWithOneHomomorphismByFunction(A, B, iso_inv_func);
+        isomorphism_inv := AlgebraWithOneHomomorphismByFunction(B, A, iso_inv_func);
         SetInverseGeneralMapping(isomorphism, isomorphism_inv);
+        SetInverseGeneralMapping(isomorphism_inv, isomorphism);
 
         return isomorphism;
     end 
@@ -933,7 +873,7 @@ InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupAlgebra and a group", [ 
 # Imaginary unit is in it.
 InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupCliffordAlgebra and a group", [ IsTwistedGroupCliffordAlgebra, IsGroup ], 
     function(A, H)
-        local B, symminfo, V_old, V, fam_A, gens;
+        local B, symminfo, V_old, V, fam_A, gens, matrices;
 
         if not IsSubgroup(UnderlyingGroup(A), H) then
             Error("SubalgebraBySubgroup: H is not a subgroup of the underlying group of A");
@@ -945,9 +885,19 @@ InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupCliffordAlgebra and a gr
         symminfo.h := MyRestrictedMapping(SymmetryInfo(A).h, H);
 
         V_old := SymmetryInfo(A).V;
-        V := SubalgebraBySubgroup(V_old, H);
+        # Clifford generators use the old orthogonal coordinates, which need
+        # not coincide with Basis(V_old). Preserve these coordinates and signs.
+        if Dimension(V_old) = 0 or IsTrivial(H) then
+            V := LeftTrivialGroupAlgebraModule(GroupAlgebra(RealCyclotomics, H),
+                                               Dimension(V_old));
+        else
+            gens := GeneratorsOfGroup(H);
+            matrices := List(gens, g -> MatrixOfAction(OrthogonalBasis(V_old),
+                TwistedGroupAlgebraElement(ActingAlgebra(V_old), g)));
+            V := LeftGroupAlgebraModuleNC(RealCyclotomics, H, gens, matrices);
+        fi;
         SetOrthogonalBasis(V, Basis(V));;
-        SetSignatureOfMetric(V, [0, Dimension(V)]);;
+        SetSignatureOfMetric(V, SignatureOfMetric(V_old));;
         symminfo.V := V;
 
         B := TwistedGroupCliffordAlgebra(symminfo);
@@ -955,12 +905,14 @@ InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupCliffordAlgebra and a gr
         fam_A := FamilyObj(Representative(A));
         gens := GeneratorsOfGroup(B);
         gens := List(gens, x -> ObjByExtRepNC(fam_A, ExtRepOfObj(x)));
+        Append(gens, GeneratorsOfCliffordAlgebra(A));
         # Add imaginary unit i
         if not ( FieldInfo(A).starAction = IdFunc ) then
             Add(gens, ImaginaryUnit(A));
         fi;
         B := SubalgebraWithOneNC(A, gens);
-        B := MakeTwistedGroupAlgebra(B, FieldInfo(A), symminfo);
+        # The pure-group helper selects a basis without Clifford monomials.
+        B := MakeTwistedGroupCliffordAlgebra(B, FieldInfo(A), symminfo);
 
         return B;
     end 

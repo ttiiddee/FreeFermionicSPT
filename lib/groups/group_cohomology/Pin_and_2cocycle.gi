@@ -119,7 +119,7 @@ InstallMethod( LiftMatrixToCliffordAlgebra, "for a twisted group Clifford algebr
         d := DimensionsMat(m)[1];
         # When d is 0, A is Cl^{0, 0}, then O group is just a trivial group, and Pin group is just Z2, so we can always return 1.
         if d = 0 then
-            return One(A);
+            return [One(A),One(A)];
         fi;
 
         # Calculate the decomposition of m into vectors of reflections.
@@ -264,8 +264,12 @@ InstallMethod( LiftGroupElementToCliffordAlgebra, "for a module of group algebra
         one := fam!.oneCoefficient;
         A := CliffordAlgebraFromGroupAlgebraModule(V);
         
-        a := ObjByExtRep(fam, [[g], one]);
-        s := LiftMatrixToCliffordAlgebra(A, MatrixOfAction(OrthogonalBasis(V), a));
+        if Dimension(V) = 0 then
+            s := [One(A),One(A)];
+        else
+            a := ObjByExtRep(fam, [[g], one]);
+            s := LiftMatrixToCliffordAlgebra(A, MatrixOfAction(OrthogonalBasis(V), a));
+        fi;
         LiftGroupElementToCliffordAlgebraCache(V)[pos] := s;
 
         return s;

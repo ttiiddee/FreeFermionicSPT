@@ -1,5 +1,2 @@
 __pycache__/
 *.py[cod]
-
-# Ad hoc verification output, not a backend fixture.
-lib/real_space/tests/data/forget-inversion-check.json

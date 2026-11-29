@@ -2,7 +2,7 @@
 
 @Section Start Up
 
-This package is based on our papers $\color{red}{\textrm{(add this later)}}$.
+This package implements the symmetry-algebra and classification computations of Tian Yuan and Yang Qi, <Emph>Algebra of free fermions: Classifying spaces, Hamiltonians, and computation</Emph>. The following chapters document symmetry templates, finite and real-space inputs, anomaly patterns, and the bundled data.
 
 The functions related to anomaly patterns need unofficial packages `FGAb` and `poset`. `FGAb` is a package for finitely generated abelian groups developed by myself, see the <URL Text="homepage">https://github.com/ttiiddee/FGAb</URL>. `poset` is a package for poset, see their <URL Text="homepage">https://github.com/isadofschi/posets</URL>.
 
@@ -10,7 +10,9 @@ You first need to `LoadPackage`.
 @BeginExample
 LoadPackage("freefermionicspt");
 @EndExample
-Make sure that in your root directory, there is a directory `\pkg`, and the package should in `\pkg\freefermionicSPT`. If you don't want to install the package to your gap system, you can use `ExtendRootDirectories(["."])` to add your workspace to the `RootDirectories`.
+Install this directory as <F>pkg/freefermionicSPT</F> under a &GAP; root. For a separate local tree, call <C>ExtendRootDirectories(["/path/to/root"])</C> before loading the package; that root must contain the <F>pkg</F> directory. The exact algebra routines also use PARI/GP through Alnuth; ensure the <C>gp</C> executable is available on <C>PATH</C>. The numerical Python interfaces additionally require the dependencies listed in <F>python/real_space/requirements.txt</F>.
+
+This manual is built with &GAP; AutoDoc and GAPDoc. Edit the <F>doc/autodoc/*.autodoc</F> sources or the API comments in <F>lib</F>, then run <C>gap -q makedoc.g</C> from the package root. Generated HTML and the <F>manual.six</F> help index are kept in <F>doc</F>.
 
 @Section A Short Tutorial
 
@@ -93,6 +95,34 @@ rho(gensG[1]);
 @EndExample
 
 We also computed the anomaly patterns. You can open `\freefermionicSPT\data\anomaly_patterns_data.html` to see the results. 
+
+@Section Examples from the papers
+
+The scripts in <F>examples</F> are explicit calculations that can be run after installing the package. The first reproduces the two spin-half S2 pairing examples from Sec. IV E of <Emph>Algebra of free fermions: Classifying spaces, Hamiltonians, and computation</Emph>: it prints the classification, a graded Wedderburn decomposition, an actual Dirac mass, and its class relative to the reference. The second follows the mobile and constrained point-anomaly examples of the boundary-state paper, computing the S4/S6 subgroups and the simultaneous boundary-gap equation. The third builds the complete spin-group 8.87 superconducting input of Sec. 4.4 of the real-space computation paper.
+
+In GAP, run the desired example:
+
+@BeginCode Paper GAP examples
+LoadPackage("freefermionicSPT");;
+ReadPackage("freefermionicSPT", "examples/algebra_pairing.g");;
+ReadPackage("freefermionicSPT", "examples/boundary_s4_s6.g");;
+ReadPackage("freefermionicSPT", "examples/anomaly_patterns_spin_bdg.g");;
+@EndCode
+@InsertCode Paper GAP examples
+
+The spin-group example computes the symmetry classification and the actual spatial geometry. Its optional final commands compute all boundary subgroups. Classification of the symmetry algebra does not determine the class of a supplied Hamiltonian.
+
+For actual lattice Hamiltonians from Sec. 4 of the real-space computation paper, run the Python entry from the package root, after installing the dependencies in <F>python/real_space/requirements.txt</F>:
+
+@BeginCode Paper Hamiltonian examples
+python examples/real_space_paper.py --case ssh --radii 2 3
+python examples/real_space_paper.py --case majorana --radii 2 3
+python examples/real_space_paper.py --case aii-3d --radii 3
+python examples/real_space_paper.py --case magnetic-spin-bdg --radii 3
+@EndCode
+@InsertCode Paper Hamiltonian examples
+
+The script sets up the bundled Python module path itself and prints a newly computed status, complete label and elapsed time for each radius. With no arguments it runs the SSH example at radii 2 and 3. <C>--help</C> lists all cases, including the bismuth Hamiltonians and additional nonperiodic three-dimensional systems. These are finite numerical labels; agreement between radii is not a proof of large-radius stability. See <Ref Chap="Chapter_GuideRealSpace"/> for the input and numerical meaning, and the <URL Text="example catalog">../examples/README.md</URL> for the source mapping.
 
 @Chapter Algebras in Free Fermionic Syetems
 

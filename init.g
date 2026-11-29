@@ -57,6 +57,8 @@ ReadPackage( pkgname, "lib/anomaly_patterns/anomaly_patterns.gd");
 
 ReadPackage( pkgname, "lib/anomaly_patterns/point_group.gd");
 
+ReadPackage( pkgname, "lib/anomaly_patterns/automatic.gd" );
+
 # Third party packages
 
 ReadPackage( pkgname, "lib/third_party/repsn/func.g");
@@ -72,7 +74,6 @@ ReadPackage( pkgname, "lib/misc/sqrt_norm_pari.gd");
 # json
 ReadPackage( pkgname, "lib/misc/json.gd");
 
-#ReadPackage( pkgname, "lib/groups/group_cohomology/calculation_of_standard_cocycle.gd");
 
 # Real-space Hamiltonians and finite mass classification
 ReadPackage( pkgname, "lib/real_space/real_space.gd" );
