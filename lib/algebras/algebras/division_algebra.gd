@@ -11,20 +11,7 @@ DeclareProperty( "IsRealCyclotomic", IsCyclotomic );
 
 DeclareCategory( "IsRealCyclotomics", IsField and IsCyclotomicCollection );
 
-# This is copied from cyclotom.g.
-BindGlobal( "RealCyclotomics", Objectify( NewType(
-    CollectionsFamily( CyclotomicsFamily ),
-    IsRealCyclotomics and IsAttributeStoringRep ),
-    rec() ) );
-SetName( RealCyclotomics, "RealCyclotomics" );
-SetLeftActingDomain( RealCyclotomics, Rationals );
-SetIsFiniteDimensional( RealCyclotomics, false );
-SetIsFinite( RealCyclotomics, false );
-# This is not ture.
-SetIsWholeFamily( RealCyclotomics, false );
-SetDegreeOverPrimeField( RealCyclotomics, infinity );
-SetDimension( RealCyclotomics, infinity );
-SetRepresentative(RealCyclotomics, 0);
+DeclareGlobalName( "RealCyclotomics" );
 
 ############################################################
 # RealDivisionAlgebra

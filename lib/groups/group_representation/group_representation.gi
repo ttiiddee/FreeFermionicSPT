@@ -237,15 +237,9 @@ InstallMethod( Isomorphism, "for a TwistedGroupAlgebraIrrep and a TwistedGroupAl
 # A is a TwistedGroupAlgebra, chi is a character mapping.
 InstallMethod( WedderburnDecomposition, "for a twisted group algebra and a chracter mapping", [ IsTwistedGroupAlgebra, IsCharacterMapping ],
     function(A, chi)
-        local i, repGext, rep, dims, F, lift, Wedd_dcomp, gens, imgs, B;
+        local repGext, rep, dims, F, lift, Wedd_dcomp, gens, imgs, B;
 
-        # Irr(A) is the character mapping of the twisted group algebra A.
-        i := chi;
-        # OriginalIrr(i) is the orignal character of Gext.
-        # IrreducibleAffordingRepresentation is from repsn, but it is slow on some groups.
-        # repGext := IrreducibleAffordingRepresentation(OriginalIrr(i));
-        repGext := IrreducibleRepresentationsDixon(UnderlyingGroup(OriginalIrr(i)), OriginalIrr(i));
-            
+        repGext := FFSPTDeterministicDixon(OriginalIrr(chi));
         lift := LiftingMapping(A);
         rep := CompositionMapping(repGext, lift);
         dims := DimensionsMat(Representative(Range(repGext)));
@@ -1546,6 +1540,12 @@ InstallMethod( Z2WedderburnDecomposition, "for a TwistedGroupCliffordAlgebra", [
         for i in [1..Length(decomp_over_Cl)] do
             Add(Z2WAdecomp, get_Z2WAdecomp(i));
         od;
+        # Keep the factored map for grading calibration in the separated
+        # algebra. Pulling a volume element back through physical group words
+        # would expand large, unnecessary Cartesian products of Clifford terms.
+        # Cache domains are B=Range(sov), in exactly the order used by rst below.
+        # Consumers must compute Z2WedderburnDecomposition(A) before reading it.
+        SetFFSPTSeparatedWedderburnDecomposition(A,Z2WAdecomp);
         # compose with A -> B -> M_{n*n'}(D'), the first map is sov.
         # Use CompositionMapping(Z2WAdecomp[i], iso)
         get_rst := function(idx)

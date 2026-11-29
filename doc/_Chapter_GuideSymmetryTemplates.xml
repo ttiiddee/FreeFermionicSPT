@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_GuideSymmetryTemplates">
+<Heading>Using symmetry templates</Heading>
+
+<P/>
+Use <Ref Func="BuildSymmetryInfo"/> to turn a physical symmetry specification into the record accepted by <Ref Oper="TwistedGroupCliffordAlgebra" Label="for IsRecord"/>. Use <Ref Func="ValidateSymmetryInfo"/> to check a record you have constructed yourself. Chapter <Ref Chap="Chapter_GuideSymmetryCatalogs"/> lists the point groups you can select by name.
+<P/>
+<Section Label="Chapter_Using_symmetry_templates_Section_Constructing_symmetry_data">
+<Heading>Constructing symmetry data</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="spec" Name="BuildSymmetryInfo" />
+ <Returns>a symmetry record with fields <Code>G</Code>, <Code>s</Code>, <Code>h</Code>, <Code>omega</Code> and <Code>V</Code>
+</Returns>
+ <Description>
+Construct the group, gradings, multiplier and Clifford module from a finite physical symmetry specification.
+<#Include Label="Template_builder_reference">
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Using_symmetry_templates_Section_Checking_symmetry_data">
+<Heading>Checking symmetry data</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="info" Name="ValidateSymmetryInfo" />
+ <Returns>a record with a Boolean <Code>valid</Code> and a list of strings <Code>errors</Code>
+</Returns>
+ <Description>
+Check whether a record supplies consistent finite symmetry data to the algebra routines.
+<#Include Label="Template_validator_reference">
+ </Description>
+</ManSection>
+
+</Section>
+
+</Chapter>
+

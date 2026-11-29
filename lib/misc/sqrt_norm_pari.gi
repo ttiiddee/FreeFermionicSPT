@@ -32,6 +32,10 @@ InstallMethod( CyclotomicToPolynomialString, "for a cyclotomic number", [ IsCycl
     end 
 );
 
+# PariSqrt( cyc : returnFail := true )
+# Transport the exact cyclotomic input to GP and decode its cyclotomic root.
+# Optional fail is used by geometry searches that can skip unavailable axes;
+# ordinary Sqrt/PariSqrt calls retain their error behavior.
 InstallMethod(PariSqrt, "for a cyclotomic number", [ IsCyclotomic ],
     function(cyc)
         local dir, inputs, output, paricode, x, rst;
@@ -47,7 +51,7 @@ InstallMethod(PariSqrt, "for a cyclotomic number", [ IsCyclotomic ],
         # paricode := InputTextFile(Filename(AL_PATH, "norm_equation.gp"));
         paricode := InputTextFile(Filename(dir, "sqrt.gp"));
 
-        inputs := Concatenation(["\n g = ", CyclotomicToPolynomialString(cyc), ";\n ", "n = ", String(Conductor(cyc)), ";\n ", "rst = sqrtInUniversalCyclotomics(g, n);\n ", "print(rst);"]);
+        inputs := Concatenation(["\n g = ", CyclotomicToPolynomialString(cyc), ";\n ", "n = ", String(Conductor(cyc)), ";\n ", "rst = iferr(sqrtInUniversalCyclotomics(g, n), ff_sqrt_error, [0]);\n ", "print(rst);"]);
 
         # execute PARI/GP
         Info(InfoAlnuth, 1, "executing PARI/GP with sqrt.gp");
@@ -68,7 +72,10 @@ InstallMethod(PariSqrt, "for a cyclotomic number", [ IsCyclotomic ],
         rst := ReplacedString(output, "x", x);
         rst := EvalString(rst);
         if not ( rst[1] = 1 ) then
-            Error("PariSqrt(cyc) has no solutions.");
+            # A finite orthogonal representation need not admit a normalized
+            # eigenbasis over cyclotomics. Geometry callers may decline it.
+            if ValueOption("returnFail") = true then return fail; fi;
+            Error("PariSqrt(cyc): no cyclotomic root was obtained (no root or PARI failure).");
         fi;
         x := Concatenation("E(", String(rst[2]), ")");
         rst := ReplacedString(output, "x", x);

@@ -126,24 +126,21 @@ InstallMethod( ConvertToNormalFormMonomialElement,
         coeffs := Permuted(coeffs, perm);
         # A function transform a list of vectors back to the monomial representaion.
         func := function(vec, coeff)
-            local list_coeffs, nums, All_nums, pos, res, i, coeff_temp;
-
-            list_coeffs := List([1..Length(vec)], x -> Coefficients(basisV, vec[x]));
-            All_nums := List([1..Length(vec)], x -> [1..Dimension(V)]);
-            All_nums := Cartesian(All_nums);
+            local list_coeffs, choices, nums, res, i, coeff_temp;
+            if IsZero(coeff) then return []; fi;
+            list_coeffs := List(vec,v -> Coefficients(basisV,v));
+            # Expand only nonzero coordinates. Enumerating all d^k tuples
+            # before discarding zeros is exponential even for basis vectors.
+            choices := List(list_coeffs,row ->
+                Filtered([1..Length(row)],j -> not IsZero(row[j])));
             res := [];
-            for nums in All_nums do
-                # If all coefficients are not zero, we add it to res.
-                if ForAll( [1..Length(vec)], x -> not (list_coeffs[x][nums[x]] = 0) ) then
-                    Add(res, nums);
-                    coeff_temp := coeff;
-                    for i in [1..Length(vec)] do
-                        coeff_temp := coeff_temp * list_coeffs[i][nums[i]];
-                    od;
-                    Add(res, coeff_temp);
-                fi;
+            for nums in Cartesian(choices) do
+                coeff_temp := coeff;
+                for i in [1..Length(vec)] do
+                    coeff_temp := coeff_temp * list_coeffs[i][nums[i]];
+                od;
+                Add(res,nums); Add(res,coeff_temp);
             od;
-            
             return res;
         end;
         # For vecs and coeffs with the same grp_elms, we group them together and make it into normal form. Finally, we add grp_elms back to them.
@@ -488,7 +485,7 @@ InstallMethod( TwistedGroupCliffordAlgebra, "for a record", [ IsRecord ],
 InstallMethod( TwistedGroupCliffordAlgebra, "for a record and a list", [ IsRecord, IsList ],
     function(symmetryinfo, listV)
         local V, W, pq, info, A, G, gens, matrices, order, negative,
-              positive, offset, sig, g, blocks, matrix, n;
+              positive, offset, sig, g, blocks, matrix;
         if IsEmpty(listV) then
             Error("TwistedGroupCliffordAlgebra: the list of spatial modules must be nonempty");
         fi;
@@ -522,6 +519,7 @@ InstallMethod( TwistedGroupCliffordAlgebra, "for a record and a list", [ IsRecor
             V := LeftGroupAlgebraModuleNC(RealCyclotomics,G,gens,matrices);
         fi;
         SetOrthogonalBasis(V,Basis(V));
+        ResetFilterObj(V,HasSignatureOfMetric);
         SetSignatureOfMetric(V,pq);
         info := ShallowCopy(symmetryinfo); info.V := V;
         A := TwistedGroupCliffordAlgebra(info);
@@ -633,6 +631,9 @@ InstallMethod( SeperationOfVariableInfo, "for a TwistedGroupCliffordAlgebra", [ 
 
         # V_B
         V_B := LeftTrivialGroupAlgebraModule(LeftActingAlgebra(V), Dimension(V));
+        SetOrthogonalBasis(V_B,Basis(V_B));
+        ResetFilterObj(V_B,HasSignatureOfMetric);
+        SetSignatureOfMetric(V_B,SignatureOfMetric(V));
 
         SymmetryInfo_B := ShallowCopy(SymmetryInfo(A));
         SymmetryInfo_B.h := h_B;
@@ -871,6 +872,9 @@ InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupAlgebra and a group", [ 
 # It returns the algebra that only contains group elements in H.
 # Caution: We only restrict s, h and V to H. omega is the same as A.
 # Imaginary unit is in it.
+# All Clifford generators and the original orthogonal coordinate order survive.
+# Thus B embeds into A by the same monomials, and a geometric frame chosen for
+# A can be used unchanged after restricting the acting group to H.
 InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupCliffordAlgebra and a group", [ IsTwistedGroupCliffordAlgebra, IsGroup ], 
     function(A, H)
         local B, symminfo, V_old, V, fam_A, gens, matrices;
@@ -897,6 +901,7 @@ InstallMethod( SubalgebraBySubgroup, "for a TwistedGroupCliffordAlgebra and a gr
             V := LeftGroupAlgebraModuleNC(RealCyclotomics, H, gens, matrices);
         fi;
         SetOrthogonalBasis(V, Basis(V));;
+        ResetFilterObj(V,HasSignatureOfMetric);
         SetSignatureOfMetric(V, SignatureOfMetric(V_old));;
         symminfo.V := V;
 

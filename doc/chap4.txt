@@ -1,8 +1,10 @@
   
   [1X4 [33X[0;0YAnomaly Patterns[133X[101X
   
-  [33X[0;0YBe   awared   that   [10XAnomalyPatterns[110X   is   a  poset  with  elements  to  be
-  [10XAnomalyPattern[110X.[133X
+  [33X[0;0YFor a given symmetry, [2XAnomalyPatternData[102X ([14X4.2-5[114X) computes which bulk classes
+  admit  a gapped boundary on each symmetry-invariant region. The regions form
+  a  partially  ordered  set  of [10XAnomalyPattern[110X objects. To look up previously
+  computed results and view the regions, see Chapter [14X5[114X.[133X
   
   
   [1X4.1 [33X[0;0Y[10XAnomalyPattern[110X[101X[1X[133X[101X
@@ -33,17 +35,176 @@
   [1X4.2-2 AnomalyPatterns[101X
   
   [33X[1;0Y[29X[2XAnomalyPatterns[102X( [3Xset[103X, [3Xrel[103X ) [32X operation[133X
-  [6XReturns:[106X  [33X[0;10Yan [10XAnomalyPatterns[110X[133X
+  [33X[1;0Y[29X[2XAnomalyPatterns[102X( [3XA[103X ) [32X operation[133X
+  [33X[1;0Y[29X[2XAnomalyPatterns[102X( [3Xspec[103X ) [32X operation[133X
+  [6XReturns:[106X  [33X[0;10Yan [10XAnomalyPatterns[110X poset[133X
   
-  [33X[0;0Y[10Xset[110X  is a list of anomaly patterns. Each element of [10Xrel[110X must be a pair [10X[x,y][110X
-  representing a covering relation [10Xx[110X > [10Xy[110X, where [10Xx[110X and [10Xy[110X are elements in [10Xset[110X.[133X
+  [33X[0;0YTo assemble a poset by hand, supply a list [3Xset[103X of [10XAnomalyPattern[110X objects and
+  a  list  [3Xrel[103X  of  pairs  [10X[x,y][110X, where [10Xx[110X covers [10Xy[110X and both belong to [3Xset[103X. The
+  two-list  constructor takes the larger pattern first in each pair and builds
+  only  the  requested  order  relation. To construct the poset for a physical
+  symmetry,  pass  a  twisted  group  Clifford  algebra [3XA[103X, a physical symmetry
+  template  [3Xspec[103X  or  a  complete symmetry record. The constructor selects the
+  catalog  from the spatial matrix action and retains the original algebra and
+  its  classification  coordinates.  Unsupported geometry raises an error with
+  the reason from [2XIdentifyAnomalyGeometry[102X ([14X4.2-4[114X). On the resulting poset [10Xaps[110X,
+  [10XAnomalyPatternGeometry(aps)[110X     gives     the     selected    catalog    and
+  [10XAnomalyPatternAlgebra(aps)[110X     gives     the     original    algebra.    Use
+  [10XGetAnomalyPatternByName(aps,name)[110X  to  select  a  region. To compute all its
+  region  subgroups and read their coordinates, pass [10Xaps[110X to [2XAnomalyPatternData[102X
+  ([14X4.2-5[114X).[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xspec := rec(template := "point", group := "C1", catalogDimension := 1,[127X[104X
+    [4X[25X>[125X [27X               lift := "spinless", azClass := "D");;[127X[104X
+    [4X[25Xgap>[125X [27Xaps := AnomalyPatterns(spec);;[127X[104X
+    [4X[25Xgap>[125X [27Xap := GetAnomalyPatternByName(aps,"X1");;[127X[104X
+    [4X[25Xgap>[125X [27X[Size(Set(aps)), Name(ap)];[127X[104X
+    [4X[28X[ 2, "X1" ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YThe poset contains two geometric regions. The selected object represents the
+  endpoint orbit.[133X
   
   [1X4.2-3 GetAnomalyPatternByName[101X
   
   [33X[1;0Y[29X[2XGetAnomalyPatternByName[102X( [3Xaps[103X, [3Xname[103X ) [32X operation[133X
   [6XReturns:[106X  [33X[0;10Yan [10XAnomalyPattern[110X in the [10XAnomalyPatterns[110X [10Xaps[110X with name to be [10Xname[110X[133X
   
-  [1X4.2-4 AnomalyPatternsCn[101X
+  [1X4.2-4 IdentifyAnomalyGeometry[101X
+  
+  [33X[1;0Y[29X[2XIdentifyAnomalyGeometry[102X( [3Xinput[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya   geometry   record   with   [10Xstatus[110X  equal  to  [10X"identified"[110X  or
+            [10X"unsupported"[110X[133X
+  
+  [33X[0;0YIdentify  which  catalog  of  boundary  regions applies to a finite physical
+  symmetry.  Pass  a template record for [2XBuildSymmetryInfo[102X ([14X6.1-1[114X), a complete
+  symmetry  record  [10Xrec(G,s,h,omega,V)[110X, or its twisted group Clifford algebra.
+  The  algebra  must  encode the physical spatial representation. The function
+  matches  the image of its exact orthogonal real-space matrices to a standard
+  action.  The catalogs cover the line, planar rotation and reflection groups,
+  and   axial   and  cubic  groups  in  three  dimensions,  including  the  32
+  crystallographic point groups. There is no icosahedral catalog.[133X
+  
+  [33X[0;0YOn  success, [10Xfamily[110X, [10Xn[110X and [10Xdimension[110X identify the catalog. The rows of [10Xframe[110X
+  give  its  axes  in  the  supplied  orthogonal  basis. [10XgroupOrder[110X counts all
+  physical  group  elements, [10XspatialOrder[110X counts distinct spatial actions, and
+  [10XkernelOrder[110X  counts elements that fix every spatial point. On an unsupported
+  geometry,  read [10Xreason[110X. A match also requires a frame constructible over the
+  real  cyclotomics.  Use  this  status  query  before  requesting  a  pattern
+  calculation on a new geometry.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xspec := rec(template := "point", group := "4mm", catalogDimension := 2,[127X[104X
+    [4X[25X>[125X [27X               lift := "spin-half", azClass := "AII");;[127X[104X
+    [4X[25Xgap>[125X [27Xgeom := IdentifyAnomalyGeometry(spec);;[127X[104X
+    [4X[25Xgap>[125X [27X[geom.status, geom.family, geom.n, geom.dimension];[127X[104X
+    [4X[28X[ "identified", "Dn", 4, 2 ][128X[104X
+    [4X[25Xgap>[125X [27X[geom.groupOrder, geom.spatialOrder, geom.kernelOrder];[127X[104X
+    [4X[28X[ 16, 8, 2 ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YHere  [10XDn[110X  with  [10Xn=4[110X  is  the  planar symmetry of a square. The eight spatial
+  operations  determine the catalog. All sixteen physical group elements enter
+  the subsequent classification.[133X
+  
+  [1X4.2-5 AnomalyPatternData[101X
+  
+  [33X[1;0Y[29X[2XAnomalyPatternData[102X( [3Xinput[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya record containing geometry, classification and pattern data[133X
+  
+  [33X[0;0YFor  each  boundary region [23XX[123X in the symmetry's catalog, compute the subgroup
+  [23XK_X[123X  of  bulk classes that admit a symmetry-preserving gapped boundary on [23XX[123X.
+  Supply  a  physical  symmetry  template,  a complete [10Xrec(G,s,h,omega,V)[110X, its
+  twisted  group Clifford algebra, or a pattern poset constructed from such an
+  algebra.  The  input  determines  the  bulk  group  [23XK[123X and the entire list of
+  subgroups.    The    calculation    requires   a   geometry   supported   by
+  [2XIdentifyAnomalyGeometry[102X ([14X4.2-4[114X) and raises an error for an unsupported input
+  geometry.[133X
+  
+  [33X[0;0YRead the fields of the returned record as follows.[133X
+  
+  [8X[10Xgeometry[110X[8X[108X
+        [33X[0;6YThe  spatial  dimension  and  family identify the catalog in which the
+        region  labels  [10XX0[110X,  [10XX1[110X  and  so  on are defined. [10XX0[110X denotes the empty
+        region. In one and two dimensions, regions are finite invariant unions
+        of points or closed arcs on the boundary, including the empty and full
+        boundary.  Regions  with  equivariant  maps in both directions share a
+        label.  The geometry record specifies the catalog version, enumeration
+        scope and equivalence convention.[133X
+  
+  [8X[10Xclassification[110X[8X[108X
+        [33X[0;6YThe list of moduli of [23XK[123X, in the original algebra's coordinate order. A
+        0 denotes an integer coordinate, a 2 a coordinate modulo two and a 1 a
+        trivial  coordinate.  Every  subgroup  generator  below uses this same
+        basis.[133X
+  
+  [8X[10Xpatterns[110X[8X[108X
+        [33X[0;6YEach  row  gives  the  region's  [10Xname[110X.  In  dimensions  one  and  two,
+        [10Xdescription[110X and [10Xrepresentative[110X identify the subset of the boundary. If
+        [10Xcomputed=true[110X,  [10Xgenerators[110X generates [23XK_X[123X. An empty list then means the
+        zero   subgroup.   If  [10Xcomputed=false[110X,  the  subgroup  is  unresolved;
+        [10XlowerGenerators[110X  and [10XupperGenerators[110X, when present, generate its known
+        lower and upper bounds.[133X
+  
+  [8X[10Xcovers[110X[8X, [10Xcomplete[110X[8X[108X
+        [33X[0;6YA  pair  [10X[X,Y][110X  gives  a  covering relation from the smaller geometric
+        pattern  to  the  larger  one,  so  [23XK_Y\subseteq K_X[123X. [10Xcomplete[110X is true
+        exactly when every listed subgroup was computed.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xspec := rec(template := "point", group := "C1", catalogDimension := 1,[127X[104X
+    [4X[25X>[125X [27X               lift := "spinless", azClass := "D");;[127X[104X
+    [4X[25Xgap>[125X [27Xdata := AnomalyPatternData(spec);;[127X[104X
+    [4X[25Xgap>[125X [27X[data.classification, data.complete];[127X[104X
+    [4X[28X[ [ 2 ], true ][128X[104X
+    [4X[25Xgap>[125X [27XList(data.patterns, p -> [p.name, p.computed, p.generators]);[127X[104X
+    [4X[28X[ [ "X0", true, [ [ 1 ] ] ], [ "X1", true, [  ] ] ][128X[104X
+    [4X[25Xgap>[125X [27Xdata.covers;[127X[104X
+    [4X[28X[ [ "X0", "X1" ] ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YHere  the  bulk  group  is [23X\mathbb Z/2[123X. The empty region imposes no boundary
+  condition,  so  [23XK_{X_0}[123X  contains the generator 1. For [10XX1[110X, a fixed endpoint,
+  the  computed  subgroup is zero. Only the trivial bulk class admits a gapped
+  boundary there.[133X
+  
+  [33X[0;0YTo  skip  the  optional  mass  refinement of unresolved graph patterns, call
+  [10XAnomalyPatternData(spec   :   massRefinement   :=  false)[110X.  The  GAP  option
+  [10XmassDimensionLimit[110X  bounds the matrix size for this refinement (default 64).
+  When present, [10XmassAudit[110X records the equations and outcomes of the attempt.[133X
+  
+  [1X4.2-6 RefineAnomalyPatternsByMasses[101X
+  
+  [33X[1;0Y[29X[2XRefineAnomalyPatternsByMasses[102X( [3Xaps[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Yan audit record and stores computed refinements in [10Xaps[110X[133X
+  
+  [33X[0;0YAttempt  stable  affine  mass  compatibility for the supported graphs in all
+  twelve  supported 3D point-group families. Automatic and direct constructors
+  retain the original algebra and geometry. Compute an obstruction on subgroup
+  generators,  including  free  Z  factors,  then  take  its  integer  kernel.
+  [10XmassDimensionLimit[110X  defaults  to 64. Missing exact references leave patterns
+  unresolved.  Given  references,  all edge constraints share one variable per
+  vertex and include target torsion. The audit is [10X"not_applicable"[110X, [10X"partial"[110X,
+  or  [10X"complete"[110X;  it  records  equations and integer solutions. No continuous
+  mass field or two-cell filling is constructed.[133X
+  
+  [1X4.2-7 AnomalyPatternMassTest[101X
+  
+  [33X[1;0Y[29X[2XAnomalyPatternMassTest[102X( [3Xinput[103X, [3Xname[103X, [3Xcoordinates[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Yexact path-compatibility data or an explicit unresolved status[133X
+  
+  [33X[0;0YTest  a  canonical  bulk  class  on  the  named  finite  graph without using
+  previously  computed  K_X  bounds.  Return  vertex  references,  transported
+  endpoint  masses,  relative classes, and a simultaneous integer certificate.
+  Existence  allows  stable changes of the shared vertex branches. It does not
+  construct  two-cell  fillings.  The  matrix  dimension limit defaults to 64.
+  Optional  [10XreferenceMasses[110X  supplies one mass per vertex in the returned bulk
+  representation's  basis.  [10XreferencesConnect[110X tests these actual pairs; [10Xexists[110X
+  allows  changing vertex branches. Normalization to a unitary basis preserves
+  the canonical K coordinates. Resource/field failures are unresolved.[133X
+  
+  [1X4.2-8 AnomalyPatternsCn[101X
   
   [33X[1;0Y[29X[2XAnomalyPatternsCn[102X( [3XA[103X, [3Xn[103X ) [32X operation[133X
   [33X[1;0Y[29X[2XAnomalyPatternsSn[102X( [3XA[103X, [3Xn[103X ) [32X operation[133X
@@ -90,4 +251,39 @@
   
   [33X[0;0YCalculating  [10XKGroup[110X  of  anomaly  patterns from known [10XKGroup[110X using the poset
   structure.[133X
+  
+  
+  [1X4.4 [33X[0;0YLow-dimensional constructors[133X[101X
+  
+  [1X4.4-1 AnomalyPatternsLine[101X
+  
+  [33X[1;0Y[29X[2XAnomalyPatternsLine[102X( [3XA[103X ) [32X operation[133X
+  [6XReturns:[106X  [33X[0;10Yan anomaly-pattern poset for the two-point boundary[133X
+  
+  [33X[0;0YConstruct  X0  and  X1  for  a  one-dimensional real-space action. X1 is one
+  endpoint orbit; it is equivalent to the full boundary under equivariant maps
+  in both directions. The full physical group is retained.[133X
+  
+  [1X4.4-2 AnomalyPatternsPlanarCn[101X
+  
+  [33X[1;0Y[29X[2XAnomalyPatternsPlanarCn[102X( [3XA[103X, [3Xn[103X ) [32X operation[133X
+  [6XReturns:[106X  [33X[0;10Yan anomaly-pattern poset for a planar rotation action[133X
+  
+  [33X[0;0YUse a two-dimensional real-space action with rotation image Cn. X0 is empty,
+  X1  is a generic point orbit, and X2 is the full circle for n>1. For n=1 the
+  point and circle are identified by mutual equivariant maps.[133X
+  
+  [1X4.4-3 AnomalyPatternsPlanarDn[101X
+  
+  [33X[1;0Y[29X[2XAnomalyPatternsPlanarDn[102X( [3XA[103X, [3Xn[103X ) [32X operation[133X
+  [6XReturns:[106X  [33X[0;10Yan anomaly-pattern poset for a planar reflection action[133X
+  
+  [33X[0;0YUse  a  two-dimensional  real-space  action  with  image  Dn, generated by a
+  rotation  through  2*pi/n and a reflection fixing the first coordinate. This
+  is  the  planar  reflection action, distinct from the 3D Dn constructor. The
+  finite-region  representatives  have  3, 4, or 6 labels for n=1, odd n>1, or
+  even n, respectively. The optional anomalyFrame aligns the input action; all
+  three  direct  constructors  check  the  entire spatial matrix image in that
+  frame.  They  retain the original algebra and the same lowdim-v1 metadata as
+  the automatic entry, which chooses the constructor and frame itself.[133X
   

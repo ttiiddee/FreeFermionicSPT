@@ -4,14 +4,14 @@
 # and the accompanying upstream sources and full GPL license.
 # Upstream revision: bebfdc05af6d7843d1640c7baa40ec2952bb8cf8
 # Matrices act on Cartesian column vectors; all entries are exact.
-BindGlobal("FFSPT_ST_MAGNETIC_CATALOG_SOURCE", rec(
+InstallValue(FFSPTSTMagneticCatalogSource, rec(
   project := "PythMPG", version := "1.1.0",
   commit := "bebfdc05af6d7843d1640c7baa40ec2952bb8cf8",
   url := "https://github.com/pythmpg/pythmpg/tree/bebfdc05af6d7843d1640c7baa40ec2952bb8cf8",
   license := "GPL-3.0-or-later",
   authors := ["Andrea Urru","Turan Birol","Trey Cole","David Vanderbilt"]
 ));
-BindGlobal("FFSPT_ST_MAGNETIC_CATALOG", [
+InstallValue(FFSPTSTMagneticCatalogData, [
   rec(name:="1", number:=1, bns:="1.1.1", parentName:="1", type:="I", order:=1, frame:="cub",
       generators:=[]),
   rec(name:="1'", number:=2, bns:="1.2.2", parentName:="1", type:="II", order:=2, frame:="cub",

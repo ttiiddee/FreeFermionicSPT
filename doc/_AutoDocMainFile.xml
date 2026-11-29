@@ -5,3 +5,7 @@
 <#Include SYSTEM "_Chapter_Algebras_in_Free_Fermionic_Syetems.xml">
 <#Include SYSTEM "_Chapter_Representations.xml">
 <#Include SYSTEM "_Chapter_Anomaly_Patterns.xml">
+<#Include SYSTEM "_Chapter_GuideAnomalyData.xml">
+<#Include SYSTEM "_Chapter_GuideSymmetryTemplates.xml">
+<#Include SYSTEM "_Chapter_GuideSymmetryCatalogs.xml">
+<#Include SYSTEM "_Chapter_GuideRealSpace.xml">

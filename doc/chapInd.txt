@@ -3,25 +3,35 @@
   [1XIndex[101X
   
   [2XAnomalyPattern[102X, for IsFamily, IsString 4.1-3 
+  [2XAnomalyPatternData[102X 4.2-5 
+  [2XAnomalyPatternMassTest[102X 4.2-7 
   [2XAnomalyPatterns[102X, for IsList, IsList 4.2-2 
-  [2XAnomalyPatternsCn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsCnh[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsCnv[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsDn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsDnd[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsDnh[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsO[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
-  [2XAnomalyPatternsOh[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
-  [2XAnomalyPatternsSn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-4 
-  [2XAnomalyPatternsT[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
-  [2XAnomalyPatternsTd[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
-  [2XAnomalyPatternsTh[102X, for IsTwistedGroupCliffordAlgebra 4.2-4 
+      for IsRecord 4.2-2 
+      for IsTwistedGroupCliffordAlgebra 4.2-2 
+  [2XAnomalyPatternsCn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsCnh[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsCnv[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsDn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsDnd[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsDnh[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsLine[102X, for IsTwistedGroupCliffordAlgebra 4.4-1 
+  [2XAnomalyPatternsO[102X, for IsTwistedGroupCliffordAlgebra 4.2-8 
+  [2XAnomalyPatternsOh[102X, for IsTwistedGroupCliffordAlgebra 4.2-8 
+  [2XAnomalyPatternsPlanarCn[102X, for IsTwistedGroupCliffordAlgebra,IsInt 4.4-2 
+  [2XAnomalyPatternsPlanarDn[102X, for IsTwistedGroupCliffordAlgebra,IsInt 4.4-3 
+  [2XAnomalyPatternsSn[102X, for IsTwistedGroupCliffordAlgebra, IsInt 4.2-8 
+  [2XAnomalyPatternsT[102X, for IsTwistedGroupCliffordAlgebra 4.2-8 
+  [2XAnomalyPatternsTd[102X, for IsTwistedGroupCliffordAlgebra 4.2-8 
+  [2XAnomalyPatternsTh[102X, for IsTwistedGroupCliffordAlgebra 4.2-8 
+  [2XBuildSymmetryInfo[102X 6.1-1 
+  [2XCalculateLowDimensionalAnomalyCatalog[102X 5.4-3 
+  [2XCalculateLowDimensionalAnomalyInput[102X 5.4-2 
   [2XCalculationOfAnomalyPatterns[102X, for IsAnomalyPatterns 4.3-4 
   [2XCanonicalModule[102X, for IsCrystallinePointGroup 2.5-2 
   [2XClassification[102X, for IsTwistedGroupCliffordAlgebra 3.1-1 
   [2XClassificationInfo[102X, for IsTwistedGroupCliffordAlgebra 3.1-1 
-  [2XClassificationOfMoreSphere[102X, for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule 3.1-3 
-  [2XClassificationOfMoreSphereInfo[102X, for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule 3.1-3 
+  [2XClassificationOfMoreSphere[102X, for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule 3.1-4 
+  [2XClassificationOfMoreSphereInfo[102X, for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule 3.1-4 
   [2XClassificationOfSubgroup[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 3.1-2 
   [2XClassificationOfSubgroupInfo[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 3.1-2 
   [2XClassificationSymmetryClass[102X, for IsTwistedGroupCliffordAlgebra 3.1-1 
@@ -42,12 +52,16 @@
   [2XCupProduct[102X, for IsStandardGCochain and IsStandardGCochainRep, IsStandardGCochain and IsStandardGCochainRep 2.3-6 
   [2XFermionic2Cocycle[102X, for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis 2.4-7 
   [2XFermionic2CocycleCached[102X, for IsLeftTwistedGroupAlgebraModule and HasSignatureOfMetric and HasOrthogonalBasis 2.4-7 
+  [2XFiniteSpinPointGroupCatalog[102X 7.3-1 
+  [2XFiniteSpinPointGroupData[102X 7.3-2 
   [2XGeneratorsOfCliffordAlgebra[102X, for IsTwistedGroupCliffordAlgebra 2.1-10 
   [2XGeneratorsOfD0[102X, for IsRealZ2NDivisionAlgebra 2.2-3 
   [2XGeneratorsOfGrading[102X, for IsRealZ2NDivisionAlgebra 2.2-4 
   [2XGeneratorsOfGroup[102X, for IsTwistedGroupCliffordAlgebra 2.1-8 
   [2XGetAnomalyPatternByName[102X, for IsAnomalyPatterns, IsString 4.2-3 
+  [2XIdentifyAnomalyGeometry[102X 4.2-4 
   [2XImaginaryUnit[102X, for IsTwistedGroupCliffordAlgebra 2.1-7 
+  [2XInducedMappingOnClassification[102X, for IsTwistedGroupCliffordAlgebra, IsGroup 3.1-3 
   [2XIsAnomalyPattern[102X, for IsObject 4.1-1 
   [2XIsAnomalyPatternCollection[102X 4.1-2 
   [2XIsAnomalyPatterns[102X, for IsPoset 4.2-1 
@@ -63,13 +77,24 @@
   [2XLeftTwistedGroupAlgebraModule[102X, for IsTwistedGroupAlgebra, IsFunction, IsVectorSpace 2.4-2 
       for IsTwistedGroupAlgebra, IsList, IsList 2.4-2 
   [2XLeftTwistedGroupAlgebraModuleNC[102X, for IsTwistedGroupAlgebra, IsList, IsList 2.4-2 
+  [2XLowDimensionalAnomalyInputs[102X 5.4-1 
+  [2XLowDimensionalAnomalyJSON[102X 5.4-4 
   [2XLowerBoundKGroup[102X, for IsAnomalyPattern 4.3-3 
+  [2XMagneticPointGroupData[102X 7.2-2 
+  [2XMagneticPointGroupNames[102X 7.2-1 
   [2XMatrixGrading[102X, for IsAlgebraWithOne 3.2-4 
   [2XNamesOfGenerators[102X, for IsCrystallinePointGroup 2.5-1 
   [2XOrthogonalBasis[102X, for IsLeftTwistedGroupAlgebraModule 2.4-3 
   [2XPhiInverse[102X, for IsAlgebraHomomorphism, IsMatrix 3.2-3 
+  [2XPointGroupData[102X 7.1-2 
+  [2XPointGroupNames[102X 7.1-1 
   [2XRealSpaceModule[102X, for IsTwistedGroupCliffordAlgebra 2.4-6 
   [2XRealZ2NDivisionAlgebra[102X, for IsInt, IsList, IsList 2.2-1 
+  [2XRefineAnomalyPatternsByMasses[102X 4.2-6 
+  [2XRSClassificationData[102X, for IsTwistedGroupCliffordAlgebra 8.3-1 
+  [2XRSClassifyHamiltonian[102X 8.2-1 
+  [2XRSClassifyMass[102X 8.2-2 
+  [2XRSClassifyRealSpace[102X 8.1-1 
   [2XSchoenfliesName[102X, for IsCrystallinePointGroup 2.5-3 
   [2XSeperationOfVariable[102X, for IsTwistedGroupCliffordAlgebra 2.1-6 
   [2XSeperationOfVariableInfo[102X, for IsTwistedGroupCliffordAlgebra 2.1-5 
@@ -92,6 +117,7 @@
   [2XTwistedGroupCliffordAlgebra[102X, for IsRecord 2.1-3 
   [2XUnderlyingGroup[102X, for IsTwistedGroupCliffordAlgebra 2.1-9 
   [2XUpperBoundKGroup[102X, for IsAnomalyPattern 4.3-2 
+  [2XValidateSymmetryInfo[102X 6.2-1 
   [2XWhichRealZ2NGradedDivisionAlgebra[102X, for IsRealZ2NDivisionAlgebra 2.2-2 
   [2XZ2WADecompOfUnderlyingTwistedGroupAlgebra[102X, for IsTwistedGroupCliffordAlgebra 3.2-2 
   [2XZ2WADecompOfUnderlyingTwistedGroupAlgebraInfo[102X, for IsTwistedGroupCliffordAlgebra 3.2-2 

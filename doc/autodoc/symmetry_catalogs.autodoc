@@ -1,0 +1,89 @@
+@Chapter Symmetry catalogs
+@ChapterLabel GuideSymmetryCatalogs
+
+Use these functions to look up a finite point group and inspect its action before choosing an electron lift, AZ class or superconducting pairing. Start with the list of names or IDs for the desired spatial dimension, then pass one of them to the corresponding data function. The matrices act on column vectors in orthonormal Cartesian coordinates. <Ref Func="BuildSymmetryInfo"/> performs the same lookup when given a catalog name or ID.
+
+@Section Ordinary point groups
+
+@BeginChunk catalog point names usage
+<A>dimension</A> is 1, 2 or 3 and defaults to 3. The lists have 2, 10 and 32 entries respectively. By default, dimensions 1 and 2 use Hermann–Mauguin names, and dimension 3 uses Schoenflies names. Set the GAP option <C>notation := "Hermann-Mauguin"</C> or <C>notation := "Schoenflies"</C> to select the naming system. Either list supplies keys for <Ref Func="PointGroupData"/>.
+@BeginExample
+PointGroupNames(1);
+#! [ "1", "m" ]
+"C4v" in PointGroupNames(2 : notation := "Schoenflies");
+#! true
+@EndExample
+@EndChunk
+
+@BeginChunk catalog point data usage
+Give a Hermann–Mauguin or Schoenflies name, or a one-based integer index in the selected catalog. <A>dimension</A> defaults to 3. In the planar catalog, <C>"4mm"</C> and <C>"C4v"</C> select the same two-dimensional action. The planar Schoenflies convention embeds a reflection with a fixed normal direction. The aliases <C>D1</C>, <C>D2</C>, <C>D3</C>, <C>D4</C> and <C>D6</C> remain valid in dimension 2. The spatial action associated with a name can change when the dimension changes.
+
+For the returned record <C>p</C>, <C>p.group</C> is the matrix group, <C>p.realSpace(g)</C> gives the exact spatial matrix of an element and <C>p.antiunitary(g)</C> returns 0. <C>p.sourceGenerators</C> gives the source generators and <C>p.catalog</C> contains both names. In the example the group has eight elements and the displayed generator rotates the plane by a quarter turn.
+@BeginExample
+p := PointGroupData("4mm", 2);;
+[ Size(p.group), p.catalog.schoenflies ];
+#! [ 8, "C4v" ]
+r := First(GeneratorsOfGroup(p.group), g -> Order(g) = 4);;
+p.realSpace(r);
+#! [ [ 0, -1 ], [ 1, 0 ] ]
+@EndExample
+@EndChunk
+
+@Section Magnetic point groups
+
+@BeginChunk catalog magnetic names usage
+<A>dimension</A> is 1, 2 or 3 and defaults to 3. The corresponding catalogs contain 5, 31 and 122 magnetic point groups, including the gray groups. Use the full Hermann–Mauguin symbol, including the prime marks, as input to <Ref Func="MagneticPointGroupData"/>. For example, <C>"m'"</C> below has a single antiunitary reflection as its nonidentity element.
+@BeginExample
+MagneticPointGroupNames(1);
+#! [ "1", "1'", "m", "m1'", "m'" ]
+@EndExample
+@EndChunk
+
+@BeginChunk catalog magnetic data usage
+Supply a magnetic Hermann–Mauguin symbol or an integer index local to the selected dimension (default 3). The three-dimensional catalog also accepts the upstream three-part magnetic point-group identifier as a string, recorded in <C>catalog.bns</C>. Obtain valid symbols from <Ref Func="MagneticPointGroupNames"/>.
+
+In the returned record <C>m</C>, <C>m.group</C> is a permutation group on the full operations, <C>m.realSpace(g)</C> is the spatial matrix, and <C>m.antiunitary(g)</C> is 0 for a unitary or 1 for an antiunitary operation. Elements that share a spatial matrix can have distinct antiunitary flags. <C>m.catalog</C> gives the entry metadata and <C>m.sourceGenerators</C> the original generators. For the magnetic line group below, the returned one-by-one matrix reverses the spatial coordinate and the flag 1 specifies complex conjugation.
+@BeginExample
+m := MagneticPointGroupData("m'", 1);;
+g := First(Elements(m.group), g -> m.antiunitary(g) = 1);;
+[ m.realSpace(g), m.antiunitary(g) ];
+#! [ [ [ -1 ] ], 1 ]
+@EndExample
+@EndChunk
+
+@Section Finite spin point groups
+
+@BeginChunk catalog spin list usage
+With no argument or with <A>dimension</A> equal to 3, the function lists the 1127 finite entries in the bundled SPGENPOS catalog. Each record includes the full <C>id</C>, the <C>order</C> of the spin point group, and <C>spatialParent</C> with both ordinary point-group names for the spatial image. Use the full ID to retrieve the group and actions with <Ref Func="FiniteSpinPointGroupData"/>. For the entry below the group has order eight and its spatial parent is $D_{2h}$.
+@BeginExample
+entries := FiniteSpinPointGroupCatalog();;
+Length(entries);
+#! 1127
+entry := First(entries, e -> e.id = "8.87");;
+[ entry.id, entry.order, entry.spatialParent.schoenflies ];
+#! [ "8.87", 8, "D2h" ]
+@EndExample
+With <A>dimension</A> equal to 1 or 2, the function lists invariant Cartesian axes (<C>x</C>, <C>y</C>, <C>z</C>) or planes (<C>xy</C>, <C>xz</C>, <C>yz</C>) of the finite three-dimensional parents. Each ID appends <C>@</C> and its embedding, such as <C>"1.1.1.P@xy"</C>. Use <C>parentId</C> and <C>spatialBasis</C> to identify the parent and its chosen subspace. Several parent groups can give equivalent actions on a subspace.
+@EndChunk
+
+@BeginChunk catalog spin data usage
+Supply a full SPGENPOS string ID, including any suffix for a coplanar group or added time reversal. An integer selects a noncoplanar reference entry by Litvin number. To select a line or plane, use an ID with the embedding tag returned by <Ref Func="FiniteSpinPointGroupCatalog"/>. A tagged ID determines the spatial dimension. An optional <A>dimension</A> argument must agree with it. Untagged IDs select a three-dimensional entry.
+
+The result <C>p</C> contains the full <C>group</C>, <C>catalog</C> and <C>sourceGenerators</C>. For a group element <C>g</C>, <C>p.realSpace(g)</C> acts on position and <C>p.spinSpace(g)</C> is a three-by-three orthogonal matrix acting on magnetic moments. <C>p.antiunitary(g)</C> is 1 when the spin matrix has determinant $-1$, and 0 otherwise. A restricted entry also carries the original <C>ambientRealSpace</C> action and the row basis <C>spatialBasis</C>. In the following group the antiunitary element fixes the entire spatial plane and reverses the third spin component.
+@BeginExample
+p := FiniteSpinPointGroupData("1.1.1.P@xy", 2);;
+g := First(Elements(p.group), g -> p.antiunitary(g) = 1);;
+p.realSpace(g);
+#! [ [ 1, 0 ], [ 0, 1 ] ]
+p.spinSpace(g);
+#! [ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, -1 ] ]
+@EndExample
+@EndChunk
+
+@Section Catalog conventions and sources
+
+An ordinary or magnetic lookup in dimension 1 or 2 uses the native crystallographic tables. The native planar generators use counterclockwise rotations and a mirror fixing the x axis. The source tables and checks are the <URL Text="International Tables for Crystallography">https://onlinelibrary.wiley.com/iucr/itc/Ac/ch3o6v0001/table3o6o2o1/</URL>, Litvin's <URL Text="Magnetic Group Tables">https://www.iucr.org/what-we-do/publications/books/Magnetic-Group-Tables</URL>, the <URL Text="Bilbao planar operations">https://cryst.ehu.eus/plane/get_point_genpos.html</URL> and <URL Text="Xu's Table 4.1">https://escholarship.org/content/qt5kk7611p/qt5kk7611p.pdf</URL>.
+
+The three-dimensional magnetic catalog uses exact Cartesian matrices from PythMPG 1.1.0. Coordinate settings, the upstream revision and license are recorded with the data. <URL Text="Magnetic catalog provenance">../data/symmetry/magnetic_catalog_PROVENANCE.md</URL>, <URL Text="PythMPG license">../data/symmetry/PythMPG-LICENSE</URL>.
+
+The finite three-dimensional spin catalog covers 598 noncoplanar and 253 coplanar entries, plus 162 and 114 respective entries with added time reversal. Collinear entries with continuous spin-only factors lie outside its scope. For operations given in a hexagonal basis, the catalog converts the spatial and spin matrices separately to orthonormal Cartesian coordinates. The data snapshot records the source and the two basis conventions. <URL Text="Bilbao SPGENPOS">https://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos.pl</URL>, <URL Text="Elcoro et al.">https://arxiv.org/abs/2606.19254v1</URL>, <URL Text="spin catalog provenance">../data/symmetry/spin_catalog_provenance.txt</URL>.

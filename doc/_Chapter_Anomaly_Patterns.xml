@@ -5,7 +5,7 @@
 <Heading>Anomaly Patterns</Heading>
 
 <P/>
-Be awared that <Code>AnomalyPatterns</Code> is a poset with elements to be <Code>AnomalyPattern</Code>.
+For a given symmetry, <Ref Func="AnomalyPatternData"/> computes which bulk classes admit a gapped boundary on each symmetry-invariant region. The regions form a partially ordered set of <C>AnomalyPattern</C> objects. To look up previously computed results and view the regions, see Chapter <Ref Chap="Chapter_GuideAnomalyData"/>.
 <P/>
 <Section Label="Chapter_Anomaly_Patterns_Section_`AnomalyPattern`">
 <Heading><Code>AnomalyPattern</Code></Heading>
@@ -53,12 +53,37 @@ Be awared that <Code>AnomalyPatterns</Code> is a poset with elements to be <Code
  </Description>
 </ManSection>
 
-<ManSection>
+<ManSection Label="AutomaticAnomalyPatterns">
   <Oper Arg="set, rel" Name="AnomalyPatterns" Label="for IsList, IsList"/>
- <Returns>an <Code>AnomalyPatterns</Code>
+  <Oper Arg="A" Name="AnomalyPatterns" Label="for IsTwistedGroupCliffordAlgebra"/>
+  <Oper Arg="spec" Name="AnomalyPatterns" Label="for IsRecord"/>
+ <Returns>an <C>AnomalyPatterns</C> poset
 </Returns>
  <Description>
-<Code>set</Code> is a list of anomaly patterns. Each element of <Code>rel</Code> must be a pair <Code>[x,y]</Code> representing a covering relation <Code>x</Code> > <Code>y</Code>, where <Code>x</Code> and <Code>y</Code> are elements in <Code>set</Code>.
+To assemble a poset by hand, supply a list <A>set</A> of <C>AnomalyPattern</C>
+ objects and a list <A>rel</A> of pairs <C>[x,y]</C>, where <C>x</C> covers <C>y</C>
+ and both belong to <A>set</A>. The two-list constructor takes the larger pattern first
+ in each pair and builds only the requested order relation.
+To construct the poset for a physical symmetry, pass a twisted
+ group Clifford algebra <A>A</A>, a physical symmetry template <A>spec</A> or
+ a complete symmetry record. The constructor selects the catalog from the spatial
+ matrix action and retains the original algebra and its classification coordinates.
+ Unsupported geometry raises an error with the reason from <Ref Func="IdentifyAnomalyGeometry"/>.
+ On the resulting poset <C>aps</C>, <C>AnomalyPatternGeometry(aps)</C> gives the selected
+ catalog and <C>AnomalyPatternAlgebra(aps)</C> gives the original algebra. Use
+ <C>GetAnomalyPatternByName(aps,name)</C> to select a region. To compute all its region
+ subgroups and read their coordinates, pass <C>aps</C> to <Ref Func="AnomalyPatternData"/>.
+<Example><![CDATA[
+gap> spec := rec(template := "point", group := "C1", catalogDimension := 1,
+>                lift := "spinless", azClass := "D");;
+gap> aps := AnomalyPatterns(spec);;
+gap> ap := GetAnomalyPatternByName(aps,"X1");;
+gap> [Size(Set(aps)), Name(ap)];
+[ 2, "X1" ]
+]]></Example>
+
+ The poset contains two geometric regions. The selected object represents the endpoint orbit.
+<P/>
  </Description>
 </ManSection>
 
@@ -68,6 +93,130 @@ Be awared that <Code>AnomalyPatterns</Code> is a poset with elements to be <Code
 </Returns>
  <Description>
 <P/>
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="input" Name="IdentifyAnomalyGeometry" />
+ <Returns>a geometry record with <Code>status</Code> equal to <Code>&quot;identified&quot;</Code> or <Code>&quot;unsupported&quot;</Code>
+</Returns>
+ <Description>
+Identify which catalog of boundary regions applies to a finite physical symmetry.
+ Pass a template record for <Ref Func="BuildSymmetryInfo"/>, a complete symmetry record
+ <C>rec(G,s,h,omega,V)</C>, or its twisted group Clifford algebra. The algebra must encode the
+ physical spatial representation. The function matches the image of its exact orthogonal
+ real-space matrices to a standard action. The catalogs cover the line, planar rotation
+ and reflection groups, and axial and cubic groups in three dimensions, including the
+ 32 crystallographic point groups. There is no icosahedral catalog.
+ <P/>
+ On success, <C>family</C>, <C>n</C> and <C>dimension</C> identify the catalog.
+ The rows of <C>frame</C> give its axes in the supplied orthogonal basis. <C>groupOrder</C>
+ counts all physical group elements, <C>spatialOrder</C> counts distinct spatial actions,
+ and <C>kernelOrder</C> counts elements that fix every spatial point. On an unsupported
+ geometry, read <C>reason</C>. A match also requires a frame constructible over the real
+ cyclotomics. Use this status query before requesting a pattern calculation on a new geometry.
+<Example><![CDATA[
+gap> spec := rec(template := "point", group := "4mm", catalogDimension := 2,
+>                lift := "spin-half", azClass := "AII");;
+gap> geom := IdentifyAnomalyGeometry(spec);;
+gap> [geom.status, geom.family, geom.n, geom.dimension];
+[ "identified", "Dn", 4, 2 ]
+gap> [geom.groupOrder, geom.spatialOrder, geom.kernelOrder];
+[ 16, 8, 2 ]
+]]></Example>
+
+ Here <C>Dn</C> with <C>n=4</C> is the planar symmetry of a square. The eight
+ spatial operations determine the catalog. All sixteen physical group elements
+ enter the subsequent classification.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="input" Name="AnomalyPatternData" />
+ <Returns>a record containing geometry, classification and pattern data
+</Returns>
+ <Description>
+For each boundary region <Math>X</Math> in the symmetry's catalog, compute the subgroup <Math>K_X</Math>
+ of bulk classes that admit a symmetry-preserving gapped boundary on <Math>X</Math>. Supply a physical
+ symmetry template, a complete <C>rec(G,s,h,omega,V)</C>, its twisted group Clifford algebra,
+ or a pattern poset constructed from such an algebra. The input determines the bulk group
+ <Math>K</Math> and the entire list of subgroups. The calculation requires a geometry supported by
+ <Ref Func="IdentifyAnomalyGeometry"/> and raises an error for an unsupported input geometry.
+ <P/>
+ Read the fields of the returned record as follows.
+ <List>
+ <Mark><C>geometry</C></Mark><Item>The spatial dimension and family identify the catalog
+ in which the region labels <C>X0</C>, <C>X1</C> and so on are defined. <C>X0</C> denotes
+ the empty region. In one and two dimensions, regions are finite invariant unions of points
+ or closed arcs on the boundary, including the empty and full boundary. Regions with
+ equivariant maps in both directions share a label. The geometry record specifies the
+ catalog version, enumeration scope and equivalence convention.</Item>
+ <Mark><C>classification</C></Mark><Item>The list of moduli of <Math>K</Math>, in the original algebra's
+ coordinate order. A 0 denotes an integer coordinate, a 2 a coordinate modulo two and a
+ 1 a trivial coordinate. Every subgroup generator below uses this same basis.</Item>
+ <Mark><C>patterns</C></Mark><Item>Each row gives the region's <C>name</C>. In dimensions
+ one and two, <C>description</C> and <C>representative</C> identify the subset of the boundary.
+ If <C>computed=true</C>, <C>generators</C> generates <Math>K_X</Math>. An empty list then means the
+ zero subgroup. If <C>computed=false</C>, the subgroup is unresolved; <C>lowerGenerators</C>
+ and <C>upperGenerators</C>, when present, generate its known lower and upper bounds.</Item>
+ <Mark><C>covers</C>, <C>complete</C></Mark><Item>A pair <C>[X,Y]</C> gives a covering
+ relation from the smaller geometric pattern to the larger one, so <Math>K_Y\subseteq K_X</Math>.
+ <C>complete</C> is true exactly when every listed subgroup was computed.</Item>
+ </List>
+<Example><![CDATA[
+gap> spec := rec(template := "point", group := "C1", catalogDimension := 1,
+>                lift := "spinless", azClass := "D");;
+gap> data := AnomalyPatternData(spec);;
+gap> [data.classification, data.complete];
+[ [ 2 ], true ]
+gap> List(data.patterns, p -> [p.name, p.computed, p.generators]);
+[ [ "X0", true, [ [ 1 ] ] ], [ "X1", true, [  ] ] ]
+gap> data.covers;
+[ [ "X0", "X1" ] ]
+]]></Example>
+
+ Here the bulk group is <Math>\mathbb Z/2</Math>. The empty region imposes no boundary condition,
+ so <Math>K_{X_0}</Math> contains the generator 1. For <C>X1</C>, a fixed endpoint, the computed
+ subgroup is zero. Only the trivial bulk class admits a gapped boundary there.
+ <P/>
+ To skip the optional mass refinement of unresolved graph patterns, call
+ <C>AnomalyPatternData(spec : massRefinement := false)</C>. The GAP option
+ <C>massDimensionLimit</C> bounds the matrix size for this refinement (default 64).
+ When present, <C>massAudit</C> records the equations and outcomes of the attempt.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="aps" Name="RefineAnomalyPatternsByMasses" />
+ <Returns>an audit record and stores computed refinements in <Code>aps</Code>
+</Returns>
+ <Description>
+Attempt stable affine mass compatibility for the supported
+ graphs in all twelve supported 3D point-group families. Automatic and direct
+ constructors retain the original algebra and geometry. Compute an obstruction
+ on subgroup generators, including free Z factors, then take its integer kernel.
+ <Code>massDimensionLimit</Code> defaults to 64. Missing exact references leave patterns
+ unresolved. Given references, all edge constraints share one variable per
+ vertex and include target torsion. The audit is <Code>&quot;not_applicable&quot;</Code>,
+ <Code>&quot;partial&quot;</Code>, or <Code>&quot;complete&quot;</Code>; it records equations and integer solutions.
+ No continuous mass field or two-cell filling is constructed.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="input, name, coordinates" Name="AnomalyPatternMassTest" />
+ <Returns>exact path-compatibility data or an explicit unresolved status
+</Returns>
+ <Description>
+Test a canonical bulk class on the named finite graph without
+ using previously computed K_X bounds. Return vertex references, transported
+ endpoint masses, relative classes, and a simultaneous integer certificate.
+ Existence allows stable changes of the shared vertex branches. It does not
+ construct two-cell fillings. The matrix dimension limit defaults to 64.
+ Optional <Code>referenceMasses</Code> supplies one mass per vertex in the returned bulk
+ representation's basis. <Code>referencesConnect</Code> tests these actual pairs;
+ <Code>exists</Code> allows changing vertex branches. Normalization to a unitary basis
+ preserves the canonical K coordinates. Resource/field failures are unresolved.
  </Description>
 </ManSection>
 
@@ -137,6 +286,49 @@ Be awared that <Code>AnomalyPatterns</Code> is a poset with elements to be <Code
   <Oper Arg="ap" Name="ClosureOfAnomalyPatterns" Label="for IsAnomalyPatterns"/>
  <Description>
 Calculating <Code>KGroup</Code> of anomaly patterns from known <Code>KGroup</Code> using the poset structure.
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Anomaly_Patterns_Section_Low-dimensional_constructors">
+<Heading>Low-dimensional constructors</Heading>
+
+<ManSection>
+  <Oper Arg="A" Name="AnomalyPatternsLine" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>an anomaly-pattern poset for the two-point boundary
+</Returns>
+ <Description>
+Construct X0 and X1 for a one-dimensional real-space action.
+ X1 is one endpoint orbit; it is equivalent to the full boundary under
+ equivariant maps in both directions. The full physical group is retained.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="A, n" Name="AnomalyPatternsPlanarCn" Label="for IsTwistedGroupCliffordAlgebra,IsInt"/>
+ <Returns>an anomaly-pattern poset for a planar rotation action
+</Returns>
+ <Description>
+Use a two-dimensional real-space action with rotation image Cn.
+ X0 is empty, X1 is a generic point orbit, and X2 is the full circle for n>1.
+ For n=1 the point and circle are identified by mutual equivariant maps.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="A, n" Name="AnomalyPatternsPlanarDn" Label="for IsTwistedGroupCliffordAlgebra,IsInt"/>
+ <Returns>an anomaly-pattern poset for a planar reflection action
+</Returns>
+ <Description>
+Use a two-dimensional real-space action with image Dn, generated
+ by a rotation through 2*pi/n and a reflection fixing the first coordinate.
+ This is the planar reflection action, distinct from the 3D Dn constructor.
+ The finite-region representatives have 3, 4, or 6 labels for n=1, odd n>1,
+ or even n, respectively. The optional anomalyFrame aligns the input action;
+ all three direct constructors check the entire spatial matrix image in that
+ frame. They retain the original algebra and the same lowdim-v1 metadata as
+ the automatic entry, which chooses the constructor and frame itself.
  </Description>
 </ManSection>
 

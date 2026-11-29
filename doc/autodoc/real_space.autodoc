@@ -1,0 +1,90 @@
+@Chapter Finite and real-space classification
+@ChapterLabel GuideRealSpace
+
+These functions compute the class of a Hamiltonian relative to a chosen reference. For a lattice model with local hopping blocks, use <Ref Func="RSClassifyRealSpace"/> at a specified radius. For a finite matrix in a known representation, use <Ref Func="RSClassifyHamiltonian"/>. If that matrix already squares to the identity, <Ref Func="RSClassifyMass"/> also offers exact GAP arithmetic. <Ref Attr="RSClassificationData" Label="for IsTwistedGroupCliffordAlgebra"/> gives the algebra data underlying these coordinates.
+
+@Section Lattice Hamiltonians
+
+@Section Finite Hamiltonians and flat masses
+
+@Section Exact data for the classification coordinates
+
+@BeginChunk RS lattice example
+
+This example enters the Majorana chain of Sec. 4.1. The forward bond matrix is real here, so its transpose gives the reverse bond. The class-D symmetry fixes sites and acts by $\sigma_x$ followed by complex conjugation.
+@BeginExample
+info := BuildSymmetryInfo(rec(template := "point", group := "C1",
+    dimension := 1, lift := "spinless", azClass := "D"));;
+sx := [[0,1],[1,0]];; sz := DiagonalMat([1,-1]);;
+hop := [[1,1],[-1,-1]]/2;;
+action := function(g)
+    if IsOne(g) then return IdentityMat(2); fi;
+    return sx;
+end;;
+model := rec(reference := sz,
+    generators := List(GeneratorsOfGroup(info.G), action),
+    sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),
+    neighbors := x -> [x-[1], x, x+[1]],
+    block := function(x,y)
+        if y = x+[1] then return hop; fi;
+        if y = x-[1] then return TransposedMat(hop); fi;
+        return 0*sz;
+    end);;
+answer := RSClassifyRealSpace(info, model, 2);;
+[answer.status, answer.moduli, answer.coordinates];
+#! [ "classified", [ 2 ], [ 1 ] ]
+@EndExample
+At $R=2$ the class is $1\in\mathbb Z/2$. For an editable model and its Python equivalent see <Ref Subsect="Chapter_Introduction_Section_Computing_a_real-space_topological_class_Subsection_Supply_your_own_Hamiltonian"/>.
+@EndChunk
+
+@BeginChunk RS Hamiltonian example
+
+For a single orbital in class A, take $e=(1)$ and $H=(-2)$. The relative coordinate counts a single reference flip. The second call illustrates the status for a gapless input.
+@BeginExample
+info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",
+    dimension := 0, lift := "spinless", azClass := "A"));;
+A0 := TwistedGroupCliffordAlgebra(info0);;
+rep0 := Hamiltonians(A0)[1];;
+rep0.M;
+#! [ [ 1 ] ]
+answer := RSClassifyHamiltonian(A0, rep0, [[-2]]);;
+[answer.status, ClassificationInfo(A0), answer.coordinates];
+#! [ "classified", [ 0 ], [ 1 ] ]
+answer := RSClassifyHamiltonian(A0, rep0, [[0]]);;
+[answer.status, IsBound(answer.coordinates)];
+#! [ "near_zero", false ]
+@EndExample
+The first result is the element $+1\in\mathbb Z$. In the second result <C>near_zero</C> means that the spectrum reaches the numerical zero threshold.
+@EndChunk
+
+@BeginChunk RS mass example
+
+For one class-A orbital, compare the reference with its negative.
+@BeginExample
+info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",
+    dimension := 0, lift := "spinless", azClass := "A"));;
+A0 := TwistedGroupCliffordAlgebra(info0);;
+rep0 := Hamiltonians(A0)[1];;
+atRef := RSClassifyMass(A0, rep0, rep0.M);;
+flipped := RSClassifyMass(A0, rep0, -rep0.M);;
+[atRef.coordinates, flipped.coordinates, flipped.flipDimension];
+#! [ [ 0 ], [ 1 ], 1 ]
+@EndExample
+The first mass agrees with the reference. The second flips its single orbital, so the relative class is the positive generator.
+@EndChunk
+
+@BeginChunk RS data example
+
+Inspect the classification factor and its standard column module for a zero-dimensional system in class A.
+@BeginExample
+info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",
+    dimension := 0, lift := "spinless", azClass := "A"));;
+A0 := TwistedGroupCliffordAlgebra(info0);;
+data := RSClassificationData(A0);;
+[data.moduli, data.realDimensions, data.moduleDivisionDimensions];
+#! [ [ 0 ], [ 2 ], [ 2 ] ]
+Sum(data.moduleProjections) = One(A0);
+#! true
+@EndExample
+There is one integer coordinate. A standard column is one complex orbital of real dimension two, and the single projection is the identity.
+@EndChunk

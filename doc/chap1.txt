@@ -1,40 +1,80 @@
   
   [1X1 [33X[0;0YIntroduction[133X[101X
   
+  [33X[0;0YThis  package  implements  computations  from three papers on free fermions.
+  Choose the question that matches your calculation.[133X
+  
+  [30X    [33X[0;6Y[13XAlgebra  of  free  fermions:  Classifying  spaces,  Hamiltonians,  and
+        computation[113X  (Tian  Yuan  and  Yang  Qi,  Phys.  Rev.  B  114,  165101
+        ([7Xhttps://doi.org/10.1103/llyv-nn5q[107X)).  Given  the  symmetries, compute
+        the  classification  group  and  construct  Dirac Hamiltonians for its
+        generators. Start with the symmetry template in Section [14X1.2[114X.[133X
+  
+  [30X    [33X[0;6Y[13XComputing  free-fermion  topology  in  real  space[113X.  Given  a  lattice
+        Hamiltonian,  its  symmetries  and  a  reference, compute its relative
+        topological  indices  at  a chosen radius. Section [14X1.3[114X starts with the
+        SSH chain from Sec. 4.1 of the paper.[133X
+  
+  [30X    [33X[0;6Y[13XAnomaly  Patterns  and  Higher-Order boundary Anomalies of Topological
+        Crystalline  States[113X. This paper asks which bulk classes admit a gapped
+        boundary  on  a given symmetry-invariant region. Section [14X1.4[114X tests the
+        rotation-protected   bulk   phase  in  the  paper's  fourfold-rotation
+        example.[133X
+  
   
   [1X1.1 [33X[0;0YStart Up[133X[101X
   
-  [33X[0;0YThis package is based on our papers [23X\color{red}{\textrm{(add this later)}}[123X.[133X
+  [33X[0;0YThe  algebra  examples  require GAP. The real-space examples use GAP for the
+  symmetry algebra and Python 3.10 or later with the numerical libraries. From
+  the package root, install those libraries once with [10Xpython -m pip install -r
+  python/real_space/requirements.txt[110X.[133X
   
-  [33X[0;0YThe  functions related to anomaly patterns need unofficial packages [10XFGAb[110X and
-  [10Xposet[110X.  [10XFGAb[110X is a package for finitely generated abelian groups developed by
-  myself,  see  the  homepage  ([7Xhttps://github.com/ttiiddee/FGAb[107X).  [10Xposet[110X is a
-  package         for         poset,         see         their        homepage
-  ([7Xhttps://github.com/isadofschi/posets[107X). [10XFGAb[110X is used to[133X
-  
-  [33X[0;0YYou first need to [10XLoadPackage[110X.[133X
+  [33X[0;0YInstall   the   package  under  [11Xpkg/freefermionicSPT[111X  in  a  GAP  root.  The
+  dependencies       listed       in      [11XPackageInfo.g[111X      include      FGAb
+  ([7Xhttps://github.com/ttiiddee/FGAb[107X)                 and                posets
+  ([7Xhttps://github.com/isadofschi/posets[107X).   The  exact  algebra  routines  use
+  PARI/GP  through  Alnuth, so make the [10Xgp[110X executable available on [10XPATH[110X. For a
+  separate   local  GAP  root,  call  [10XExtendRootDirectories(["/path/to/root"])[110X
+  first. Then start the package in GAP.[133X
   
   [4X[32X  Example  [32X[104X
-    [4X[25Xgap>[125X [27XLoadPackage("freefermionicspt");[127X[104X
+    [4X[25Xgap>[125X [27XLoadPackage("freefermionicSPT");[127X[104X
+    [4X[28Xtrue[128X[104X
   [4X[32X[104X
   
-  [33X[0;0YMake  sure  that  in your root directory, there is a directory [10X\pkg[110X, and the
-  package  should  in  [10X\pkg\freefermionicSPT[110X. If you don't want to install the
-  package  to your gap system, you can use [10XExtendRootDirectories(["."])[110X to add
-  your workspace to the [10XRootDirectories[110X.[133X
+  
+  [1X1.2 [33X[0;0YSymmetry algebras and classification groups[133X[101X
+  
+  [33X[0;0YThe  published  algebra paper starts from a group [23XG[123X, a projective multiplier
+  [23X\omega[123X,  the  antilinear  and  antisymmetry  gradings [23Xs,h[123X, and an orthogonal
+  representation  [23XV[123X.  A  symmetry  template  constructs  these  data  from the
+  physical  symmetry  specification.  For a three-dimensional spin-half system
+  with  point  group  [23XD_{3d}[123X  in  class  CII,  time reversal and particle-hole
+  symmetry  both  square  to  [23X-1[123X.  Run  the following in GAP after loading the
+  package.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xinfo := BuildSymmetryInfo(rec(template := "point", group := "D3d",[104X
+    [4X    lift := "spin-half", azClass := "CII"));;[104X
+    [4XA := TwistedGroupCliffordAlgebra(info);;[104X
+    [4XClassificationInfo(A);  # [ 2, 2, 2 ][104X
+  [4X[32X[104X
+  
+  [33X[0;0YThe     three     entries     give     the     group     [23X(\mathbb    Z/2)^3[123X.
+  [10XZ2WedderburnDecomposition(A)[110X   gives   the   simple   graded   factors,  and
+  [10XHamiltonians(A)[110X  constructs  their  generator  representations with explicit
+  symmetry  and mass matrices. For the two spin-half [23XS_2[123X pairing examples from
+  Sec.    IV    E    of   the   paper,   run   [10XReadPackage("freefermionicSPT",
+  "examples/algebra_of_free_fermions/algebra_pairing.g");[110X  in GAP. See Chapter
+  [14X6[114X  for  ordinary, magnetic, and finite spin point groups and superconducting
+  pairing.[133X
   
   
-  [1X1.2 [33X[0;0YA Short Tutorial[133X[101X
+  [1X1.2-1 [33X[0;0YEntering the symmetry data explicitly[133X[101X
   
-  [33X[0;0YThe   main   object   we   studying   is   the  [23X\mathbb{Z}_2[123X-graded  algebra
-  [23XA_{\mathrm{sym}}^V[123X. To construct [23XA_{\mathrm{sym}}^V[123X, we need to input data a
-  group   [23XG[123X,  a  2-cocycle  [23X\omega[123X,  a  group  homomorphism  [23Xs[123X  of  antilinear
-  symmetries,  a  group  homomorphism  [23Xh[123X  of  antisymmetries, and a orthogonal
-  [23XG[123X-representation [23XV[123X.[133X
-  
-  [33X[0;0YYou  can  simply  use the following codes to get [23XA_{\mathrm{sym}}^V[123X with [23XG =
-  D_{3d}    \times   \mathbb{Z}_2^{\hat{C}}   \times   \mathbb{Z}_2^{\hat{T}}[123X,
-  [23X\hat{T}^2 = \hat{C}^2 = -1[123X and Spin-1/2.[133X
+  [33X[0;0YThe  original  tutorial  constructs  the  spin-half [23XD_{3d}[123X example using the
+  tenfold-way  preset  and then writes out its group, actions and cocycle. The
+  preset call is[133X
   
   [4X[32X  Code  [32X[104X
     [4XGcry := CrystallinePointGroupDnd(3);;[104X
@@ -43,8 +83,8 @@
     [4XA := TwistedGroupCliffordAlgebra(symmetryinfo);;[104X
   [4X[32X[104X
   
-  [33X[0;0YIf  you  want  to input a more complicated data, you will find the following
-  codes to be helpful. These codes are just the unpacking of above codes.[133X
+  [33X[0;0YThe  following code spells out the same input. It also shows how to supply a
+  different group, action or cocycle explicitly.[133X
   
   [4X[32X  Code  [32X[104X
     [4X# D3d \times Z2^C \times Z2^T with T^2 = C^2 = -1 Spin-1/2[104X
@@ -101,10 +141,9 @@
     [4XA := TwistedGroupCliffordAlgebra(symmetryinfo);;[104X
   [4X[32X[104X
   
-  [33X[0;0YYou    can    use    [10XZ2WedderburnDecomposition(A)[110X   to   get   a   list   of
-  [23X\mathbb{Z}_2[123X-graded  Wedderburn-Artin  decompositions,  which  is  a algebra
-  homomorphism from [23XA_{\mathrm{sym}}^V[123X to a [23X\mathbb{Z}_2[123X-graded matrix algebra
-  over a [23X\mathbb{Z}_2[123X-graded division algebra.[133X
+  [33X[0;0YEach  map returned by [10XZ2WedderburnDecomposition(A)[110X represents the algebra on
+  one  simple  graded  factor.  Here is the first group generator in the first
+  such representation.[133X
   
   [4X[32X  Example  [32X[104X
     [4X[25Xgap>[125X [27Xrho := Z2WedderburnDecomposition(A)[1];;[127X[104X
@@ -113,6 +152,372 @@
     [4X[28X[ [ (0), (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2) ],   [ (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2), (0) ],   [ (0), (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11) ],   [ (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0) ],   [ (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0) ],   [ (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0), (0) ],   [ (0), (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0) ],   [ (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0), (0) ] ][128X[104X
   [4X[32X[104X
   
-  [33X[0;0YWe     also    computed    the    anomaly    patterns.    You    can    open
-  [10X\freefermionicSPT\data\anomaly_patterns_data.html[110X to see the results.[133X
+  
+  [1X1.3 [33X[0;0YComputing a real-space topological class[133X[101X
+  
+  [33X[0;0YSection  4  of  [13XComputing  free-fermion  topology  in  real  space[113X fixes the
+  Hamiltonian  [23XH[123X,  the reference [23X\varepsilon[123X and the symmetries of each model.
+  Choose  a  model  and  a  radius  [23XR[123X.  The  result is the class of the finite
+  Hamiltonian  [23Xm_R[123X  relative  to the reference, in the coordinate order of the
+  GAP classification group.[133X
+  
+  
+  [1X1.3-1 [33X[0;0YRun the SSH chain in GAP or Python[133X[101X
+  
+  [33X[0;0YOn  [23X\mathbb Z[123X the SSH model has [23XH_{n,n}=0[123X, [23XH_{n,n+1}=(\sigma_z+i\sigma_y)/2[123X,
+  and  [23X\varepsilon=\sigma_z[123X.  Its  chiral  operator is [23XS=\sigma_x[123X. For a first
+  calculation take [23XR=2[123X.[133X
+  
+  [33X[0;0Y[13XGAP.[113X             Open            the            chain            calculation
+  ([7X../examples/real_space_computation/ssh_and_majorana_chains.g[107X).  It  defines
+  the  onsite  and  hopping  blocks first, supplies the two different symmetry
+  actions  on  the  orbitals,  and calls [10XRSClassifyRealSpace[110X for each. Run the
+  file in GAP:[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4XLoadPackage("freefermionicSPT");;[104X
+    [4XReadPackage("freefermionicSPT",[104X
+    [4X            "examples/real_space_computation/ssh_and_majorana_chains.g");;[104X
+  [4X[32X[104X
+  
+  [33X[0;0Y[13XPython.[113X       Open       the      corresponding      Python      calculation
+  ([7X../python/real_space/examples/ssh_and_majorana_chains.py[107X).  The  last lines
+  construct the two models and call [10Xclassify_real_space[110X. Run the file from the
+  package root:[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xpython python/real_space/examples/ssh_and_majorana_chains.py[104X
+  [4X[32X[104X
+  
+  [33X[0;0YBoth  files  print  [10X[-1][110X with moduli [10X[0][110X for SSH and [10X[1][110X with moduli [10X[2][110X for
+  Majorana.  A  zero  modulus  denotes  an  integer  coordinate and a positive
+  modulus  [23Xq[123X  denotes [23X\mathbb Z/q[123X. At [23XR=1[123X only the origin lies in the interior
+  and the onsite block vanishes. The classifier then reports [10Xnear_zero[110X and has
+  no coordinates.[133X
+  
+  
+  [1X1.3-2 [33X[0;0YReproduce the examples in Section 4[133X[101X
+  
+  [33X[0;0YChoose  the  GAP  or  Python file for your subsection in the worked examples
+  ([7X../examples/real_space_computation/README.md[107X).   Each   file  contains  the
+  lattice, the symmetry action on sites and orbitals, the hopping matrices and
+  the  classification  call.  The  model names below can also be used with the
+  single-model  Python  command [10Xpython -m real_space --example NAME --radius R[110X
+  from  the  package's  [11Xpython[111X directory. The table gives the paper's class at
+  [23XR=8[123X and the first integer radius from which this class persists through [23X8[123X in
+  the paper's scan.[133X
+  
+        [13XPaper[113X   [13XModel name[113X          [13XFirst radius[113X   [13XClass at [23XR=8[123X[113X              
+        4.1     [10Xssh[110X                      2         [23X-1\in\mathbb Z[123X            
+        4.1     [10Xmajorana[110X                 2         [23X1\in\mathbb Z/2[123X           
+        4.2     [10Xbi-h1[110X                    2         [23X(0,1,0)\in\mathbb Z^3[123X     
+        4.2     [10Xbi-h3[110X                    3         [23X(0,-1,1)\in\mathbb Z^3[123X    
+        4.2     [10Xbi-stack[110X                 3         [23X(0,0,1)\in\mathbb Z^3[123X     
+        4.3     [10Xaii-3d[110X                   3         [23X1\in\mathbb Z/2[123X           
+        4.3     [10Xdiii-3d[110X                  3         [23X-1\in\mathbb Z[123X            
+        4.4     [10Xmagnetic-spin-bdg[110X        3         [23X(1,0)\in(\mathbb Z/2)^2[123X   
+  
+  [33X[0;0YEach  GAP  file  selects  its  symmetry with [10XBuildSymmetryInfo[110X. For bismuth,
+  [10Xgroup  :=  "D3d"[110X  and [10XspatialBasis[110X express the catalog action in the axes of
+  the  hopping  table.  For  the  superconductor, [10Xgroup := "8.87"[110X supplies the
+  space and spin actions, and [10Xpairing[110X selects the character. The example files
+  give the onsite matrices in catalog generator order.[133X
+  
+  [33X[0;0YThe   two   chains   use  the  same  hopping.  The  Majorana  model  imposes
+  particle-hole  symmetry [23XC=\sigma_x\mathsf K[123X in place of the chiral operator.
+  Likewise the two nonperiodic cubic models share one Hamiltonian: AII imposes
+  [23XT[123X,  and  DIII  also  imposes  [23XC[123X.  For bismuth, the three models use the same
+  ordered  coordinates. At [23XR=3[123X adding the coordinates of [23XH_1[123X and [23XH_3[123X gives the
+  class independently computed for [10Xbi-stack[110X.[133X
+  
+  [33X[0;0YThe  bismuth  example in Appendix D.1 uses the package's deterministic Dixon
+  construction for the group representations in the graded decomposition. Both
+  scripts  report  [23X(0,0,0)[123X  for [23XH_3[123X at [23XR=2[123X and [23X(0,-1,1)[123X at [23XR=3[123X. The eight-band
+  Dirac  model in Eqs. (7)–(8) of the earlier bismuth paper represents [23X(0,0,1)[123X
+  in             these             coordinates.            GAP            file
+  ([7X../examples/real_space_computation/bismuth_d3d_h1_h3.g[107X)   and  Python  file
+  ([7X../python/real_space/examples/bismuth_d3d_h1_h3.py[107X).[133X
+  
+  [33X[0;0YThe  paper  scanned  [23XR=1,\ldots,8[123X.  Larger  runs can exceed the dense solver
+  limit  of  4096  per  factor.  For example, the DIII factor at [23XR=8[123X has order
+  16824. A [10Xresource_limit[110X result has no label.[133X
+  
+  
+  [1X1.3-3 [33X[0;0YSupply your own Hamiltonian[133X[101X
+  
+  [33X[0;0YSuppose  you  know  the  hopping  amplitudes of a lattice model and want its
+  class  relative  to an onsite reference [23X\varepsilon[123X. You can enter the model
+  one  block at a time. Here we take the chain of Sec. 4.1 and add a defect at
+  the  origin.  Choose  either  the GAP or the Python instructions below; each
+  starts with an empty file and gives a complete calculation.[133X
+  
+  [33X[0;0Y[13XWrite  down  what  the  program should read.[113X Each site [23Xn\in\mathbb Z[123X has two
+  orbitals. A block [23XH_{n,m}[123X has two rows for the orbitals at [23Xn[123X and two columns
+  for  the orbitals at [23Xm[123X: its [23X(a,b)[123X entry is the amplitude from orbital [23Xb[123X at [23Xm[123X
+  to orbital [23Xa[123X at [23Xn[123X. For this example the nonzero possibilities are[133X
+  
+  
+  [24X[33X[0;6YH_{n,n}=u(n)\sigma_z,\qquad      H_{n,n+1}=B,\qquad     H_{n,n-1}=B^*,\qquad
+  B=\frac12\left(\begin{array}{rr}1&1\\-1&-1\end{array}\right),[133X
+  
+  [124X
+  
+  [33X[0;0Ywhere [23Xu(0)=1/4[123X and [23Xu(n)=0[123X elsewhere. All other blocks are zero. Use the same
+  onsite  reference  [23X\varepsilon=\sigma_z[123X  at  every  site. The unitary chiral
+  generator  [23XS=\sigma_x[123X  fixes  every  site  and  anticommutes with both [23XH[123X and
+  [23X\varepsilon[123X.  This  determines the symmetry template (one spatial dimension,
+  trivial point group [10XC1[110X, class AIII) and the matrix to supply for [23XS[123X.[133X
+  
+  [33X[0;0Y[13XEnter  the  model  in GAP.[113X Create [11Xmy_chain.g[111X in the directory where you will
+  start GAP. Put the next three code boxes in this file, in order. An editable
+  complete                               GAP                              file
+  ([7X../examples/real_space_computation/tutorial_chain_with_onsite_defect.g[107X)  is
+  also included; save it as [11Xmy_chain.g[111X to use the commands below.[133X
+  
+  [33X[0;0YFirst  implement the blocks in the equation above. The position of site [23Xn[123X is
+  the  one-entry  list [10X[n][110X; GAP's first list entry is [10Xx[1][110X. The three cases in
+  [10Xblock[110X handle the onsite term, the forward bond and its adjoint.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4XLoadPackage("freefermionicSPT");;[104X
+    [4Xsx := [[0,1],[1,0]];;[104X
+    [4Xsz := [[1,0],[0,-1]];;[104X
+    [4Xhop := [[1,1],[-1,-1]]/2;;[104X
+    [4X[104X
+    [4Xonsite := function(n)[104X
+    [4X    if n = 0 then return sz/4; fi;[104X
+    [4X    return 0*sz;[104X
+    [4Xend;;[104X
+    [4X[104X
+    [4Xblock := function(x,y)[104X
+    [4X    local n, m;[104X
+    [4X    n := x[1]; m := y[1];[104X
+    [4X    if m = n then return onsite(n); fi;[104X
+    [4X    if m = n+1 then return hop; fi;[104X
+    [4X    if m = n-1 then return TransposedMat(ComplexConjugate(hop)); fi;[104X
+    [4X    return 0*sz;[104X
+    [4Xend;;[104X
+  [4X[32X[104X
+  
+  [33X[0;0YSelect  the  built-in symmetry by name. [10XC1[110X fixes the sites of the chain. The
+  AIII  preset  adds  a linear chiral generator [23XS[123X with [23XS^2=+1[123X that reverses [23XH[123X.
+  Below you give the two-orbital matrix [23XS=\sigma_x[123X in [10Xmodel.generators[110X.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4X# S fixes the site, is linear (s=0), reverses H (h=1) and squares to +I.[104X
+    [4Xinfo := BuildSymmetryInfo(rec(template := "point", group := "C1",[104X
+    [4X    dimension := 1, lift := "spinless", azClass := "AIII"));;[104X
+  [4X[32X[104X
+  
+  [33X[0;0YNow  tell  the classifier which blocks to request. For radius [23Xr[123X, [10XsitesInBall[110X
+  lists  every  integer  site  with  [23X|n|\le  r[123X.  At  site  [23Xn[123X,  [10Xneighbors[110X lists
+  [23Xn-1,n,n+1[123X,  covering all possible couplings including the defect. Supply the
+  onsite matrices in the order of [10XGeneratorsOfGroup(info.G)[110X. Here the identity
+  acts  by  [23XI_2[123X,  and  the  sole  nonidentity  element  acts  by [23X\sigma_x[123X. The
+  [10Xreference[110X  field is [23X\varepsilon[123X even at sites where the physical onsite term
+  vanishes.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xaction := function(g)[104X
+    [4X    if IsOne(g) then return IdentityMat(2); fi;[104X
+    [4X    return sx;[104X
+    [4Xend;;[104X
+    [4Xmodel := rec([104X
+    [4X    reference := sz,[104X
+    [4X    generators := List(GeneratorsOfGroup(info.G), action),[104X
+    [4X    sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),[104X
+    [4X    neighbors := x -> [x-[1], x, x+[1]],[104X
+    [4X    block := block[104X
+    [4X);;[104X
+    [4Xans := RSClassifyRealSpace(info, model, 2);;[104X
+    [4XPrint(ans.status, "\n");[104X
+    [4Xif ans.status = "classified" then[104X
+    [4X    Print(ans.coordinates, " in group with moduli ", ans.moduli, "\n");[104X
+    [4Xfi;[104X
+  [4X[32X[104X
+  
+  [33X[0;0YStart  GAP in the directory containing the file. Run the first line below to
+  compute the class at [23XR=2[123X. The other lines let you inspect what you entered.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4XRead("my_chain.g");[104X
+    [4Xmodel.block([0],[0]);[104X
+    [4Xmodel.block([1],[1]);[104X
+    [4Xmodel.block([0],[1]);[104X
+    [4Xmodel.block([1],[0]);[104X
+  [4X[32X[104X
+  
+  [33X[0;0YYou  should  see  [10Xclassified[110X  and  coordinates  [10X[-1][110X  with  moduli [10X[0][110X, i.e.
+  [23X-1\in\mathbb  Z[123X.  The  four block queries should return [23X\sigma_z/4[123X, the zero
+  matrix, [23XB[123X, and [23XB^*[123X in that order.[133X
+  
+  [33X[0;0Y[13XEnter  the  model  in  Python.[113X  From  the package root run [10Xcd python[110X. Create
+  [11Xmy_chain.py[111X  in  this  directory and put the next three code boxes in it, in
+  order.     You     can     also    save    the    complete    Python    file
+  ([7X../python/real_space/examples/tutorial_chain_with_onsite_defect.py[107X) here as
+  [11Xmy_chain.py[111X. The terminal commands below use this same directory.[133X
+  
+  [33X[0;0YFirst   translate  the  onsite  and  hopping  matrices.  Python  writes  the
+  coordinate  of  site  [23Xn[123X  as [10X(n,)[110X, a tuple with one entry. Its first entry is
+  [10Xx[0][110X.  The  expression  [10Xhop.conj().T[110X  gives  the  Hermitian  adjoint for the
+  reverse bond.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Ximport numpy as np[104X
+    [4Xfrom real_space import Backend, classify_real_space[104X
+    [4Xfrom real_space import LatticeModel, integer_lattice[104X
+    [4X[104X
+    [4Xsx = np.array([[0, 1], [1, 0]])[104X
+    [4Xsz = np.diag([1, -1])[104X
+    [4Xhop = np.array([[1, 1], [-1, -1]]) / 2[104X
+    [4X[104X
+    [4Xdef onsite(n):[104X
+    [4X    if n == 0:[104X
+    [4X        return sz / 4[104X
+    [4X    return np.zeros_like(sz)[104X
+    [4X[104X
+    [4Xdef block(x, y):[104X
+    [4X    n, m = x[0], y[0][104X
+    [4X    if m == n:[104X
+    [4X        return onsite(n)[104X
+    [4X    if m == n + 1:[104X
+    [4X        return hop[104X
+    [4X    if m == n - 1:[104X
+    [4X        return hop.conj().T[104X
+    [4X    return np.zeros_like(sz)[104X
+  [4X[32X[104X
+  
+  [33X[0;0YThen define [10Xbuild_model(backend)[110X, the function the program calls to get your
+  model.   [10Xinteger_lattice[110X   takes   the  dimension  and  a  list  of  allowed
+  displacements  and supplies both the finite-ball and neighbor functions. The
+  three  displacements  below  mean one site to the left, the site itself, and
+  one  site to the right. [10Xbackend.generators[110X gives the generator order for the
+  chosen symmetry.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xdef build_model(backend):[104X
+    [4X    sites, neighbors = integer_lattice(1, [(-1,), (0,), (1,)])[104X
+    [4X    generators = [np.eye(2) if g == backend.identity else sx[104X
+    [4X                  for g in backend.generators][104X
+    [4X    return LatticeModel(reference=sz, generators=generators,[104X
+    [4X                        sites_in_ball=sites, neighbors=neighbors, block=block)[104X
+  [4X[32X[104X
+  
+  [33X[0;0YFinish  the  file  with  the  symmetry  and the calculation. The Python call
+  [10XBackend.from_template[110X  runs the same GAP function [10XBuildSymmetryInfo[110X with the
+  named  group  and AIII preset. The generator matrices in [10Xbuild_model[110X specify
+  how it acts on your two orbitals. The call uses your Hamiltonian at [23XR=2[123X.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xdef chiral_symmetry(*, gap=None):[104X
+    [4X    return Backend.from_template(template="point", group="C1", dimension=1,[104X
+    [4X                                 lift="spinless", azClass="AIII", gap=gap)[104X
+    [4X[104X
+    [4Xif __name__ == "__main__":[104X
+    [4X    symmetry = chiral_symmetry()[104X
+    [4X    result = classify_real_space(symmetry, build_model(symmetry), R=2)[104X
+    [4X    if result.status != "classified":[104X
+    [4X        raise SystemExit(f"{result.status}: {result.diagnostics}")[104X
+    [4X    print(result.status, result.label["coordinates"],[104X
+    [4X          "moduli", result.label["moduli"])[104X
+  [4X[32X[104X
+  
+  [33X[0;0YRun  [10Xpython  my_chain.py[110X from the same directory, using the environment from
+  Section [14X1.1[114X. The output is [10Xclassified [-1] moduli [0][110X. To inspect the defect
+  and the two directions of the bond, start Python in the same directory:[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xfrom my_chain import block[104X
+    [4Xprint(block((0,), (0,)), block((1,), (1,)))[104X
+    [4Xprint(block((0,), (1,)), block((1,), (0,)))[104X
+  [4X[32X[104X
+  
+  [33X[0;0YFor  a  different  catalog  group,  change  the name or spin-group ID in the
+  template and give the onsite matrices for that entry's generators. Chapter [14X6[114X
+  also   explains   how   to  pass  an  explicit  group  and  its  actions  to
+  [10XBuildSymmetryInfo[110X.  Python  can  run such a GAP definition in the model file
+  with [10XBackend.from_gap_source[110X.[133X
+  
+  [33X[0;0Y[13XCheck  an edit before entering a larger model.[113X Try the reference Hamiltonian
+  [23XH=\varepsilon[123X.  Make [10Xonsite(n)[110X return [10Xsz[110X for every site and set [10Xhop[110X to [10X0*sz[110X.
+  Keep  the  reference  and  chiral action as written. Save and rerun the same
+  command (or [10XRead("my_chain.g");[110X in GAP). Now [23XH_{0,0}=\sigma_z[123X, [23XH_{0,1}=0[123X and
+  the computed coordinates are [10X[0][110X.[133X
+  
+  [33X[0;0Y[13XAdapt the file to your lattice.[113X[133X
+  
+  [30X    [33X[0;6Y[13XGeometry.[113X  On  a square lattice with nearest-neighbor hopping, set the
+        spatial  dimension to [23X2[123X in the symmetry definition. Use site positions
+        [23X(n_1,n_2)[123X  and  displacements [23X(0,0),(\pm1,0),(0,\pm1)[123X. In Python, give
+        [10Xinteger_lattice[110X  dimension  2 and those five tuples. In GAP, enumerate
+        the   integer   pairs   with  [23Xn_1^2+n_2^2\le  r^2[123X  and  add  the  five
+        displacements  to  each  site for its neighbor list. For nonorthogonal
+        primitive  vectors  [23Xa_j[123X, return Cartesian positions [23Xx_n=\sum_j n_j a_j[123X
+        when enumerating the ball and neighbors.[133X
+  
+  [30X    [33X[0;6Y[13XHoppings.[113X  Enter  a  matrix  for  each  direction in [10Xblock(x,y)[110X. For a
+        bond-dependent  forward  hopping  [23XH_{n,n+1}=B(n)[123X,  the  reverse  query
+        [23XH_{n,n-1}[123X needs [23XB(n-1)^*[123X. Add any longer-range bond and its reverse to
+        the neighbors as well.[133X
+  
+  [30X    [33X[0;6Y[13XOrbitals  and  symmetries.[113X  With [23Xq[123X orbitals per site, every block, the
+        reference  and each onsite symmetry matrix have size [23Xq\times q[123X. Choose
+        a  reference  that  is  a  Hermitian  involution  with  the prescribed
+        symmetries.  For an antiunitary generator [23XU\mathsf K[123X, enter the matrix
+        [23XU[123X; the symmetry data supply complex conjugation.[133X
+  
+  
+  [1X1.4 [33X[0;0YBoundary anomaly patterns[133X[101X
+  
+  [33X[0;0YCan  the  bulk  phase  [23X(1,1)[123X in the paper's fourfold-rotation example have a
+  gapped boundary on four symmetry-related points? Can the gap extend over the
+  equator?  For  each  region  [23XX[123X we test whether the phase belongs to [23XK_X[123X, the
+  subgroup admitting a symmetry-preserving gap everywhere on [23XX[123X.[133X
+  
+  [33X[0;0Y[13XEnter  the  symmetry.[113X Take a three-dimensional system with fourfold rotation
+  about [23Xz[123X, spin-[23X1/2[123X electrons and time reversal squaring to [23X-1[123X (class AII). In
+  GAP, construct the boundary regions [10Xaps[110X, then compute their subgroups.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27XLoadPackage("freefermionicSPT");;[127X[104X
+    [4X[25Xgap>[125X [27Xspec := rec(template := "point", group := "C4", dimension := 3,[127X[104X
+    [4X[25X>[125X [27X            lift := "spin-half", azClass := "AII");;[127X[104X
+    [4X[25Xgap>[125X [27Xaps := AnomalyPatterns(spec);;[127X[104X
+    [4X[25Xgap>[125X [27Xdata := AnomalyPatternData(aps);;[127X[104X
+    [4X[25Xgap>[125X [27X[data.classification, data.complete];[127X[104X
+    [4X[28X[ [ 2, 2, 1 ], true ][128X[104X
+    [4X[25Xgap>[125X [27XList(data.patterns, p -> p.name);[127X[104X
+    [4X[28X[ "X0", "X1", "X2", "X3" ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YThe moduli [10X[2,2,1][110X give a bulk group [23X(\mathbb Z/2)^2[123X. The last coordinate is
+  zero modulo 1, so enter [23X(1,1)[123X as [10X[1,1,0][110X. Here [10Xtrue[110X means all four subgroups
+  were  computed. In the paper's [23XC_4[123X figure, [10XX0[110X is empty, [10XX1[110X is the four-point
+  orbit  of  a  generic point and [10XX2[110X is the equator. [10XX3[110X is a pole fixed by the
+  rotation; gapping it is equivalent to gapping the full sphere.[133X
+  
+  [33X[0;0Y[13XTest  the  bulk  phase.[113X  Construct  the  element in the bulk group from this
+  calculation,  look  up each region by name and test subgroup membership with
+  [10Xin[110X.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xbulk := Classification(AnomalyPatternAlgebra(aps));;[127X[104X
+    [4X[25Xgap>[125X [27Xphase := FGAbElement(bulk, [1,1,0]);;[127X[104X
+    [4X[25Xgap>[125X [27Xpoints := KGroup(GetAnomalyPatternByName(aps, "X1"));;[127X[104X
+    [4X[25Xgap>[125X [27Xequator := KGroup(GetAnomalyPatternByName(aps, "X2"));;[127X[104X
+    [4X[25Xgap>[125X [27X[phase in points, phase in equator];[127X[104X
+    [4X[28X[ true, false ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YOne symmetric choice of boundary conditions can gap all four points at once.
+  Some  anomaly  must  remain  somewhere  on  the equator. This is the paper's
+  rotation-protected    phase   with   a   hinge   anomaly.   Try   [10Xphase   :=
+  FGAbElement(bulk, [1,0,0]);;[110X and repeat the last line. The result is [10X[false,
+  false][110X: even the four points cannot be gapped simultaneously.[133X
+  
+  [33X[0;0YView      these      regions      in     the     boundary-pattern     viewer
+  ([7X../data/anomaly_patterns_data.html[107X) (3D, ordinary [23XC_4[123X, spin-half, AII). The
+  S4   and   S6  GAP  example  ([7X../examples/anomaly_patterns/boundary_s4_s6.g[107X)
+  reproduces   the   paper's  mobile  and  constrained  point  anomalies.  See
+  [2XAnomalyPatternData[102X ([14X4.2-5[114X) for the output fields.[133X
   

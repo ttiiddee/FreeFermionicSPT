@@ -1,14 +1,22 @@
+# Geometry-frame convention for the existing point-group constructors.
+# W=RealSpaceModule(A) carries the actual spatial action. The anomalyFrame
+# option supplies rows of standard template axes in OrthogonalBasis(W);
+# default identity preserves the original standard-coordinate interface.
+# Use the same frame on each restricted WH because subgroup restriction keeps
+# the Clifford coordinate order. Classification maps always use the original A.
+
 # AnomalyPatternsCn( A, n )
 InstallMethod( AnomalyPatternsCn, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, cn, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, cn, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupCn(n);
         cn := GeneratorsOfGroup(Gcry)[1];
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..3],
@@ -87,17 +95,22 @@ InstallMethod( AnomalyPatternsCn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 
         calc := function()
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Cn",n,frame);
 
         return rst;
     end 
@@ -106,17 +119,18 @@ InstallMethod( AnomalyPatternsCn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 # AnomalyPatternsSn( A, n )
 InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, sn, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, sn, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupSn(n);
         sn := GeneratorsOfGroup(Gcry)[1];
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
-        set := List([0..5],
+        set := List([0..6],
             function(i)
             local get_KGroup, rst;
 
@@ -147,7 +161,27 @@ InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                 end;
                 SetGetKGroup(rst, get_KGroup);
             elif i = 2 then
-                # X2
+                # X2 = G x_H S(U): the two exchanged latitude circles.
+                # H is the full pole stabilizer, including onsite symmetries.
+                rst := AnomalyPattern(fam, Concatenation("X", String(i)));
+                get_KGroup := function()
+                    local H, restriction, B, WH, basisH, U;
+
+                    H := StabilizerOfVector(W, basisW[3]);
+                    restriction := ClassificationOfSubgroupInfo(A, H);
+                    B := restriction.B;
+                    WH := RealSpaceModule(B);
+                    basisH := FFSPTAPBasis(WH, frame);
+                    U := SubAlgebraModule(WH, [basisH[1], basisH[2]]);
+                    SetOrthogonalBasis(U, Basis(U, [basisH[1], basisH[2]]));
+                    SetSignatureOfMetric(U, [0, 2]);
+                    # Pull back the sphere image along K(A) -> K(B).
+                    return PreImages(restriction.mapping,
+                        ClassificationOfMoreSphere(B, U));
+                end;
+                SetGetKGroup(rst, get_KGroup);
+            elif i = 3 then
+                # X3
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
                 get_KGroup := function()
                     local U, cls;
@@ -161,8 +195,8 @@ InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
-            elif i = 3 then
-                # X3
+            elif i = 4 then
+                # X4
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
                 get_KGroup := function()
                     local point, H, cls;
@@ -175,8 +209,8 @@ InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
-            elif i = 5 then
-                # X5
+            elif i = 6 then
+                # X6
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
                 get_KGroup := function()
                     local cls;
@@ -193,13 +227,16 @@ InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             return rst;
             end 
         );
+        # Manuscript generating arrows; caption equivalences are not imposed.
+        # set[i+1] is X_i, and [upper, lower] represents lower -> upper.
         rel := [
-            [set[2], set[1]],   # X1 covers X0            
-            [set[3], set[2]],   # X2 covers X1
-            [set[5], set[3]],   # X4 covers X2
-            [set[4], set[2]],   # X3 covers X1
-            [set[5], set[4]],   # X4 covers X3
-            [set[6], set[5]]    # X5 covers X4
+            [set[2], set[1]], # X0 -> X1
+            [set[3], set[2]], # X1 -> X2
+            [set[4], set[3]], # X2 -> X3
+            [set[5], set[3]], # X2 -> X4
+            [set[6], set[4]], # X3 -> X5
+            [set[6], set[5]], # X4 -> X5
+            [set[7], set[6]] # X5 -> X6
         ];
 
         rst := AnomalyPatterns(set, rel);
@@ -208,27 +245,38 @@ InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
-            # X_2
+            # X_2: induced latitude circle, using restriction plus sphere.
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
-            # X_5
-            KGroup(GetAnomalyPatternByName(rst, "X5"));
+            # X_4
+            ClosureOfAnomalyPatterns(rst);
+            KGroup(GetAnomalyPatternByName(rst, "X4"));
+            # X_6
+            ClosureOfAnomalyPatterns(rst);
+            KGroup(GetAnomalyPatternByName(rst, "X6"));
             if IsNiceInternalSymmetry(A) then
-                # X_4
-                kgrp_calc := GetAnomalyPatternByName(rst, "X4");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")))
-                );
+                # X_5
+                kgrp_calc := GetAnomalyPatternByName(rst, "X5");
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4")))
+                    );
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Sn",n,frame);
 
         return rst;
     end 
@@ -237,7 +285,7 @@ InstallMethod( AnomalyPatternsSn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 # AnomalyPatternsCnv( A, n )
 InstallMethod( AnomalyPatternsCnv, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, cn, my, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, cn, my, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupCnv(n);
         cn := GeneratorsOfGroup(Gcry)[1];
@@ -245,7 +293,8 @@ InstallMethod( AnomalyPatternsCnv, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..5],
@@ -355,21 +404,28 @@ InstallMethod( AnomalyPatternsCnv, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 
         calc := function()
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Cnv",n,frame);
 
         return rst;
     end 
@@ -378,7 +434,7 @@ InstallMethod( AnomalyPatternsCnv, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 # AnomalyPatternsCnh( A, n )
 InstallMethod( AnomalyPatternsCnh, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, cn, mz, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, cn, mz, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupCnh(n);
         cn := GeneratorsOfGroup(Gcry)[1];
@@ -386,7 +442,8 @@ InstallMethod( AnomalyPatternsCnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..9],
@@ -489,8 +546,8 @@ InstallMethod( AnomalyPatternsCnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -536,37 +593,49 @@ InstallMethod( AnomalyPatternsCnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
             # X_9
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X9"));
             if IsNiceInternalSymmetry(A) then
                 # X_6
                 kgrp_calc := GetAnomalyPatternByName(rst, "X6");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3"))
+                    ));
+                fi;
                 # X_7
                 kgrp_calc := GetAnomalyPatternByName(rst, "X7");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Cnh",n,frame);
 
         return rst;
     end 
@@ -575,7 +644,7 @@ InstallMethod( AnomalyPatternsCnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 # AnomalyPatternsDn( A, n )
 InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, cn, c2, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, cn, c2, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupDn(n);
         cn := GeneratorsOfGroup(Gcry)[1];
@@ -583,7 +652,8 @@ InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..16],
@@ -634,9 +704,9 @@ InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # U is the representation of H
                     point := [1, 0, 0];
                     point := RotationMatrix(4, 3, [1, 2])^(-1) * point; 
-                    point := LinearCombination(OrthogonalBasis(WH), point);
-                    U := SubAlgebraModule(WH, [ point, OrthogonalBasis(WH)[3] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ point, OrthogonalBasis(WH)[3] ]) );;
+                    point := LinearCombination(FFSPTAPBasis(WH,frame), point);
+                    U := SubAlgebraModule(WH, [ point, FFSPTAPBasis(WH,frame)[3] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ point, FFSPTAPBasis(WH,frame)[3] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -664,9 +734,9 @@ InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # U is the representation of H
                     point := RotationMatrix(2*n, 3, [1, 2]) * [1, 0, 0];
                     point := RotationMatrix(4, 3, [1, 2])^(-1) * point; 
-                    point := LinearCombination(OrthogonalBasis(WH), point);
-                    U := SubAlgebraModule(WH, [ point, OrthogonalBasis(WH)[3] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ point, OrthogonalBasis(WH)[3] ]) );;
+                    point := LinearCombination(FFSPTAPBasis(WH,frame), point);
+                    U := SubAlgebraModule(WH, [ point, FFSPTAPBasis(WH,frame)[3] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ point, FFSPTAPBasis(WH,frame)[3] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -692,8 +762,8 @@ InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -888,68 +958,91 @@ InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_7
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X7"));
             # X_8
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X8"));
             # X_12
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X12"));
             # X_16
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X16"));
             if IsNiceInternalSymmetry(A) then
                 # X_5
                 kgrp_calc := GetAnomalyPatternByName(rst, "X5");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_9
                 kgrp_calc := GetAnomalyPatternByName(rst, "X9");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_10
                 kgrp_calc := GetAnomalyPatternByName(rst, "X10");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X8"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X8"))
+                    ));
+                fi;
                 # X_13
                 kgrp_calc := GetAnomalyPatternByName(rst, "X13");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X11"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X11"))
+                    ));
+                fi;
                 # X_14
                 kgrp_calc := GetAnomalyPatternByName(rst, "X14");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X7")),
-                    KGroup(GetAnomalyPatternByName(rst, "X11"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X7")),
+                        KGroup(GetAnomalyPatternByName(rst, "X11"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Dn",n,frame);
 
         return rst;
     end 
@@ -958,7 +1051,7 @@ InstallMethod( AnomalyPatternsDn, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 # AnomalyPatternsDnh( A, n )
 InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, cn, c2, mz, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, cn, c2, mz, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupDnh(n);
         cn := GeneratorsOfGroup(Gcry)[1];
@@ -967,10 +1060,11 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
-        set := List([0..26],
+        set := List([0..29],
             function(i)
             local get_KGroup, rst;
 
@@ -1100,8 +1194,8 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -1129,9 +1223,9 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     # U is the representation of H
                     point := [1, 0, 0];
                     point := RotationMatrix(4, 3, [1, 2])^(-1) * point; 
-                    point := LinearCombination(OrthogonalBasis(WH), point);
-                    U := SubAlgebraModule(WH, [ point, OrthogonalBasis(WH)[3] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ point, OrthogonalBasis(WH)[3] ]) );;
+                    point := LinearCombination(FFSPTAPBasis(WH,frame), point);
+                    U := SubAlgebraModule(WH, [ point, FFSPTAPBasis(WH,frame)[3] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ point, FFSPTAPBasis(WH,frame)[3] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -1159,9 +1253,9 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     # U is the representation of H
                     point := RotationMatrix(2*n, 3, [1,2]) * [1, 0, 0];
                     point := RotationMatrix(4, 3, [1, 2])^(-1) * point; 
-                    point := LinearCombination(OrthogonalBasis(WH), point);
-                    U := SubAlgebraModule(WH, [ point, OrthogonalBasis(WH)[3] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ point, OrthogonalBasis(WH)[3] ]) );;
+                    point := LinearCombination(FFSPTAPBasis(WH,frame), point);
+                    U := SubAlgebraModule(WH, [ point, FFSPTAPBasis(WH,frame)[3] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ point, FFSPTAPBasis(WH,frame)[3] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -1186,8 +1280,8 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
-            elif i = 26 then
-                # X26
+            elif i = 29 then
+                # X29
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
                 get_KGroup := function()
                     local cls;
@@ -1197,6 +1291,11 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
+            elif i in [22, 23, 24] then
+                # Mixed three-vertex graphs: one complete mirror edge and
+                # interior connections. X22/X23/X24 retain the L/R/B edge.
+                # No direct mass solver is installed; use order bounds only.
+                rst := AnomalyPattern(fam, Concatenation("X", String(i)));
             else
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
             fi;
@@ -1204,312 +1303,61 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
             return rst;
             end 
         );
+        # set[i+1] is X_i. Relations are [upper, lower], so
+        # [set[j+1], set[i+1]] denotes the arrow X_i -> X_j.
+        # Manuscript generating arrows; caption equivalences are not imposed.
+        # set[i+1] is X_i, and [upper, lower] represents lower -> upper.
         rel := [
-            # X0
-            [set[2], set[1]],   # X1 covers X0
-
-            # X1
-            [set[3], set[2]],   # X2 covers X1
-            [set[4], set[2]],   # X3 covers X1
-            [set[5], set[2]],   # X4 covers X1
-            [set[6], set[2]],   # X5 covers X1
-            [set[7], set[2]],   # X6 covers X1
-            [set[8], set[2]],   # X7 covers X1
-            [set[9], set[2]],   # X8 covers X1
-            [set[10], set[2]],  # X9 covers X1
-            [set[11], set[2]],  # X10 covers X1
-            [set[12], set[2]],  # X11 covers X1
-            [set[13], set[2]],  # X12 covers X1
-            [set[14], set[2]],  # X13 covers X1
-            [set[15], set[2]],  # X14 covers X1
-            [set[16], set[2]],  # X15 covers X1
-            [set[17], set[2]],  # X16 covers X1
-            [set[18], set[2]],  # X17 covers X1
-            [set[19], set[2]],  # X18 covers X1
-            [set[20], set[2]],  # X19 covers X1
-            [set[21], set[2]],  # X20 covers X1
-            [set[22], set[2]],  # X21 covers X1
-            [set[23], set[2]],  # X22 covers X1
-            [set[24], set[2]],  # X23 covers X1
-            [set[25], set[2]],  # X24 covers X1
-            [set[26], set[2]],  # X25 covers X1
-            [set[27], set[2]],  # X26 covers X1
-
-            # X2
-            [set[6], set[3]],   # X5 covers X2
-            [set[7], set[3]],   # X6 covers X2
-            [set[9], set[3]],   # X8 covers X2
-            [set[10], set[3]],  # X9 covers X2
-            [set[12], set[3]],  # X11 covers X2
-            [set[13], set[3]],  # X12 covers X2
-            [set[14], set[3]],  # X13 covers X2
-            [set[15], set[3]],  # X14 covers X2
-            [set[16], set[3]],  # X15 covers X2
-            [set[17], set[3]],  # X16 covers X2
-            [set[18], set[3]],  # X17 covers X2
-            [set[19], set[3]],  # X18 covers X2
-            [set[20], set[3]],  # X19 covers X2
-            [set[21], set[3]],  # X20 covers X2
-            [set[22], set[3]],  # X21 covers X2
-            [set[23], set[3]],  # X22 covers X2
-            [set[24], set[3]],  # X23 covers X2
-            [set[25], set[3]],  # X24 covers X2
-            [set[26], set[3]],  # X25 covers X2
-            [set[27], set[3]],  # X26 covers X2
-
-            # X3
-            [set[6], set[4]],   # X5 covers X3
-            [set[8], set[4]],   # X7 covers X3
-            [set[9], set[4]],   # X8 covers X3
-            [set[11], set[4]],  # X10 covers X3
-            [set[12], set[4]],  # X11 covers X3
-            [set[13], set[4]],  # X12 covers X3
-            [set[14], set[4]],  # X13 covers X3
-            [set[15], set[4]],  # X14 covers X3
-            [set[16], set[4]],  # X15 covers X3
-            [set[17], set[4]],  # X16 covers X3
-            [set[18], set[4]],  # X17 covers X3
-            [set[19], set[4]],  # X18 covers X3
-            [set[20], set[4]],  # X19 covers X3
-            [set[21], set[4]],  # X20 covers X3
-            [set[22], set[4]],  # X21 covers X3
-            [set[23], set[4]],  # X22 covers X3
-            [set[24], set[4]],  # X23 covers X3
-            [set[25], set[4]],  # X24 covers X3
-            [set[26], set[4]],  # X25 covers X3
-            [set[27], set[4]],  # X26 covers X3
-
-            # X4
-            [set[7], set[5]],   # X6 covers X4
-            [set[8], set[5]],   # X7 covers X4
-            [set[10], set[5]],  # X9 covers X4
-            [set[11], set[5]],  # X10 covers X4
-            [set[12], set[5]],  # X11 covers X4
-            [set[13], set[5]],  # X12 covers X4
-            [set[14], set[5]],  # X13 covers X4
-            [set[15], set[5]],  # X14 covers X4
-            [set[16], set[5]],  # X15 covers X4
-            [set[17], set[5]],  # X16 covers X4
-            [set[18], set[5]],  # X17 covers X4
-            [set[19], set[5]],  # X18 covers X4
-            [set[20], set[5]],  # X19 covers X4
-            [set[21], set[5]],  # X20 covers X4
-            [set[22], set[5]],  # X21 covers X4
-            [set[23], set[5]],  # X22 covers X4
-            [set[24], set[5]],  # X23 covers X4
-            [set[25], set[5]],  # X24 covers X4
-            [set[26], set[5]],  # X25 covers X4
-            [set[27], set[5]],  # X26 covers X4
-
-            # X5
-            [set[14], set[6]],  # X13 covers X5
-            [set[15], set[6]],  # X14 covers X5
-            [set[16], set[6]],  # X15 covers X5
-            [set[18], set[6]],  # X17 covers X5
-            [set[19], set[6]],  # X18 covers X5
-            [set[22], set[6]],  # X21 covers X5
-            [set[23], set[6]],  # X22 covers X5
-            [set[24], set[6]],  # X23 covers X5
-            [set[25], set[6]],  # X24 covers X5
-            [set[26], set[6]],  # X25 covers X5
-            [set[27], set[6]],  # X26 covers X5
-
-            # X6
-            [set[13], set[7]],  # X12 covers X6
-            [set[15], set[7]],  # X14 covers X6
-            [set[17], set[7]],  # X16 covers X6
-            [set[18], set[7]],  # X17 covers X6
-            [set[20], set[7]],  # X19 covers X6
-            [set[22], set[7]],  # X21 covers X6
-            [set[23], set[7]],  # X22 covers X6
-            [set[24], set[7]],  # X23 covers X6
-            [set[25], set[7]],  # X24 covers X6
-            [set[26], set[7]],  # X25 covers X6
-            [set[27], set[7]],  # X26 covers X6
-
-            # X7
-            [set[12], set[8]],  # X11 covers X7
-            [set[16], set[8]],  # X15 covers X7
-            [set[17], set[8]],  # X16 covers X7
-            [set[19], set[8]],  # X18 covers X7
-            [set[20], set[8]],  # X19 covers X7
-            [set[22], set[8]],  # X21 covers X7
-            [set[23], set[8]],  # X22 covers X7
-            [set[24], set[8]],  # X23 covers X7
-            [set[25], set[8]],  # X24 covers X7
-            [set[26], set[8]],  # X25 covers X7
-            [set[27], set[8]],  # X26 covers X7
-
-            # X8
-            [set[12], set[9]],  # X11 covers X8
-            [set[13], set[9]],  # X12 covers X8
-            [set[15], set[9]],  # X14 covers X8
-            [set[16], set[9]],  # X15 covers X8
-            [set[17], set[9]],  # X16 covers X8
-            [set[18], set[9]],  # X17 covers X8
-            [set[19], set[9]],  # X18 covers X8
-            [set[20], set[9]],  # X19 covers X8
-            [set[21], set[9]],  # X20 covers X8
-            [set[22], set[9]],  # X21 covers X8
-            [set[23], set[9]],  # X22 covers X8
-            [set[24], set[9]],  # X23 covers X8
-            [set[25], set[9]],  # X24 covers X8
-            [set[26], set[9]],  # X25 covers X8
-            [set[27], set[9]],  # X26 covers X8
-
-            # X9
-            [set[12], set[10]], # X11 covers X9
-            [set[14], set[10]], # X13 covers X9
-            [set[15], set[10]], # X14 covers X9
-            [set[16], set[10]], # X15 covers X9
-            [set[17], set[10]], # X16 covers X9
-            [set[18], set[10]], # X17 covers X9
-            [set[19], set[10]], # X18 covers X9
-            [set[20], set[10]], # X19 covers X9
-            [set[21], set[10]], # X20 covers X9
-            [set[22], set[10]], # X21 covers X9
-            [set[23], set[10]], # X22 covers X9
-            [set[24], set[10]], # X23 covers X9
-            [set[25], set[10]], # X24 covers X9
-            [set[26], set[10]], # X25 covers X9
-            [set[27], set[10]], # X26 covers X9
-
-            # X10
-            [set[13], set[11]], # X12 covers X10
-            [set[14], set[11]], # X13 covers X10
-            [set[15], set[11]], # X14 covers X10
-            [set[16], set[11]], # X15 covers X10
-            [set[17], set[11]], # X16 covers X10
-            [set[18], set[11]], # X17 covers X10
-            [set[19], set[11]], # X18 covers X10
-            [set[20], set[11]], # X19 covers X10
-            [set[21], set[11]], # X20 covers X10
-            [set[22], set[11]], # X21 covers X10
-            [set[23], set[11]], # X22 covers X10
-            [set[24], set[11]], # X23 covers X10
-            [set[25], set[11]], # X24 covers X10
-            [set[26], set[11]], # X25 covers X10
-            [set[27], set[11]], # X26 covers X10
-
-            # X11
-            [set[16], set[12]], # X15 covers X11
-            [set[17], set[12]], # X16 covers X11
-            [set[19], set[12]], # X18 covers X11
-            [set[20], set[12]], # X19 covers X11
-            [set[22], set[12]], # X21 covers X11
-            [set[23], set[12]], # X22 covers X11
-            [set[24], set[12]], # X23 covers X11
-            [set[25], set[12]], # X24 covers X11
-            [set[26], set[12]], # X25 covers X11
-            [set[27], set[12]], # X26 covers X11
-
-            # X12
-            [set[15], set[13]], # X14 covers X12
-            [set[17], set[13]], # X16 covers X12
-            [set[18], set[13]], # X17 covers X12
-            [set[20], set[13]], # X19 covers X12
-            [set[22], set[13]], # X21 covers X12
-            [set[23], set[13]], # X22 covers X12
-            [set[24], set[13]], # X23 covers X12
-            [set[25], set[13]], # X24 covers X12
-            [set[26], set[13]], # X25 covers X12
-            [set[27], set[13]], # X26 covers X12
-
-            # X13
-            [set[15], set[14]], # X14 covers X13
-            [set[16], set[14]], # X15 covers X13
-            [set[18], set[14]], # X17 covers X13
-            [set[19], set[14]], # X18 covers X13
-            [set[22], set[14]], # X21 covers X13
-            [set[23], set[14]], # X22 covers X13
-            [set[24], set[14]], # X23 covers X13
-            [set[25], set[14]], # X24 covers X13
-            [set[26], set[14]], # X25 covers X13
-            [set[27], set[14]], # X26 covers X13
-
-            # X14
-            [set[18], set[15]], # X17 covers X14
-            [set[22], set[15]], # X21 covers X14
-            [set[23], set[15]], # X22 covers X14
-            [set[24], set[15]], # X23 covers X14
-            [set[25], set[15]], # X24 covers X14
-            [set[26], set[15]], # X25 covers X14
-            [set[27], set[15]], # X26 covers X14
-
-            # X15
-            [set[19], set[16]], # X18 covers X15
-            [set[22], set[16]], # X21 covers X15
-            [set[23], set[16]], # X22 covers X15
-            [set[24], set[16]], # X23 covers X15
-            [set[25], set[16]], # X24 covers X15
-            [set[26], set[16]], # X25 covers X15
-            [set[27], set[16]], # X26 covers X15
-
-            # X16
-            [set[20], set[17]], # X19 covers X16
-            [set[22], set[17]], # X21 covers X16
-            [set[23], set[17]], # X22 covers X16
-            [set[24], set[17]], # X23 covers X16
-            [set[25], set[17]], # X24 covers X16
-            [set[26], set[17]], # X25 covers X16
-            [set[27], set[17]], # X26 covers X16
-
-            # X17
-            [set[23], set[18]], # X22 covers X17
-            [set[24], set[18]], # X23 covers X17
-            [set[26], set[18]], # X25 covers X17
-            [set[27], set[18]], # X26 covers X17
-
-            # X18
-            [set[23], set[19]], # X22 covers X18
-            [set[25], set[19]], # X24 covers X18
-            [set[26], set[19]], # X25 covers X18
-            [set[27], set[19]], # X26 covers X18
-
-            # X19
-            [set[24], set[20]], # X23 covers X19
-            [set[25], set[20]], # X24 covers X19
-            [set[26], set[20]], # X25 covers X19
-            [set[27], set[20]], # X26 covers X19
-
-            # X20
-            [set[12], set[21]], # X11 covers X20
-            [set[13], set[21]], # X12 covers X20
-            [set[14], set[21]], # X13 covers X20
-            [set[15], set[21]], # X14 covers X20
-            [set[16], set[21]], # X15 covers X20
-            [set[17], set[21]], # X16 covers X20
-            [set[18], set[21]], # X17 covers X20
-            [set[19], set[21]], # X18 covers X20
-            [set[20], set[21]], # X19 covers X20
-            [set[22], set[21]], # X21 covers X20
-            [set[23], set[21]], # X22 covers X20
-            [set[24], set[21]], # X23 covers X20
-            [set[25], set[21]], # X24 covers X20
-            [set[26], set[21]], # X25 covers X20
-            [set[27], set[21]], # X26 covers X20
-
-            # X21
-            [set[23], set[22]], # X22 covers X21
-            [set[24], set[22]], # X23 covers X21
-            [set[25], set[22]], # X24 covers X21
-            [set[26], set[22]], # X25 covers X21
-            [set[27], set[22]], # X26 covers X21
-
-            # X22
-            [set[26], set[23]], # X25 covers X22
-            [set[27], set[23]], # X26 covers X22
-
-            # X23
-            [set[26], set[24]], # X25 covers X23
-            [set[27], set[24]], # X26 covers X23
-
-            # X24
-            [set[26], set[25]], # X25 covers X24
-            [set[27], set[25]],  # X26 covers X24
-            
-            # X25
-            [set[27], set[26]]  # X26 covers X25
+            [set[2], set[1]], # X0 -> X1
+            [set[3], set[2]], # X1 -> X2
+            [set[4], set[2]], # X1 -> X3
+            [set[5], set[2]], # X1 -> X4
+            [set[9], set[3]], # X2 -> X8
+            [set[10], set[3]], # X2 -> X9
+            [set[9], set[4]], # X3 -> X8
+            [set[11], set[4]], # X3 -> X10
+            [set[10], set[5]], # X4 -> X9
+            [set[11], set[5]], # X4 -> X10
+            [set[14], set[6]], # X5 -> X13
+            [set[13], set[7]], # X6 -> X12
+            [set[12], set[8]], # X7 -> X11
+            [set[6], set[9]], # X8 -> X5
+            [set[21], set[9]], # X8 -> X20
+            [set[7], set[10]], # X9 -> X6
+            [set[21], set[10]], # X9 -> X20
+            [set[8], set[11]], # X10 -> X7
+            [set[21], set[11]], # X10 -> X20
+            [set[16], set[12]], # X11 -> X15
+            [set[17], set[12]], # X11 -> X16
+            [set[15], set[13]], # X12 -> X14
+            [set[17], set[13]], # X12 -> X16
+            [set[15], set[14]], # X13 -> X14
+            [set[16], set[14]], # X13 -> X15
+            [set[18], set[15]], # X14 -> X17
+            [set[22], set[15]], # X14 -> X21
+            [set[19], set[16]], # X15 -> X18
+            [set[22], set[16]], # X15 -> X21
+            [set[20], set[17]], # X16 -> X19
+            [set[22], set[17]], # X16 -> X21
+            [set[23], set[18]], # X17 -> X22
+            [set[24], set[19]], # X18 -> X23
+            [set[25], set[20]], # X19 -> X24
+            [set[12], set[21]], # X20 -> X11
+            [set[13], set[21]], # X20 -> X12
+            [set[14], set[21]], # X20 -> X13
+            [set[23], set[22]], # X21 -> X22
+            [set[24], set[22]], # X21 -> X23
+            [set[25], set[22]], # X21 -> X24
+            [set[26], set[23]], # X22 -> X25
+            [set[27], set[23]], # X22 -> X26
+            [set[26], set[24]], # X23 -> X25
+            [set[28], set[24]], # X23 -> X27
+            [set[27], set[25]], # X24 -> X26
+            [set[28], set[25]], # X24 -> X27
+            [set[29], set[26]], # X25 -> X28
+            [set[29], set[27]], # X26 -> X28
+            [set[29], set[28]], # X27 -> X28
+            [set[30], set[29]] # X28 -> X29
         ];
 
         rst := AnomalyPatterns(set, rel);
@@ -1518,50 +1366,69 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_7
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X7"));
             # X_8
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X8"));
             # X_9
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X9"));
             # X_10
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X10"));
             # X_19
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X19"));
-            # X_26
-            KGroup(GetAnomalyPatternByName(rst, "X26"));
+            # X_29
+            ClosureOfAnomalyPatterns(rst);
+            KGroup(GetAnomalyPatternByName(rst, "X29"));
             if IsNiceInternalSymmetry(A) then
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X7")),
-                    KGroup(GetAnomalyPatternByName(rst, "X9"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X7")),
+                        KGroup(GetAnomalyPatternByName(rst, "X9"))
+                    ));
+                fi;
                 # X_12
                 kgrp_calc := GetAnomalyPatternByName(rst, "X12");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X10"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X10"))
+                    ));
+                fi;
                 # X_13
                 kgrp_calc := GetAnomalyPatternByName(rst, "X13");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X9"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X9"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
@@ -1569,41 +1436,52 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
             if IsNiceInternalSymmetry(A) then
                 # X_14
                 kgrp_calc := GetAnomalyPatternByName(rst, "X14");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_15
                 kgrp_calc := GetAnomalyPatternByName(rst, "X15");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_16
                 kgrp_calc := GetAnomalyPatternByName(rst, "X16");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_20
                 kgrp_calc := GetAnomalyPatternByName(rst, "X20");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_21
                 kgrp_calc := GetAnomalyPatternByName(rst, "X21");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Dnh",n,frame);
 
         return rst;
     end 
@@ -1612,7 +1490,7 @@ InstallMethod( AnomalyPatternsDnh, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 # AnomalyPatternsDnd( A, n )
 InstallMethod( AnomalyPatternsDnd, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra, IsInt ], 
     function(A, n)
-        local Gcry, s2n, my, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, s2n, my, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupDnd(n);
         s2n := GeneratorsOfGroup(Gcry)[1];
@@ -1620,7 +1498,8 @@ InstallMethod( AnomalyPatternsDnd, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..13],
@@ -1739,9 +1618,9 @@ InstallMethod( AnomalyPatternsDnd, "for a TwistedGroupCliffordAlgebra", [ IsTwis
                     # U is the representation of H
                     point := RotationMatrix(4*n, 3, [1, 2]) * [1, 0, 0];
                     point := RotationMatrix(4, 3, [1, 2])^(-1) * point; 
-                    point := LinearCombination(OrthogonalBasis(WH), point);
-                    U := SubAlgebraModule(WH, [ point, OrthogonalBasis(WH)[3] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ point, OrthogonalBasis(WH)[3] ]) );;
+                    point := LinearCombination(FFSPTAPBasis(WH,frame), point);
+                    U := SubAlgebraModule(WH, [ point, FFSPTAPBasis(WH,frame)[3] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ point, FFSPTAPBasis(WH,frame)[3] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -1796,34 +1675,46 @@ InstallMethod( AnomalyPatternsDnd, "for a TwistedGroupCliffordAlgebra", [ IsTwis
             local kgrp_calc, point;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
             # X_10
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X10"));
             # X_13
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X13"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             if IsNiceInternalSymmetry(A) then
                 # X_7
                 kgrp_calc := GetAnomalyPatternByName(rst, "X7");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3"))
+                    ));
+                fi;
                 # X_8
                 kgrp_calc := GetAnomalyPatternByName(rst, "X8");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X5"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X5"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
@@ -1831,21 +1722,26 @@ InstallMethod( AnomalyPatternsDnd, "for a TwistedGroupCliffordAlgebra", [ IsTwis
             if IsNiceInternalSymmetry(A) then
                 # X_10
                 kgrp_calc := GetAnomalyPatternByName(rst, "X10");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X4")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X4")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X4")),
-                    KGroup(GetAnomalyPatternByName(rst, "X5"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X4")),
+                        KGroup(GetAnomalyPatternByName(rst, "X5"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Dnd",n,frame);
 
         return rst;
     end 
@@ -1854,7 +1750,7 @@ InstallMethod( AnomalyPatternsDnd, "for a TwistedGroupCliffordAlgebra", [ IsTwis
 # AnomalyPatternsT( A )
 InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local Gcry, c2, c3, v1, v2, v3, v4, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, c2, c3, v1, v2, v3, v4, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupT();
         c2 := GeneratorsOfGroup(Gcry)[1];
@@ -1867,7 +1763,8 @@ InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..16],
@@ -1926,8 +1823,8 @@ InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -1965,8 +1862,8 @@ InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -1994,8 +1891,8 @@ InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -2175,72 +2072,96 @@ InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_7
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X7"));
             # X_8
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X8"));
             # X_16
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X16"));
             if IsNiceInternalSymmetry(A) then
                 # X_5
                 kgrp_calc := GetAnomalyPatternByName(rst, "X5");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_9
                 kgrp_calc := GetAnomalyPatternByName(rst, "X9");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_10
                 kgrp_calc := GetAnomalyPatternByName(rst, "X10");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X8"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X8"))
+                    ));
+                fi;
                 # X_12
                 kgrp_calc := GetAnomalyPatternByName(rst, "X12");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X10"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X10"))
+                    ));
+                fi;
                 # X_13
                 kgrp_calc := GetAnomalyPatternByName(rst, "X13");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X11"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X11"))
+                    ));
+                fi;
                 # X_14
                 kgrp_calc := GetAnomalyPatternByName(rst, "X14");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X7")),
-                    KGroup(GetAnomalyPatternByName(rst, "X11"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X7")),
+                        KGroup(GetAnomalyPatternByName(rst, "X11"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"T",0,frame);
 
         return rst;
     end 
@@ -2249,7 +2170,7 @@ InstallMethod( AnomalyPatternsT, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
 # AnomalyPatternsTh( A )
 InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local Gcry, c2, c3, mz, v1, v2, v3, v4, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, c2, c3, mz, v1, v2, v3, v4, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupTh();
         c2 := GeneratorsOfGroup(Gcry)[1];
@@ -2263,7 +2184,8 @@ InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..13],
@@ -2322,8 +2244,8 @@ InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -2393,8 +2315,8 @@ InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -2521,20 +2443,28 @@ InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_16
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X13"));
 
             ClosureOfAnomalyPatterns(rst);
@@ -2542,33 +2472,42 @@ InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             if IsNiceInternalSymmetry(A) then
                 # X_7
                 kgrp_calc := GetAnomalyPatternByName(rst, "X7");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_8
                 kgrp_calc := GetAnomalyPatternByName(rst, "X8");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_10
                 kgrp_calc := GetAnomalyPatternByName(rst, "X10");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X5"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X5"))
+                    ));
+                fi;
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X8"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X8"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Th",0,frame);
 
         return rst;
     end 
@@ -2577,7 +2516,7 @@ InstallMethod( AnomalyPatternsTh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 # AnomalyPatternsTd( A )
 InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local Gcry, s4, c3, v1, v2, v3, l1, l2, l3, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, s4, c3, v1, v2, v3, l1, l2, l3, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupTd();
         s4 := GeneratorsOfGroup(Gcry)[1];
@@ -2592,10 +2531,11 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
-        set := List([0..26],
+        set := List([0..29],
             function(i)
             local get_KGroup, rst;
 
@@ -2725,8 +2665,8 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -2762,8 +2702,8 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -2801,8 +2741,8 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -2814,8 +2754,8 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
-            elif i = 26 then
-                # X26
+            elif i = 29 then
+                # X29
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
                 get_KGroup := function()
                     local cls;
@@ -2825,6 +2765,11 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
+            elif i in [22, 23, 24] then
+                # Mixed three-vertex graphs: one complete mirror edge and
+                # interior connections. X22/X23/X24 retain the L/R/B edge.
+                # No direct mass solver is installed; use order bounds only.
+                rst := AnomalyPattern(fam, Concatenation("X", String(i)));
             else
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
             fi;
@@ -2832,312 +2777,59 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             return rst;
             end 
         );
+        # Manuscript generating arrows; caption equivalences are not imposed.
+        # set[i+1] is X_i, and [upper, lower] represents lower -> upper.
         rel := [
-            # X0
-            [set[2], set[1]],   # X1 covers X0
-
-            # X1
-            [set[3], set[2]],   # X2 covers X1
-            [set[4], set[2]],   # X3 covers X1
-            [set[5], set[2]],   # X4 covers X1
-            [set[6], set[2]],   # X5 covers X1
-            [set[7], set[2]],   # X6 covers X1
-            [set[8], set[2]],   # X7 covers X1
-            [set[9], set[2]],   # X8 covers X1
-            [set[10], set[2]],  # X9 covers X1
-            [set[11], set[2]],  # X10 covers X1
-            [set[12], set[2]],  # X11 covers X1
-            [set[13], set[2]],  # X12 covers X1
-            [set[14], set[2]],  # X13 covers X1
-            [set[15], set[2]],  # X14 covers X1
-            [set[16], set[2]],  # X15 covers X1
-            [set[17], set[2]],  # X16 covers X1
-            [set[18], set[2]],  # X17 covers X1
-            [set[19], set[2]],  # X18 covers X1
-            [set[20], set[2]],  # X19 covers X1
-            [set[21], set[2]],  # X20 covers X1
-            [set[22], set[2]],  # X21 covers X1
-            [set[23], set[2]],  # X22 covers X1
-            [set[24], set[2]],  # X23 covers X1
-            [set[25], set[2]],  # X24 covers X1
-            [set[26], set[2]],  # X25 covers X1
-            [set[27], set[2]],  # X26 covers X1
-
-            # X2
-            [set[6], set[3]],   # X5 covers X2
-            [set[7], set[3]],   # X6 covers X2
-            [set[9], set[3]],   # X8 covers X2
-            [set[10], set[3]],  # X9 covers X2
-            [set[12], set[3]],  # X11 covers X2
-            [set[13], set[3]],  # X12 covers X2
-            [set[14], set[3]],  # X13 covers X2
-            [set[15], set[3]],  # X14 covers X2
-            [set[16], set[3]],  # X15 covers X2
-            [set[17], set[3]],  # X16 covers X2
-            [set[18], set[3]],  # X17 covers X2
-            [set[19], set[3]],  # X18 covers X2
-            [set[20], set[3]],  # X19 covers X2
-            [set[21], set[3]],  # X20 covers X2
-            [set[22], set[3]],  # X21 covers X2
-            [set[23], set[3]],  # X22 covers X2
-            [set[24], set[3]],  # X23 covers X2
-            [set[25], set[3]],  # X24 covers X2
-            [set[26], set[3]],  # X25 covers X2
-            [set[27], set[3]],  # X26 covers X2
-
-            # X3
-            [set[6], set[4]],   # X5 covers X3
-            [set[8], set[4]],   # X7 covers X3
-            [set[9], set[4]],   # X8 covers X3
-            [set[11], set[4]],  # X10 covers X3
-            [set[12], set[4]],  # X11 covers X3
-            [set[13], set[4]],  # X12 covers X3
-            [set[14], set[4]],  # X13 covers X3
-            [set[15], set[4]],  # X14 covers X3
-            [set[16], set[4]],  # X15 covers X3
-            [set[17], set[4]],  # X16 covers X3
-            [set[18], set[4]],  # X17 covers X3
-            [set[19], set[4]],  # X18 covers X3
-            [set[20], set[4]],  # X19 covers X3
-            [set[21], set[4]],  # X20 covers X3
-            [set[22], set[4]],  # X21 covers X3
-            [set[23], set[4]],  # X22 covers X3
-            [set[24], set[4]],  # X23 covers X3
-            [set[25], set[4]],  # X24 covers X3
-            [set[26], set[4]],  # X25 covers X3
-            [set[27], set[4]],  # X26 covers X3
-
-            # X4
-            [set[7], set[5]],   # X6 covers X4
-            [set[8], set[5]],   # X7 covers X4
-            [set[10], set[5]],  # X9 covers X4
-            [set[11], set[5]],  # X10 covers X4
-            [set[12], set[5]],  # X11 covers X4
-            [set[13], set[5]],  # X12 covers X4
-            [set[14], set[5]],  # X13 covers X4
-            [set[15], set[5]],  # X14 covers X4
-            [set[16], set[5]],  # X15 covers X4
-            [set[17], set[5]],  # X16 covers X4
-            [set[18], set[5]],  # X17 covers X4
-            [set[19], set[5]],  # X18 covers X4
-            [set[20], set[5]],  # X19 covers X4
-            [set[21], set[5]],  # X20 covers X4
-            [set[22], set[5]],  # X21 covers X4
-            [set[23], set[5]],  # X22 covers X4
-            [set[24], set[5]],  # X23 covers X4
-            [set[25], set[5]],  # X24 covers X4
-            [set[26], set[5]],  # X25 covers X4
-            [set[27], set[5]],  # X26 covers X4
-
-            # X5
-            [set[14], set[6]],  # X13 covers X5
-            [set[15], set[6]],  # X14 covers X5
-            [set[16], set[6]],  # X15 covers X5
-            [set[18], set[6]],  # X17 covers X5
-            [set[19], set[6]],  # X18 covers X5
-            [set[22], set[6]],  # X21 covers X5
-            [set[23], set[6]],  # X22 covers X5
-            [set[24], set[6]],  # X23 covers X5
-            [set[25], set[6]],  # X24 covers X5
-            [set[26], set[6]],  # X25 covers X5
-            [set[27], set[6]],  # X26 covers X5
-
-            # X6
-            [set[13], set[7]],  # X12 covers X6
-            [set[15], set[7]],  # X14 covers X6
-            [set[17], set[7]],  # X16 covers X6
-            [set[18], set[7]],  # X17 covers X6
-            [set[20], set[7]],  # X19 covers X6
-            [set[22], set[7]],  # X21 covers X6
-            [set[23], set[7]],  # X22 covers X6
-            [set[24], set[7]],  # X23 covers X6
-            [set[25], set[7]],  # X24 covers X6
-            [set[26], set[7]],  # X25 covers X6
-            [set[27], set[7]],  # X26 covers X6
-
-            # X7
-            [set[12], set[8]],  # X11 covers X7
-            [set[16], set[8]],  # X15 covers X7
-            [set[17], set[8]],  # X16 covers X7
-            [set[19], set[8]],  # X18 covers X7
-            [set[20], set[8]],  # X19 covers X7
-            [set[22], set[8]],  # X21 covers X7
-            [set[23], set[8]],  # X22 covers X7
-            [set[24], set[8]],  # X23 covers X7
-            [set[25], set[8]],  # X24 covers X7
-            [set[26], set[8]],  # X25 covers X7
-            [set[27], set[8]],  # X26 covers X7
-
-            # X8
-            [set[12], set[9]],  # X11 covers X8
-            [set[13], set[9]],  # X12 covers X8
-            [set[15], set[9]],  # X14 covers X8
-            [set[16], set[9]],  # X15 covers X8
-            [set[17], set[9]],  # X16 covers X8
-            [set[18], set[9]],  # X17 covers X8
-            [set[19], set[9]],  # X18 covers X8
-            [set[20], set[9]],  # X19 covers X8
-            [set[21], set[9]],  # X20 covers X8
-            [set[22], set[9]],  # X21 covers X8
-            [set[23], set[9]],  # X22 covers X8
-            [set[24], set[9]],  # X23 covers X8
-            [set[25], set[9]],  # X24 covers X8
-            [set[26], set[9]],  # X25 covers X8
-            [set[27], set[9]],  # X26 covers X8
-
-            # X9
-            [set[12], set[10]], # X11 covers X9
-            [set[14], set[10]], # X13 covers X9
-            [set[15], set[10]], # X14 covers X9
-            [set[16], set[10]], # X15 covers X9
-            [set[17], set[10]], # X16 covers X9
-            [set[18], set[10]], # X17 covers X9
-            [set[19], set[10]], # X18 covers X9
-            [set[20], set[10]], # X19 covers X9
-            [set[21], set[10]], # X20 covers X9
-            [set[22], set[10]], # X21 covers X9
-            [set[23], set[10]], # X22 covers X9
-            [set[24], set[10]], # X23 covers X9
-            [set[25], set[10]], # X24 covers X9
-            [set[26], set[10]], # X25 covers X9
-            [set[27], set[10]], # X26 covers X9
-
-            # X10
-            [set[13], set[11]], # X12 covers X10
-            [set[14], set[11]], # X13 covers X10
-            [set[15], set[11]], # X14 covers X10
-            [set[16], set[11]], # X15 covers X10
-            [set[17], set[11]], # X16 covers X10
-            [set[18], set[11]], # X17 covers X10
-            [set[19], set[11]], # X18 covers X10
-            [set[20], set[11]], # X19 covers X10
-            [set[21], set[11]], # X20 covers X10
-            [set[22], set[11]], # X21 covers X10
-            [set[23], set[11]], # X22 covers X10
-            [set[24], set[11]], # X23 covers X10
-            [set[25], set[11]], # X24 covers X10
-            [set[26], set[11]], # X25 covers X10
-            [set[27], set[11]], # X26 covers X10
-
-            # X11
-            [set[16], set[12]], # X15 covers X11
-            [set[17], set[12]], # X16 covers X11
-            [set[19], set[12]], # X18 covers X11
-            [set[20], set[12]], # X19 covers X11
-            [set[22], set[12]], # X21 covers X11
-            [set[23], set[12]], # X22 covers X11
-            [set[24], set[12]], # X23 covers X11
-            [set[25], set[12]], # X24 covers X11
-            [set[26], set[12]], # X25 covers X11
-            [set[27], set[12]], # X26 covers X11
-
-            # X12
-            [set[15], set[13]], # X14 covers X12
-            [set[17], set[13]], # X16 covers X12
-            [set[18], set[13]], # X17 covers X12
-            [set[20], set[13]], # X19 covers X12
-            [set[22], set[13]], # X21 covers X12
-            [set[23], set[13]], # X22 covers X12
-            [set[24], set[13]], # X23 covers X12
-            [set[25], set[13]], # X24 covers X12
-            [set[26], set[13]], # X25 covers X12
-            [set[27], set[13]], # X26 covers X12
-
-            # X13
-            [set[15], set[14]], # X14 covers X13
-            [set[16], set[14]], # X15 covers X13
-            [set[18], set[14]], # X17 covers X13
-            [set[19], set[14]], # X18 covers X13
-            [set[22], set[14]], # X21 covers X13
-            [set[23], set[14]], # X22 covers X13
-            [set[24], set[14]], # X23 covers X13
-            [set[25], set[14]], # X24 covers X13
-            [set[26], set[14]], # X25 covers X13
-            [set[27], set[14]], # X26 covers X13
-
-            # X14
-            [set[18], set[15]], # X17 covers X14
-            [set[22], set[15]], # X21 covers X14
-            [set[23], set[15]], # X22 covers X14
-            [set[24], set[15]], # X23 covers X14
-            [set[25], set[15]], # X24 covers X14
-            [set[26], set[15]], # X25 covers X14
-            [set[27], set[15]], # X26 covers X14
-
-            # X15
-            [set[19], set[16]], # X18 covers X15
-            [set[22], set[16]], # X21 covers X15
-            [set[23], set[16]], # X22 covers X15
-            [set[24], set[16]], # X23 covers X15
-            [set[25], set[16]], # X24 covers X15
-            [set[26], set[16]], # X25 covers X15
-            [set[27], set[16]], # X26 covers X15
-
-            # X16
-            [set[20], set[17]], # X19 covers X16
-            [set[22], set[17]], # X21 covers X16
-            [set[23], set[17]], # X22 covers X16
-            [set[24], set[17]], # X23 covers X16
-            [set[25], set[17]], # X24 covers X16
-            [set[26], set[17]], # X25 covers X16
-            [set[27], set[17]], # X26 covers X16
-
-            # X17
-            [set[23], set[18]], # X22 covers X17
-            [set[24], set[18]], # X23 covers X17
-            [set[26], set[18]], # X25 covers X17
-            [set[27], set[18]], # X26 covers X17
-
-            # X18
-            [set[23], set[19]], # X22 covers X18
-            [set[25], set[19]], # X24 covers X18
-            [set[26], set[19]], # X25 covers X18
-            [set[27], set[19]], # X26 covers X18
-
-            # X19
-            [set[24], set[20]], # X23 covers X19
-            [set[25], set[20]], # X24 covers X19
-            [set[26], set[20]], # X25 covers X19
-            [set[27], set[20]], # X26 covers X19
-
-            # X20
-            [set[12], set[21]], # X11 covers X20
-            [set[13], set[21]], # X12 covers X20
-            [set[14], set[21]], # X13 covers X20
-            [set[15], set[21]], # X14 covers X20
-            [set[16], set[21]], # X15 covers X20
-            [set[17], set[21]], # X16 covers X20
-            [set[18], set[21]], # X17 covers X20
-            [set[19], set[21]], # X18 covers X20
-            [set[20], set[21]], # X19 covers X20
-            [set[22], set[21]], # X21 covers X20
-            [set[23], set[21]], # X22 covers X20
-            [set[24], set[21]], # X23 covers X20
-            [set[25], set[21]], # X24 covers X20
-            [set[26], set[21]], # X25 covers X20
-            [set[27], set[21]], # X26 covers X20
-
-            # X21
-            [set[23], set[22]], # X22 covers X21
-            [set[24], set[22]], # X23 covers X21
-            [set[25], set[22]], # X24 covers X21
-            [set[26], set[22]], # X25 covers X21
-            [set[27], set[22]], # X26 covers X21
-
-            # X22
-            [set[26], set[23]], # X25 covers X22
-            [set[27], set[23]], # X26 covers X22
-
-            # X23
-            [set[26], set[24]], # X25 covers X23
-            [set[27], set[24]], # X26 covers X23
-
-            # X24
-            [set[26], set[25]], # X25 covers X24
-            [set[27], set[25]],  # X26 covers X24
-            
-            # X25
-            [set[27], set[26]]  # X26 covers X25
+            [set[2], set[1]], # X0 -> X1
+            [set[3], set[2]], # X1 -> X2
+            [set[4], set[2]], # X1 -> X3
+            [set[5], set[2]], # X1 -> X4
+            [set[9], set[3]], # X2 -> X8
+            [set[10], set[3]], # X2 -> X9
+            [set[9], set[4]], # X3 -> X8
+            [set[11], set[4]], # X3 -> X10
+            [set[10], set[5]], # X4 -> X9
+            [set[11], set[5]], # X4 -> X10
+            [set[14], set[6]], # X5 -> X13
+            [set[13], set[7]], # X6 -> X12
+            [set[12], set[8]], # X7 -> X11
+            [set[6], set[9]], # X8 -> X5
+            [set[21], set[9]], # X8 -> X20
+            [set[7], set[10]], # X9 -> X6
+            [set[21], set[10]], # X9 -> X20
+            [set[8], set[11]], # X10 -> X7
+            [set[21], set[11]], # X10 -> X20
+            [set[16], set[12]], # X11 -> X15
+            [set[17], set[12]], # X11 -> X16
+            [set[15], set[13]], # X12 -> X14
+            [set[17], set[13]], # X12 -> X16
+            [set[15], set[14]], # X13 -> X14
+            [set[16], set[14]], # X13 -> X15
+            [set[18], set[15]], # X14 -> X17
+            [set[22], set[15]], # X14 -> X21
+            [set[19], set[16]], # X15 -> X18
+            [set[22], set[16]], # X15 -> X21
+            [set[20], set[17]], # X16 -> X19
+            [set[22], set[17]], # X16 -> X21
+            [set[23], set[18]], # X17 -> X22
+            [set[24], set[19]], # X18 -> X23
+            [set[25], set[20]], # X19 -> X24
+            [set[12], set[21]], # X20 -> X11
+            [set[13], set[21]], # X20 -> X12
+            [set[14], set[21]], # X20 -> X13
+            [set[23], set[22]], # X21 -> X22
+            [set[24], set[22]], # X21 -> X23
+            [set[25], set[22]], # X21 -> X24
+            [set[26], set[23]], # X22 -> X25
+            [set[27], set[23]], # X22 -> X26
+            [set[26], set[24]], # X23 -> X25
+            [set[28], set[24]], # X23 -> X27
+            [set[27], set[25]], # X24 -> X26
+            [set[28], set[25]], # X24 -> X27
+            [set[29], set[26]], # X25 -> X28
+            [set[29], set[27]], # X26 -> X28
+            [set[29], set[28]], # X27 -> X28
+            [set[30], set[29]] # X28 -> X29
         ];
 
         rst := AnomalyPatterns(set, rel);
@@ -3146,48 +2838,66 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_7
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X7"));
             # X_8
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X8"));
             # X_9
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X9"));
             # X_10
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X10"));
-            # X_26
-            KGroup(GetAnomalyPatternByName(rst, "X26"));
+            # X_29
+            ClosureOfAnomalyPatterns(rst);
+            KGroup(GetAnomalyPatternByName(rst, "X29"));
             if IsNiceInternalSymmetry(A) then
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X7")),
-                    KGroup(GetAnomalyPatternByName(rst, "X9"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X7")),
+                        KGroup(GetAnomalyPatternByName(rst, "X9"))
+                    ));
+                fi;
                 # X_12
                 kgrp_calc := GetAnomalyPatternByName(rst, "X12");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X10"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X10"))
+                    ));
+                fi;
                 # X_13
                 kgrp_calc := GetAnomalyPatternByName(rst, "X13");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X9"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X9"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
@@ -3195,41 +2905,52 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             if IsNiceInternalSymmetry(A) then
                 # X_14
                 kgrp_calc := GetAnomalyPatternByName(rst, "X14");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_15
                 kgrp_calc := GetAnomalyPatternByName(rst, "X15");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_16
                 kgrp_calc := GetAnomalyPatternByName(rst, "X16");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_20
                 kgrp_calc := GetAnomalyPatternByName(rst, "X20");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_21
                 kgrp_calc := GetAnomalyPatternByName(rst, "X21");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Td",0,frame);
 
         return rst;
     end 
@@ -3238,7 +2959,7 @@ InstallMethod( AnomalyPatternsTd, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 # AnomalyPatternsO( A )
 InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local Gcry, c4z, c4x, v1, v2, v3, v4, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, c4z, c4x, v1, v2, v3, v4, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupO();
         c4z := GeneratorsOfGroup(Gcry)[1];
@@ -3251,7 +2972,8 @@ InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
         set := List([0..16],
@@ -3303,8 +3025,8 @@ InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -3332,8 +3054,8 @@ InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -3369,8 +3091,8 @@ InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -3552,72 +3274,96 @@ InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_7
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X7"));
             # X_8
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X8"));
             # X_16
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X16"));
             if IsNiceInternalSymmetry(A) then
                 # X_5
                 kgrp_calc := GetAnomalyPatternByName(rst, "X5");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_9
                 kgrp_calc := GetAnomalyPatternByName(rst, "X9");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_10
                 kgrp_calc := GetAnomalyPatternByName(rst, "X10");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X8"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X8"))
+                    ));
+                fi;
                 # X_12
                 kgrp_calc := GetAnomalyPatternByName(rst, "X12");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X10"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X10"))
+                    ));
+                fi;
                 # X_13
                 kgrp_calc := GetAnomalyPatternByName(rst, "X13");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X11"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X11"))
+                    ));
+                fi;
                 # X_14
                 kgrp_calc := GetAnomalyPatternByName(rst, "X14");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X7")),
-                    KGroup(GetAnomalyPatternByName(rst, "X11"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X7")),
+                        KGroup(GetAnomalyPatternByName(rst, "X11"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"O",0,frame);
 
         return rst;
     end 
@@ -3626,7 +3372,7 @@ InstallMethod( AnomalyPatternsO, "for a TwistedGroupCliffordAlgebra", [ IsTwiste
 # AnomalyPatternsOh( A )
 InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local Gcry, c4z, c4x, mz, v1, v2, v3, l1, l2, l3, G, W, basisW, fam, set, rel, calc, rst;
+        local Gcry, c4z, c4x, mz, v1, v2, v3, l1, l2, l3, G, W, basisW, frame, fam, set, rel, calc, rst;
 
         Gcry := CrystallinePointGroupOh();
         c4z := GeneratorsOfGroup(Gcry)[1];
@@ -3642,10 +3388,11 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
 
         G := UnderlyingGroup(A);
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
+        frame := FFSPTAPFrame(W);
+        basisW := FFSPTAPBasis(W,frame);
 
         fam := NewFamily("AnomalyPatternsFam", IsAnomalyPattern);
-        set := List([0..26],
+        set := List([0..29],
             function(i)
             local get_KGroup, rst;
 
@@ -3775,8 +3522,8 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    U := SubAlgebraModule(WH, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]);;
-                    SetOrthogonalBasis( U, Basis(U, [ OrthogonalBasis(WH)[1], OrthogonalBasis(WH)[2] ]) );;
+                    U := SubAlgebraModule(WH, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]);;
+                    SetOrthogonalBasis( U, Basis(U, [ FFSPTAPBasis(WH,frame)[1], FFSPTAPBasis(WH,frame)[2] ]) );;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
                     clsMS := ClassificationOfMoreSphere(B, U);
                     # f: clA -> clB
@@ -3812,8 +3559,8 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -3844,8 +3591,8 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     # WH is the real space rep of H.
                     WH := RealSpaceModule(B);
                     # U is the representation of H
-                    point1 := LinearCombination(OrthogonalBasis(WH), e1);
-                    point2 := LinearCombination(OrthogonalBasis(WH), e2);
+                    point1 := LinearCombination(FFSPTAPBasis(WH,frame), e1);
+                    point2 := LinearCombination(FFSPTAPBasis(WH,frame), e2);
                     U := SubAlgebraModule(WH, [ point1, point2 ]);;
                     SetOrthogonalBasis(U, Basis(U, [ point1, point2 ]));;
                     SetSignatureOfMetric(U, [0, Dimension(U)]);;
@@ -3857,8 +3604,8 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
-            elif i = 26 then
-                # X26
+            elif i = 29 then
+                # X29
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
                 get_KGroup := function()
                     local cls;
@@ -3868,6 +3615,11 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
                     return cls;
                 end;
                 SetGetKGroup(rst, get_KGroup);
+            elif i in [22, 23, 24] then
+                # Mixed three-vertex graphs: one complete mirror edge and
+                # interior connections. X22/X23/X24 retain the L/R/B edge.
+                # No direct mass solver is installed; use order bounds only.
+                rst := AnomalyPattern(fam, Concatenation("X", String(i)));
             else
                 rst := AnomalyPattern(fam, Concatenation("X", String(i)));
             fi;
@@ -3875,312 +3627,59 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             return rst;
             end 
         );
+        # Manuscript generating arrows; caption equivalences are not imposed.
+        # set[i+1] is X_i, and [upper, lower] represents lower -> upper.
         rel := [
-            # X0
-            [set[2], set[1]],   # X1 covers X0
-
-            # X1
-            [set[3], set[2]],   # X2 covers X1
-            [set[4], set[2]],   # X3 covers X1
-            [set[5], set[2]],   # X4 covers X1
-            [set[6], set[2]],   # X5 covers X1
-            [set[7], set[2]],   # X6 covers X1
-            [set[8], set[2]],   # X7 covers X1
-            [set[9], set[2]],   # X8 covers X1
-            [set[10], set[2]],  # X9 covers X1
-            [set[11], set[2]],  # X10 covers X1
-            [set[12], set[2]],  # X11 covers X1
-            [set[13], set[2]],  # X12 covers X1
-            [set[14], set[2]],  # X13 covers X1
-            [set[15], set[2]],  # X14 covers X1
-            [set[16], set[2]],  # X15 covers X1
-            [set[17], set[2]],  # X16 covers X1
-            [set[18], set[2]],  # X17 covers X1
-            [set[19], set[2]],  # X18 covers X1
-            [set[20], set[2]],  # X19 covers X1
-            [set[21], set[2]],  # X20 covers X1
-            [set[22], set[2]],  # X21 covers X1
-            [set[23], set[2]],  # X22 covers X1
-            [set[24], set[2]],  # X23 covers X1
-            [set[25], set[2]],  # X24 covers X1
-            [set[26], set[2]],  # X25 covers X1
-            [set[27], set[2]],  # X26 covers X1
-
-            # X2
-            [set[6], set[3]],   # X5 covers X2
-            [set[7], set[3]],   # X6 covers X2
-            [set[9], set[3]],   # X8 covers X2
-            [set[10], set[3]],  # X9 covers X2
-            [set[12], set[3]],  # X11 covers X2
-            [set[13], set[3]],  # X12 covers X2
-            [set[14], set[3]],  # X13 covers X2
-            [set[15], set[3]],  # X14 covers X2
-            [set[16], set[3]],  # X15 covers X2
-            [set[17], set[3]],  # X16 covers X2
-            [set[18], set[3]],  # X17 covers X2
-            [set[19], set[3]],  # X18 covers X2
-            [set[20], set[3]],  # X19 covers X2
-            [set[21], set[3]],  # X20 covers X2
-            [set[22], set[3]],  # X21 covers X2
-            [set[23], set[3]],  # X22 covers X2
-            [set[24], set[3]],  # X23 covers X2
-            [set[25], set[3]],  # X24 covers X2
-            [set[26], set[3]],  # X25 covers X2
-            [set[27], set[3]],  # X26 covers X2
-
-            # X3
-            [set[6], set[4]],   # X5 covers X3
-            [set[8], set[4]],   # X7 covers X3
-            [set[9], set[4]],   # X8 covers X3
-            [set[11], set[4]],  # X10 covers X3
-            [set[12], set[4]],  # X11 covers X3
-            [set[13], set[4]],  # X12 covers X3
-            [set[14], set[4]],  # X13 covers X3
-            [set[15], set[4]],  # X14 covers X3
-            [set[16], set[4]],  # X15 covers X3
-            [set[17], set[4]],  # X16 covers X3
-            [set[18], set[4]],  # X17 covers X3
-            [set[19], set[4]],  # X18 covers X3
-            [set[20], set[4]],  # X19 covers X3
-            [set[21], set[4]],  # X20 covers X3
-            [set[22], set[4]],  # X21 covers X3
-            [set[23], set[4]],  # X22 covers X3
-            [set[24], set[4]],  # X23 covers X3
-            [set[25], set[4]],  # X24 covers X3
-            [set[26], set[4]],  # X25 covers X3
-            [set[27], set[4]],  # X26 covers X3
-
-            # X4
-            [set[7], set[5]],   # X6 covers X4
-            [set[8], set[5]],   # X7 covers X4
-            [set[10], set[5]],  # X9 covers X4
-            [set[11], set[5]],  # X10 covers X4
-            [set[12], set[5]],  # X11 covers X4
-            [set[13], set[5]],  # X12 covers X4
-            [set[14], set[5]],  # X13 covers X4
-            [set[15], set[5]],  # X14 covers X4
-            [set[16], set[5]],  # X15 covers X4
-            [set[17], set[5]],  # X16 covers X4
-            [set[18], set[5]],  # X17 covers X4
-            [set[19], set[5]],  # X18 covers X4
-            [set[20], set[5]],  # X19 covers X4
-            [set[21], set[5]],  # X20 covers X4
-            [set[22], set[5]],  # X21 covers X4
-            [set[23], set[5]],  # X22 covers X4
-            [set[24], set[5]],  # X23 covers X4
-            [set[25], set[5]],  # X24 covers X4
-            [set[26], set[5]],  # X25 covers X4
-            [set[27], set[5]],  # X26 covers X4
-
-            # X5
-            [set[14], set[6]],  # X13 covers X5
-            [set[15], set[6]],  # X14 covers X5
-            [set[16], set[6]],  # X15 covers X5
-            [set[18], set[6]],  # X17 covers X5
-            [set[19], set[6]],  # X18 covers X5
-            [set[22], set[6]],  # X21 covers X5
-            [set[23], set[6]],  # X22 covers X5
-            [set[24], set[6]],  # X23 covers X5
-            [set[25], set[6]],  # X24 covers X5
-            [set[26], set[6]],  # X25 covers X5
-            [set[27], set[6]],  # X26 covers X5
-
-            # X6
-            [set[13], set[7]],  # X12 covers X6
-            [set[15], set[7]],  # X14 covers X6
-            [set[17], set[7]],  # X16 covers X6
-            [set[18], set[7]],  # X17 covers X6
-            [set[20], set[7]],  # X19 covers X6
-            [set[22], set[7]],  # X21 covers X6
-            [set[23], set[7]],  # X22 covers X6
-            [set[24], set[7]],  # X23 covers X6
-            [set[25], set[7]],  # X24 covers X6
-            [set[26], set[7]],  # X25 covers X6
-            [set[27], set[7]],  # X26 covers X6
-
-            # X7
-            [set[12], set[8]],  # X11 covers X7
-            [set[16], set[8]],  # X15 covers X7
-            [set[17], set[8]],  # X16 covers X7
-            [set[19], set[8]],  # X18 covers X7
-            [set[20], set[8]],  # X19 covers X7
-            [set[22], set[8]],  # X21 covers X7
-            [set[23], set[8]],  # X22 covers X7
-            [set[24], set[8]],  # X23 covers X7
-            [set[25], set[8]],  # X24 covers X7
-            [set[26], set[8]],  # X25 covers X7
-            [set[27], set[8]],  # X26 covers X7
-
-            # X8
-            [set[12], set[9]],  # X11 covers X8
-            [set[13], set[9]],  # X12 covers X8
-            [set[15], set[9]],  # X14 covers X8
-            [set[16], set[9]],  # X15 covers X8
-            [set[17], set[9]],  # X16 covers X8
-            [set[18], set[9]],  # X17 covers X8
-            [set[19], set[9]],  # X18 covers X8
-            [set[20], set[9]],  # X19 covers X8
-            [set[21], set[9]],  # X20 covers X8
-            [set[22], set[9]],  # X21 covers X8
-            [set[23], set[9]],  # X22 covers X8
-            [set[24], set[9]],  # X23 covers X8
-            [set[25], set[9]],  # X24 covers X8
-            [set[26], set[9]],  # X25 covers X8
-            [set[27], set[9]],  # X26 covers X8
-
-            # X9
-            [set[12], set[10]], # X11 covers X9
-            [set[14], set[10]], # X13 covers X9
-            [set[15], set[10]], # X14 covers X9
-            [set[16], set[10]], # X15 covers X9
-            [set[17], set[10]], # X16 covers X9
-            [set[18], set[10]], # X17 covers X9
-            [set[19], set[10]], # X18 covers X9
-            [set[20], set[10]], # X19 covers X9
-            [set[21], set[10]], # X20 covers X9
-            [set[22], set[10]], # X21 covers X9
-            [set[23], set[10]], # X22 covers X9
-            [set[24], set[10]], # X23 covers X9
-            [set[25], set[10]], # X24 covers X9
-            [set[26], set[10]], # X25 covers X9
-            [set[27], set[10]], # X26 covers X9
-
-            # X10
-            [set[13], set[11]], # X12 covers X10
-            [set[14], set[11]], # X13 covers X10
-            [set[15], set[11]], # X14 covers X10
-            [set[16], set[11]], # X15 covers X10
-            [set[17], set[11]], # X16 covers X10
-            [set[18], set[11]], # X17 covers X10
-            [set[19], set[11]], # X18 covers X10
-            [set[20], set[11]], # X19 covers X10
-            [set[21], set[11]], # X20 covers X10
-            [set[22], set[11]], # X21 covers X10
-            [set[23], set[11]], # X22 covers X10
-            [set[24], set[11]], # X23 covers X10
-            [set[25], set[11]], # X24 covers X10
-            [set[26], set[11]], # X25 covers X10
-            [set[27], set[11]], # X26 covers X10
-
-            # X11
-            [set[16], set[12]], # X15 covers X11
-            [set[17], set[12]], # X16 covers X11
-            [set[19], set[12]], # X18 covers X11
-            [set[20], set[12]], # X19 covers X11
-            [set[22], set[12]], # X21 covers X11
-            [set[23], set[12]], # X22 covers X11
-            [set[24], set[12]], # X23 covers X11
-            [set[25], set[12]], # X24 covers X11
-            [set[26], set[12]], # X25 covers X11
-            [set[27], set[12]], # X26 covers X11
-
-            # X12
-            [set[15], set[13]], # X14 covers X12
-            [set[17], set[13]], # X16 covers X12
-            [set[18], set[13]], # X17 covers X12
-            [set[20], set[13]], # X19 covers X12
-            [set[22], set[13]], # X21 covers X12
-            [set[23], set[13]], # X22 covers X12
-            [set[24], set[13]], # X23 covers X12
-            [set[25], set[13]], # X24 covers X12
-            [set[26], set[13]], # X25 covers X12
-            [set[27], set[13]], # X26 covers X12
-
-            # X13
-            [set[15], set[14]], # X14 covers X13
-            [set[16], set[14]], # X15 covers X13
-            [set[18], set[14]], # X17 covers X13
-            [set[19], set[14]], # X18 covers X13
-            [set[22], set[14]], # X21 covers X13
-            [set[23], set[14]], # X22 covers X13
-            [set[24], set[14]], # X23 covers X13
-            [set[25], set[14]], # X24 covers X13
-            [set[26], set[14]], # X25 covers X13
-            [set[27], set[14]], # X26 covers X13
-
-            # X14
-            [set[18], set[15]], # X17 covers X14
-            [set[22], set[15]], # X21 covers X14
-            [set[23], set[15]], # X22 covers X14
-            [set[24], set[15]], # X23 covers X14
-            [set[25], set[15]], # X24 covers X14
-            [set[26], set[15]], # X25 covers X14
-            [set[27], set[15]], # X26 covers X14
-
-            # X15
-            [set[19], set[16]], # X18 covers X15
-            [set[22], set[16]], # X21 covers X15
-            [set[23], set[16]], # X22 covers X15
-            [set[24], set[16]], # X23 covers X15
-            [set[25], set[16]], # X24 covers X15
-            [set[26], set[16]], # X25 covers X15
-            [set[27], set[16]], # X26 covers X15
-
-            # X16
-            [set[20], set[17]], # X19 covers X16
-            [set[22], set[17]], # X21 covers X16
-            [set[23], set[17]], # X22 covers X16
-            [set[24], set[17]], # X23 covers X16
-            [set[25], set[17]], # X24 covers X16
-            [set[26], set[17]], # X25 covers X16
-            [set[27], set[17]], # X26 covers X16
-
-            # X17
-            [set[23], set[18]], # X22 covers X17
-            [set[24], set[18]], # X23 covers X17
-            [set[26], set[18]], # X25 covers X17
-            [set[27], set[18]], # X26 covers X17
-
-            # X18
-            [set[23], set[19]], # X22 covers X18
-            [set[25], set[19]], # X24 covers X18
-            [set[26], set[19]], # X25 covers X18
-            [set[27], set[19]], # X26 covers X18
-
-            # X19
-            [set[24], set[20]], # X23 covers X19
-            [set[25], set[20]], # X24 covers X19
-            [set[26], set[20]], # X25 covers X19
-            [set[27], set[20]], # X26 covers X19
-
-            # X20
-            [set[12], set[21]], # X11 covers X20
-            [set[13], set[21]], # X12 covers X20
-            [set[14], set[21]], # X13 covers X20
-            [set[15], set[21]], # X14 covers X20
-            [set[16], set[21]], # X15 covers X20
-            [set[17], set[21]], # X16 covers X20
-            [set[18], set[21]], # X17 covers X20
-            [set[19], set[21]], # X18 covers X20
-            [set[20], set[21]], # X19 covers X20
-            [set[22], set[21]], # X21 covers X20
-            [set[23], set[21]], # X22 covers X20
-            [set[24], set[21]], # X23 covers X20
-            [set[25], set[21]], # X24 covers X20
-            [set[26], set[21]], # X25 covers X20
-            [set[27], set[21]], # X26 covers X20
-
-            # X21
-            [set[23], set[22]], # X22 covers X21
-            [set[24], set[22]], # X23 covers X21
-            [set[25], set[22]], # X24 covers X21
-            [set[26], set[22]], # X25 covers X21
-            [set[27], set[22]], # X26 covers X21
-
-            # X22
-            [set[26], set[23]], # X25 covers X22
-            [set[27], set[23]], # X26 covers X22
-
-            # X23
-            [set[26], set[24]], # X25 covers X23
-            [set[27], set[24]], # X26 covers X23
-
-            # X24
-            [set[26], set[25]], # X25 covers X24
-            [set[27], set[25]],  # X26 covers X24
-            
-            # X25
-            [set[27], set[26]]  # X26 covers X25
+            [set[2], set[1]], # X0 -> X1
+            [set[3], set[2]], # X1 -> X2
+            [set[4], set[2]], # X1 -> X3
+            [set[5], set[2]], # X1 -> X4
+            [set[9], set[3]], # X2 -> X8
+            [set[10], set[3]], # X2 -> X9
+            [set[9], set[4]], # X3 -> X8
+            [set[11], set[4]], # X3 -> X10
+            [set[10], set[5]], # X4 -> X9
+            [set[11], set[5]], # X4 -> X10
+            [set[14], set[6]], # X5 -> X13
+            [set[13], set[7]], # X6 -> X12
+            [set[12], set[8]], # X7 -> X11
+            [set[6], set[9]], # X8 -> X5
+            [set[21], set[9]], # X8 -> X20
+            [set[7], set[10]], # X9 -> X6
+            [set[21], set[10]], # X9 -> X20
+            [set[8], set[11]], # X10 -> X7
+            [set[21], set[11]], # X10 -> X20
+            [set[16], set[12]], # X11 -> X15
+            [set[17], set[12]], # X11 -> X16
+            [set[15], set[13]], # X12 -> X14
+            [set[17], set[13]], # X12 -> X16
+            [set[15], set[14]], # X13 -> X14
+            [set[16], set[14]], # X13 -> X15
+            [set[18], set[15]], # X14 -> X17
+            [set[22], set[15]], # X14 -> X21
+            [set[19], set[16]], # X15 -> X18
+            [set[22], set[16]], # X15 -> X21
+            [set[20], set[17]], # X16 -> X19
+            [set[22], set[17]], # X16 -> X21
+            [set[23], set[18]], # X17 -> X22
+            [set[24], set[19]], # X18 -> X23
+            [set[25], set[20]], # X19 -> X24
+            [set[12], set[21]], # X20 -> X11
+            [set[13], set[21]], # X20 -> X12
+            [set[14], set[21]], # X20 -> X13
+            [set[23], set[22]], # X21 -> X22
+            [set[24], set[22]], # X21 -> X23
+            [set[25], set[22]], # X21 -> X24
+            [set[26], set[23]], # X22 -> X25
+            [set[27], set[23]], # X22 -> X26
+            [set[26], set[24]], # X23 -> X25
+            [set[28], set[24]], # X23 -> X27
+            [set[27], set[25]], # X24 -> X26
+            [set[28], set[25]], # X24 -> X27
+            [set[29], set[26]], # X25 -> X28
+            [set[29], set[27]], # X26 -> X28
+            [set[29], set[28]], # X27 -> X28
+            [set[30], set[29]] # X28 -> X29
         ];
 
         rst := AnomalyPatterns(set, rel);
@@ -4189,48 +3688,66 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             local kgrp_calc;
 
             # X_0
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X0"));
             # X_1
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X1"));
             # X_2
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X2"));
             # X_3
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X3"));
             # X_4
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X4"));
             # X_5
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X5"));
             # X_6
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X6"));
             # X_7
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X7"));
             # X_8
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X8"));
             # X_9
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X9"));
             # X_10
+            ClosureOfAnomalyPatterns(rst);
             KGroup(GetAnomalyPatternByName(rst, "X10"));
-            # X_26
-            KGroup(GetAnomalyPatternByName(rst, "X26"));
+            # X_29
+            ClosureOfAnomalyPatterns(rst);
+            KGroup(GetAnomalyPatternByName(rst, "X29"));
             if IsNiceInternalSymmetry(A) then
                 # X_11
                 kgrp_calc := GetAnomalyPatternByName(rst, "X11");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X7")),
-                    KGroup(GetAnomalyPatternByName(rst, "X9"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X7")),
+                        KGroup(GetAnomalyPatternByName(rst, "X9"))
+                    ));
+                fi;
                 # X_12
                 kgrp_calc := GetAnomalyPatternByName(rst, "X12");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X10"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X10"))
+                    ));
+                fi;
                 # X_13
                 kgrp_calc := GetAnomalyPatternByName(rst, "X13");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X9"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X9"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
@@ -4238,41 +3755,52 @@ InstallMethod( AnomalyPatternsOh, "for a TwistedGroupCliffordAlgebra", [ IsTwist
             if IsNiceInternalSymmetry(A) then
                 # X_14
                 kgrp_calc := GetAnomalyPatternByName(rst, "X14");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6"))
+                    ));
+                fi;
                 # X_15
                 kgrp_calc := GetAnomalyPatternByName(rst, "X15");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_16
                 kgrp_calc := GetAnomalyPatternByName(rst, "X16");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
                 # X_20
                 kgrp_calc := GetAnomalyPatternByName(rst, "X20");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X2")),
-                    KGroup(GetAnomalyPatternByName(rst, "X3")),
-                    KGroup(GetAnomalyPatternByName(rst, "X4"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X2")),
+                        KGroup(GetAnomalyPatternByName(rst, "X3")),
+                        KGroup(GetAnomalyPatternByName(rst, "X4"))
+                    ));
+                fi;
                 # X_21
                 kgrp_calc := GetAnomalyPatternByName(rst, "X21");
-                SetKGroup(kgrp_calc, Intersection(
-                    KGroup(GetAnomalyPatternByName(rst, "X5")),
-                    KGroup(GetAnomalyPatternByName(rst, "X6")),
-                    KGroup(GetAnomalyPatternByName(rst, "X7"))
-                ));
+                if not HasKGroup(kgrp_calc) then
+                    SetKGroup(kgrp_calc, Intersection(
+                        KGroup(GetAnomalyPatternByName(rst, "X5")),
+                        KGroup(GetAnomalyPatternByName(rst, "X6")),
+                        KGroup(GetAnomalyPatternByName(rst, "X7"))
+                    ));
+                fi;
             fi;
 
             ClosureOfAnomalyPatterns(rst);
         end;
         SetCalculationProcessOfAnomalyPatterns(rst, calc);
+        FFSPTAPRegister(rst,A,"Oh",0,frame);
 
         return rst;
     end 
@@ -4308,7 +3836,12 @@ InstallMethod( IsNiceSymmetry, "for a TwistedGroupCliffordAlgebra and a LeftAlge
             end 
         );
 
-        return IsNormal(G, Gint) and nicepath;
+        if not IsNormal(G, Gint) or not nicepath then return false; fi;
+        # Normality alone permits permutation of internal WA factors.
+        # Only use the componentwise shortcut when nontrivial branch labels
+        # are individually fixed by every physical group generator.
+        if Length(sc)>1 then return FFSPTAPNiceFactorAction(A,Gint); fi;
+        return true;
     end 
 );
 
@@ -4349,13 +3882,10 @@ InstallMethod( IsVeryNiceSymmetry, "for a TwistedGroupCliffordAlgebra and a Left
 # It returns true, if the internal symmetry Gint is a normal subgroup of G, and the classification of boundary states under Gint only contains 0 and Z2.
 InstallMethod( IsNiceInternalSymmetry, "TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local W, basisW, point;
+        local W, point;
 
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
-        # This is a generic point with trivial spatial stibilizer group.
-        point := [1, 1/10, 1/11];
-        point := LinearCombination(basisW, point);
+        point := FFSPTAPGenericPoint(W);
         
         return IsNiceSymmetry(A, point);
     end 
@@ -4364,13 +3894,10 @@ InstallMethod( IsNiceInternalSymmetry, "TwistedGroupCliffordAlgebra", [ IsTwiste
 # It returns true, if the internal symmetry Gint is a normal subgroup of G, and the classification of boundary states under Gint only contains 0.
 InstallMethod( IsVeryNiceInternalSymmetry, "TwistedGroupCliffordAlgebra", [ IsTwistedGroupCliffordAlgebra ], 
     function(A)
-        local W, basisW, point;
+        local W, point;
 
         W := RealSpaceModule(A);
-        basisW := OrthogonalBasis(W);
-        # This is a generic point with trivial spatial stibilizer group.
-        point := [1, 1/10, 1/11];
-        point := LinearCombination(basisW, point);
+        point := FFSPTAPGenericPoint(W);
         
         return IsVeryNiceSymmetry(A, point);
     end 

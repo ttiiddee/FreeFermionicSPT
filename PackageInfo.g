@@ -55,14 +55,14 @@ PackageDoc := rec(
 
 Dependencies := rec(
   GAP := ">= 4.13",
-  NeededOtherPackages := [ ["fgab", ">=0.0"], ["HAP", ">=1.11.13"], ["posets", ">=0.0"] ],
+  NeededOtherPackages := [ ["fgab", ">=0.0"], ["HAP", ">=1.11.13"], ["posets", ">=0.0"], ["json", ">=0.0"], ["Alnuth", ">=0.0"] ],
   SuggestedOtherPackages := [ ],
   ExternalConditions := [ ],
 ),
 
 AvailabilityTest := ReturnTrue,
 
-TestFile := "tst/testall.g",
+#TestFile := "tst/testall.g",
 
 #Keywords := [ "TODO" ],
 

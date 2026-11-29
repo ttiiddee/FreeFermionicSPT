@@ -1,0 +1,201 @@
+  
+  [1X7 [33X[0;0YSymmetry catalogs[133X[101X
+  
+  [33X[0;0YUse  these  functions to look up a finite point group and inspect its action
+  before choosing an electron lift, AZ class or superconducting pairing. Start
+  with  the  list of names or IDs for the desired spatial dimension, then pass
+  one  of  them to the corresponding data function. The matrices act on column
+  vectors  in  orthonormal  Cartesian  coordinates.  [2XBuildSymmetryInfo[102X ([14X6.1-1[114X)
+  performs the same lookup when given a catalog name or ID.[133X
+  
+  
+  [1X7.1 [33X[0;0YOrdinary point groups[133X[101X
+  
+  [1X7.1-1 PointGroupNames[101X
+  
+  [33X[1;0Y[29X[2XPointGroupNames[102X( [[3Xdimension[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya list of ordinary crystallographic point-group names[133X
+  
+  [33X[0;0YList  the catalog keys in the chosen spatial dimension. [3Xdimension[103X is 1, 2 or
+  3  and  defaults  to 3. The lists have 2, 10 and 32 entries respectively. By
+  default,  dimensions 1 and 2 use Hermann–Mauguin names, and dimension 3 uses
+  Schoenflies  names.  Set  the  GAP  option  [10Xnotation := "Hermann-Mauguin"[110X or
+  [10Xnotation  := "Schoenflies"[110X to select the naming system. Either list supplies
+  keys for [2XPointGroupData[102X ([14X7.1-2[114X).[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27XPointGroupNames(1);[127X[104X
+    [4X[28X[ "1", "m" ][128X[104X
+    [4X[25Xgap>[125X [27X"C4v" in PointGroupNames(2 : notation := "Schoenflies");[127X[104X
+    [4X[28Xtrue[128X[104X
+  [4X[32X[104X
+  
+  [1X7.1-2 PointGroupData[101X
+  
+  [33X[1;0Y[29X[2XPointGroupData[102X( [3Xname[103X[, [3Xdimension[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya record with the group, exact spatial action and catalog entry[133X
+  
+  [33X[0;0YLook  up  the ordinary point group specified by [3Xname[103X. Give a Hermann–Mauguin
+  or  Schoenflies  name, or a one-based integer index in the selected catalog.
+  [3Xdimension[103X  defaults  to 3. In the planar catalog, [10X"4mm"[110X and [10X"C4v"[110X select the
+  same  two-dimensional  action.  The  planar  Schoenflies convention embeds a
+  reflection  with a fixed normal direction. The aliases [10XD1[110X, [10XD2[110X, [10XD3[110X, [10XD4[110X and [10XD6[110X
+  remain  valid  in dimension 2. The spatial action associated with a name can
+  change when the dimension changes.[133X
+  
+  [33X[0;0YFor the returned record [10Xp[110X, [10Xp.group[110X is the matrix group, [10Xp.realSpace(g)[110X gives
+  the  exact  spatial  matrix  of  an  element and [10Xp.antiunitary(g)[110X returns 0.
+  [10Xp.sourceGenerators[110X  gives  the source generators and [10Xp.catalog[110X contains both
+  names.  In  the  example  the  group  has  eight  elements and the displayed
+  generator rotates the plane by a quarter turn.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xp := PointGroupData("4mm", 2);;[127X[104X
+    [4X[25Xgap>[125X [27X[ Size(p.group), p.catalog.schoenflies ];[127X[104X
+    [4X[28X[ 8, "C4v" ][128X[104X
+    [4X[25Xgap>[125X [27Xr := First(GeneratorsOfGroup(p.group), g -> Order(g) = 4);;[127X[104X
+    [4X[25Xgap>[125X [27Xp.realSpace(r);[127X[104X
+    [4X[28X[ [ 0, -1 ], [ 1, 0 ] ][128X[104X
+  [4X[32X[104X
+  
+  
+  [1X7.2 [33X[0;0YMagnetic point groups[133X[101X
+  
+  [1X7.2-1 MagneticPointGroupNames[101X
+  
+  [33X[1;0Y[29X[2XMagneticPointGroupNames[102X( [[3Xdimension[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya list of magnetic Hermann–Mauguin names[133X
+  
+  [33X[0;0YList  the  conventional  magnetic point-group symbols for the chosen spatial
+  dimension.  [3Xdimension[103X  is  1,  2  or  3 and defaults to 3. The corresponding
+  catalogs  contain  5,  31  and 122 magnetic point groups, including the gray
+  groups.  Use  the full Hermann–Mauguin symbol, including the prime marks, as
+  input  to  [2XMagneticPointGroupData[102X  ([14X7.2-2[114X).  For  example,  [10X"m'"[110X below has a
+  single antiunitary reflection as its nonidentity element.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27XMagneticPointGroupNames(1);[127X[104X
+    [4X[28X[ "1", "1'", "m", "m1'", "m'" ][128X[104X
+  [4X[32X[104X
+  
+  [1X7.2-2 MagneticPointGroupData[101X
+  
+  [33X[1;0Y[29X[2XMagneticPointGroupData[102X( [3Xname[103X[, [3Xdimension[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya  record  with the group, spatial action, antiunitary grading and
+            catalog entry[133X
+  
+  [33X[0;0YLook  up  the  magnetic  point  group  specified  by [3Xname[103X. Supply a magnetic
+  Hermann–Mauguin  symbol  or an integer index local to the selected dimension
+  (default  3).  The  three-dimensional  catalog  also  accepts  the  upstream
+  three-part   magnetic  point-group  identifier  as  a  string,  recorded  in
+  [10Xcatalog.bns[110X. Obtain valid symbols from [2XMagneticPointGroupNames[102X ([14X7.2-1[114X).[133X
+  
+  [33X[0;0YIn  the  returned  record  [10Xm[110X,  [10Xm.group[110X  is  a  permutation group on the full
+  operations,  [10Xm.realSpace(g)[110X is the spatial matrix, and [10Xm.antiunitary(g)[110X is 0
+  for  a  unitary  or  1  for  an antiunitary operation. Elements that share a
+  spatial  matrix  can  have  distinct  antiunitary flags. [10Xm.catalog[110X gives the
+  entry  metadata  and  [10Xm.sourceGenerators[110X  the  original  generators. For the
+  magnetic  line  group  below,  the  returned  one-by-one matrix reverses the
+  spatial coordinate and the flag 1 specifies complex conjugation.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xm := MagneticPointGroupData("m'", 1);;[127X[104X
+    [4X[25Xgap>[125X [27Xg := First(Elements(m.group), g -> m.antiunitary(g) = 1);;[127X[104X
+    [4X[25Xgap>[125X [27X[ m.realSpace(g), m.antiunitary(g) ];[127X[104X
+    [4X[28X[ [ [ -1 ] ], 1 ][128X[104X
+  [4X[32X[104X
+  
+  
+  [1X7.3 [33X[0;0YFinite spin point groups[133X[101X
+  
+  [1X7.3-1 FiniteSpinPointGroupCatalog[101X
+  
+  [33X[1;0Y[29X[2XFiniteSpinPointGroupCatalog[102X( [[3Xdimension[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya list of spin point-group metadata records[133X
+  
+  [33X[0;0YFind finite spin point groups by their identifiers or their spatial parents.
+  With  no  argument or with [3Xdimension[103X equal to 3, the function lists the 1127
+  finite  entries  in  the  bundled SPGENPOS catalog. Each record includes the
+  full  [10Xid[110X,  the  [10Xorder[110X  of  the spin point group, and [10XspatialParent[110X with both
+  ordinary  point-group  names  for  the  spatial  image.  Use  the full ID to
+  retrieve  the  group  and actions with [2XFiniteSpinPointGroupData[102X ([14X7.3-2[114X). For
+  the entry below the group has order eight and its spatial parent is [23XD_{2h}[123X.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xentries := FiniteSpinPointGroupCatalog();;[127X[104X
+    [4X[25Xgap>[125X [27XLength(entries);[127X[104X
+    [4X[28X1127[128X[104X
+    [4X[25Xgap>[125X [27Xentry := First(entries, e -> e.id = "8.87");;[127X[104X
+    [4X[25Xgap>[125X [27X[ entry.id, entry.order, entry.spatialParent.schoenflies ];[127X[104X
+    [4X[28X[ "8.87", 8, "D2h" ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YWith  [3Xdimension[103X equal to 1 or 2, the function lists invariant Cartesian axes
+  ([10Xx[110X,  [10Xy[110X,  [10Xz[110X)  or planes ([10Xxy[110X, [10Xxz[110X, [10Xyz[110X) of the finite three-dimensional parents.
+  Each  ID appends [10X@[110X and its embedding, such as [10X"1.1.1.P@xy"[110X. Use [10XparentId[110X and
+  [10XspatialBasis[110X  to identify the parent and its chosen subspace. Several parent
+  groups can give equivalent actions on a subspace.[133X
+  
+  [1X7.3-2 FiniteSpinPointGroupData[101X
+  
+  [33X[1;0Y[29X[2XFiniteSpinPointGroupData[102X( [3Xid[103X[, [3Xdimension[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya  record  with  the  group, spatial and spin actions, antiunitary
+            grading and catalog entry[133X
+  
+  [33X[0;0YConstruct  the finite spin point group for [3Xid[103X. Supply a full SPGENPOS string
+  ID,  including  any  suffix  for a coplanar group or added time reversal. An
+  integer  selects a noncoplanar reference entry by Litvin number. To select a
+  line   or   plane,   use   an   ID   with  the  embedding  tag  returned  by
+  [2XFiniteSpinPointGroupCatalog[102X  ([14X7.3-1[114X).  A  tagged  ID  determines the spatial
+  dimension.  An  optional [3Xdimension[103X argument must agree with it. Untagged IDs
+  select a three-dimensional entry.[133X
+  
+  [33X[0;0YThe  result  [10Xp[110X  contains the full [10Xgroup[110X, [10Xcatalog[110X and [10XsourceGenerators[110X. For a
+  group  element  [10Xg[110X,  [10Xp.realSpace(g)[110X  acts on position and [10Xp.spinSpace(g)[110X is a
+  three-by-three    orthogonal    matrix    acting    on   magnetic   moments.
+  [10Xp.antiunitary(g)[110X  is  1  when  the  spin  matrix  has  determinant [23X-1[123X, and 0
+  otherwise.  A  restricted  entry  also carries the original [10XambientRealSpace[110X
+  action   and  the  row  basis  [10XspatialBasis[110X.  In  the  following  group  the
+  antiunitary  element  fixes  the entire spatial plane and reverses the third
+  spin component.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xp := FiniteSpinPointGroupData("1.1.1.P@xy", 2);;[127X[104X
+    [4X[25Xgap>[125X [27Xg := First(Elements(p.group), g -> p.antiunitary(g) = 1);;[127X[104X
+    [4X[25Xgap>[125X [27Xp.realSpace(g);[127X[104X
+    [4X[28X[ [ 1, 0 ], [ 0, 1 ] ][128X[104X
+    [4X[25Xgap>[125X [27Xp.spinSpace(g);[127X[104X
+    [4X[28X[ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, -1 ] ][128X[104X
+  [4X[32X[104X
+  
+  
+  [1X7.4 [33X[0;0YCatalog conventions and sources[133X[101X
+  
+  [33X[0;0YAn  ordinary  or  magnetic  lookup  in  dimension  1  or  2  uses the native
+  crystallographic  tables.  The native planar generators use counterclockwise
+  rotations  and  a mirror fixing the x axis. The source tables and checks are
+  the         International         Tables         for         Crystallography
+  ([7Xhttps://onlinelibrary.wiley.com/iucr/itc/Ac/ch3o6v0001/table3o6o2o1/[107X),
+  Litvin's                 Magnetic                Group                Tables
+  ([7Xhttps://www.iucr.org/what-we-do/publications/books/Magnetic-Group-Tables[107X),
+  the                 Bilbao                 planar                 operations
+  ([7Xhttps://cryst.ehu.eus/plane/get_point_genpos.html[107X)   and   Xu's  Table  4.1
+  ([7Xhttps://escholarship.org/content/qt5kk7611p/qt5kk7611p.pdf[107X).[133X
+  
+  [33X[0;0YThe  three-dimensional  magnetic  catalog uses exact Cartesian matrices from
+  PythMPG  1.1.0.  Coordinate  settings, the upstream revision and license are
+  recorded      with     the     data.     Magnetic     catalog     provenance
+  ([7X../data/symmetry/magnetic_catalog_PROVENANCE.md[107X),      PythMPG      license
+  ([7X../data/symmetry/PythMPG-LICENSE[107X).[133X
+  
+  [33X[0;0YThe  finite  three-dimensional  spin  catalog covers 598 noncoplanar and 253
+  coplanar  entries,  plus  162  and  114  respective  entries with added time
+  reversal.  Collinear  entries  with continuous spin-only factors lie outside
+  its  scope.  For operations given in a hexagonal basis, the catalog converts
+  the   spatial   and   spin  matrices  separately  to  orthonormal  Cartesian
+  coordinates.  The  data  snapshot  records  the  source  and  the  two basis
+  conventions.                         Bilbao                         SPGENPOS
+  ([7Xhttps://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos.pl[107X), Elcoro
+  et   al.   ([7Xhttps://arxiv.org/abs/2606.19254v1[107X),   spin  catalog  provenance
+  ([7X../data/symmetry/spin_catalog_provenance.txt[107X).[133X
+  

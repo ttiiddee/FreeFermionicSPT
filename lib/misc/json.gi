@@ -73,9 +73,9 @@
 # Reads a single JSON object from a stream and converts it to a GAP value.
 
 # Helper function returning a record with all auxiliary routines and constants
-CalculationOfAnomalyPatternsTenfoldHelperFunctions := function()
+InstallGlobalFunction(CalculationOfAnomalyPatternsTenfoldHelperFunctions, function()
     local StartsWith, EndsWith, ParseSchoenfliesName, CompareEntries,
-          groupTypeOrder, listOrder;
+          groupTypeOrder, listOrder, EntryDimension;
 
     StartsWith := function(str, pref)
         return Length(str) >= Length(pref) and str{[1 .. Length(pref)]} = pref;
@@ -129,9 +129,61 @@ CalculationOfAnomalyPatternsTenfoldHelperFunctions := function()
     listOrder := [[0,0,0], [0,0,1], [1,0,0], [1,1,1], [0,1,0],
                   [-1,1,1], [-1,0,0], [-1,-1,1], [0,-1,0], [1,-1,1]];
 
+    # Historical rows omit the dimension and are three-dimensional. New
+    # datasets keep it explicitly, including when a group has the same name.
+    EntryDimension := function(entry)
+        if IsBound(entry.geometry) and IsRecord(entry.geometry) and
+           IsBound(entry.geometry.dimension) then return entry.geometry.dimension; fi;
+        if IsBound(entry.dimension) then return entry.dimension; fi;
+        if IsBound(entry.catalogDimension) then return entry.catalogDimension; fi;
+        if IsBound(entry.catalog) and IsRecord(entry.catalog) and
+           IsBound(entry.catalog.dimension) then return entry.catalog.dimension; fi;
+        if IsBound(entry.input) and IsRecord(entry.input) and
+           IsBound(entry.input.catalogDimension) then return entry.input.catalogDimension; fi;
+        return 3;
+    end;
+
     CompareEntries := function(a, b)
         local aParsed, bParsed, aType, aN, bType, bN, idxA, idxB,
-              aListIdx, bListIdx, i;
+              aListIdx, bListIdx, i, aKind, bKind, aSystem, bSystem,
+              aDimension, bDimension, lowKey;
+        aDimension:=EntryDimension(a); bDimension:=EntryDimension(b);
+        # Keep the original 3D ordering before the new low-dimensional blocks.
+        if aDimension<>bDimension then
+            if aDimension=3 then return true; fi;
+            if bDimension=3 then return false; fi;
+            return aDimension<bDimension;
+        fi;
+        if aDimension<>3 then
+            # Native Cs/Ci/HM names and tagged embeddings do not belong to
+            # the legacy 3D Schoenflies parser. Stable IDs break any ties.
+            lowKey:=function(row)
+                local kind,spin,system,tenfold,pairing,id;
+                kind:="point"; spin:=0; system:=""; tenfold:=[]; pairing:=[]; id:="";
+                if IsBound(row.kind) then kind:=row.kind; fi;
+                if IsBound(row.spin) then spin:=row.spin; fi;
+                if IsBound(row.system) then system:=row.system; fi;
+                if IsBound(row.tenfold) then tenfold:=row.tenfold; fi;
+                if IsBound(row.thetaValues) then pairing:=row.thetaValues; fi;
+                if IsBound(row.id) then id:=row.id; fi;
+                return [kind,row.Gcry,-spin,system,tenfold,pairing,id];
+            end;
+            return lowKey(a)<lowKey(b);
+        fi;
+        # Keep legacy tenfold rows before other input families. Magnetic names
+        # use Hermann--Mauguin notation and must not enter the Schoenflies parser.
+        aKind := "point"; bKind := "point";
+        if IsBound(a.kind) then aKind := a.kind; fi;
+        if IsBound(b.kind) then bKind := b.kind; fi;
+        if aKind <> bKind then
+            return aKind = "point" or (bKind <> "point" and aKind < bKind);
+        fi;
+        if aKind <> "point" then
+            aSystem := ""; bSystem := "";
+            if IsBound(a.system) then aSystem := a.system; fi;
+            if IsBound(b.system) then bSystem := b.system; fi;
+            return [a.Gcry,a.spin,aSystem] < [b.Gcry,b.spin,bSystem];
+        fi;
         aParsed := ParseSchoenfliesName(a.Gcry);
         bParsed := ParseSchoenfliesName(b.Gcry);
         aType := aParsed[1]; aN := aParsed[2];
@@ -173,11 +225,12 @@ CalculationOfAnomalyPatternsTenfoldHelperFunctions := function()
         StartsWith := StartsWith,
         EndsWith := EndsWith,
         ParseSchoenfliesName := ParseSchoenfliesName,
+        EntryDimension := EntryDimension,
         CompareEntries := CompareEntries,
         groupTypeOrder := groupTypeOrder,
         listOrder := listOrder
     );
-end;
+end);
 
 
 # CalculationOfAnomalyPatternsTenfold( Gcry, list, spin, theta )
@@ -195,6 +248,13 @@ function(Gcry, list, spin, theta)
           parsed, type, n, symmetryinfo, A, Q, classObj, classMat,
           classification, setQ, i, pat, kgrp, cl, vecs, anomalypatterns,
           newEntry, pos;
+
+    # This legacy cache is keyed by 3D Schoenflies names, not spatial dimension.
+    # Native low-dimensional groups can share these names and must not read or
+    # overwrite the corresponding 3D rows. The dimension-aware API is separate.
+    if Dimension(CanonicalModule(Gcry))<>3 then
+        Error("the tenfold JSON cache is three-dimensional; use AnomalyPatternData for low-dimensional inputs");
+    fi;
 
     if list[1] <> 0 and list[2] <> 0 then
         list[3] := 1;
@@ -224,7 +284,10 @@ function(Gcry, list, spin, theta)
 
     # Search for an existing entry
     for entry in data do
-        if entry.Gcry = gname and entry.tenfold = tenfold
+        if IsRecord(entry) and (not IsBound(entry.kind) or entry.kind = "point")
+           and helpers.EntryDimension(entry)=3
+           and IsBound(entry.tenfold) and IsBound(entry.thetaValues)
+           and entry.Gcry = gname and entry.tenfold = tenfold
            and entry.spin = spin and entry.thetaValues = thetaList then
             return entry;
         fi;
@@ -341,6 +404,13 @@ function(Gcry, list, spin, theta)
           classification, setQ, i, pat, kgrp, cl, vecs, anomalypatterns,
           newEntry, pos;
 
+    # This legacy cache is keyed by 3D Schoenflies names, not spatial dimension.
+    # Native low-dimensional groups can share these names and must not read or
+    # overwrite the corresponding 3D rows. The dimension-aware API is separate.
+    if Dimension(CanonicalModule(Gcry))<>3 then
+        Error("the tenfold JSON cache is three-dimensional; use AnomalyPatternData for low-dimensional inputs");
+    fi;
+
     if list[1] <> 0 and list[2] <> 0 then
         list[3] := 1;
     fi;    
@@ -367,7 +437,10 @@ function(Gcry, list, spin, theta)
 
     oldEntry := fail;
     for entry in data do
-        if entry.Gcry = gname and entry.tenfold = tenfold
+        if IsRecord(entry) and (not IsBound(entry.kind) or entry.kind = "point")
+           and helpers.EntryDimension(entry)=3
+           and IsBound(entry.tenfold) and IsBound(entry.thetaValues)
+           and entry.Gcry = gname and entry.tenfold = tenfold
            and entry.spin = spin and entry.thetaValues = thetaList then
             oldEntry := entry;
             break;

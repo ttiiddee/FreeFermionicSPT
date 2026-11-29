@@ -10,8 +10,8 @@ Retain this attribution and the full accompanying upstream GPL licence.
 - Archived project: https://doi.org/10.5281/zenodo.18672613
 - Article: https://arxiv.org/abs/2610.10024
 - Upstream files: `pythmpg/mpg_dicts.py`, `pythmpg/pg_elements.py`, `CITATION.cff`,
-  and `LICENSE`. Unmodified copies accompany the generator under the prefix
-  `magnetic_catalog_upstream_`.
+  and `LICENSE` at the pinned upstream revision. The complete upstream license
+  is retained as [PythMPG-LICENSE](PythMPG-LICENSE).
 - API documentation:
   https://pythmpg.readthedocs.io/en/stable/generated/pythmpg.mpg_dicts.html
 
@@ -47,27 +47,7 @@ versus `mm2`, and `312` versus `32`). Treating these as identical matrices would
 hide a change in setting. Equivalent Unicode minus/prime typography and
 whitespace normalization do not require a setting transformation.
 
-## Reproduction and validation
-
-Run `python magnetic_catalog_generate.py` from a directory containing the
-unchanged upstream files. This is an offline operation requiring numpy and
-sympy only for regeneration; the generated GAP file has no runtime dependency
-on Python, PythMPG, or the network.
-
-The upstream floating rotation entries are reconstructed from the finite
-crystallographic set `{0, +/-1, +/-1/2, +/-sqrt(3)/2}` with a unique-match
-tolerance of 1e-12. Every result is then checked with exact arithmetic:
-
-- Orthogonality and determinant +1 of all 24 cubic and 12 hexagonal proper
-  rotations, and all 720 entries of their multiplication tables.
-- Closure and group order for every generated magnetic group.
-- Exact spatial projection onto the stated ordinary parent group.
-- Absence of duplicate groups, correct time-reversal kernels, and the
-  32/32/58 type counts.
-- The generated file is additionally read by GAP and checked for all 122
-  group orders, orthogonality and magnetic types.
-
-`magnetic_catalog_validation.json` records the catalogue metadata checked by
-the converter. The generator is intentionally strict: unexpected new matrix
-entries or incompatible upstream source changes fail rather than silently
-rounding to a different symmetry.
+The generated matrices were checked with exact arithmetic for orthogonality,
+closure, order, spatial projection and magnetic type. This package distributes
+the resulting runtime catalog; development converters and validation batches
+are maintained separately.

@@ -1,12 +1,21 @@
 # All coordinates use the REFERENCE grading on the flip module.  In particular
 # the difference of the two whole-module classes is NOT used (it loses Z/2).
 
-BindGlobal("FFSPT_RS_Adjoint", m -> TransposedMat(List(m, r -> List(r, ComplexConjugate))));
+# FFSPTRSAdjoint( m )
+# Return conjugate transpose of a finite complex matrix.
+InstallGlobalFunction(FFSPTRSAdjoint, m -> TransposedMat(List(m, r -> List(r, ComplexConjugate))));
 
-BindGlobal("FFSPT_RS_Conjugate", m -> List(m, r -> List(r, ComplexConjugate)));
-BindGlobal("FFSPT_RS_Sign", function(g) if IsOne(g) then return 1; else return -1; fi; end);
+# FFSPTRSConjugate( m )
+# Return entrywise conjugation for the semilinear group composition rule.
+InstallGlobalFunction(FFSPTRSConjugate, m -> List(m, r -> List(r, ComplexConjugate)));
+# FFSPTRSSign( g )
+# Convert a multiplicative Z2 grading element to +1 or -1.
+InstallGlobalFunction(FFSPTRSSign, function(g) if IsOne(g) then return 1; else return -1; fi; end);
 
-BindGlobal("FFSPT_RS_GroupMatrices", function(A, rep)
+# FFSPTRSGroupMatrices( A, rep )
+# Expand generator matrices to Elements(G) order, checking antiunitary flags and
+# U_g conjugate^s(g)(U_h)=exp(2*pi*i*omega(g,h))*U_(gh) along the Cayley traversal.
+InstallGlobalFunction(FFSPTRSGroupMatrices, function(A, rep)
     local info, elms, gens, result, id, queue, pos, i, j, k, g, phase, m;
     info := SymmetryInfo(A); elms := Elements(info.G);
     gens := GeneratorsOfGroup(info.G); id := IdentityMat(Length(rep.M));
@@ -23,7 +32,7 @@ BindGlobal("FFSPT_RS_GroupMatrices", function(A, rep)
         for j in [1..Length(gens)] do
             g := elms[i] * gens[j]; k := Position(elms, g);
             m := rep.gensG[j][1];
-            if not IsOne(info.s(elms[i])) then m := FFSPT_RS_Conjugate(m); fi;
+            if not IsOne(info.s(elms[i])) then m := FFSPTRSConjugate(m); fi;
             phase := AsCyclotomic(info.omega(elms[i], gens[j]));
             m := result[i] * m / phase;
             if IsBound(result[k]) then
@@ -38,7 +47,10 @@ end);
 
 # An algebra element is a sum of semilinear monomials.  Return its linear and
 # antilinear coefficient matrices separately, never discard antiunitarity.
-BindGlobal("FFSPT_RS_Evaluate", function(A, a, rep, groups)
+# FFSPTRSEvaluate( A, a, rep, groups )
+# Evaluate a in the supplied representation as [linear,antilinear] coefficient
+# matrices, where the second matrix is followed by complex conjugation.
+InstallGlobalFunction(FFSPTRSEvaluate, function(A, a, rep, groups)
     local ext, n, lin, anti, k, mon, x, mat, flag, b, q, idx, elms;
     ext := ExtRepOfObj(a); n := Length(rep.M);
     lin := NullMat(n,n); anti := NullMat(n,n); elms := Elements(UnderlyingGroup(A));
@@ -50,7 +62,7 @@ BindGlobal("FFSPT_RS_Evaluate", function(A, a, rep, groups)
                 idx := Position(elms,x); b := groups[idx];
                 q := not IsOne(SymmetryInfo(A).s(x));
             fi;
-            if flag then b := FFSPT_RS_Conjugate(b); fi;
+            if flag then b := FFSPTRSConjugate(b); fi;
             mat := mat * b; flag := flag <> q;
         od;
         if flag then anti := anti + mat; else lin := lin + mat; fi;
@@ -58,6 +70,9 @@ BindGlobal("FFSPT_RS_Evaluate", function(A, a, rep, groups)
     return [lin,anti];
 end);
 
+# RSClassificationData( A )
+# Invert the complete WA map on grading/identity blocks to produce exact probes.
+# Return/cache their simple real dimensions and all module projections.
 InstallMethod(RSClassificationData, [IsTwistedGroupCliffordAlgebra], function(A)
     local wa, basis, flatten, imageRows, info, dims, probes, i, j, f, target,
           coeff, a, m, grading, D, V, zeroCl, cache, projections, p;
@@ -103,7 +118,7 @@ InstallMethod(RSClassificationData, [IsTwistedGroupCliffordAlgebra], function(A)
                               WhichRealZ2NGradedDivisionAlgebra(D), " generators=", GeneratorsOfGrading(D));
                     fi;
                     grading := MatrixGrading(Range(f));
-                    m := DiagonalMat(List(grading, g -> FFSPT_RS_Sign(g)*One(D)));
+                    m := DiagonalMat(List(grading, g -> FFSPTRSSign(g)*One(D)));
                 fi;
             fi;
             Append(target,flatten(m,D));
@@ -150,7 +165,9 @@ InstallMethod(RSClassificationData, [IsTwistedGroupCliffordAlgebra], function(A)
                moduleProjections:=projections, moduleParityPairs:=List(info,x->x=0));
 end);
 
-BindGlobal("FFSPT_RS_Cyclotomic", function(x)
+# FFSPTRSCyclotomic( x )
+# Encode x as [conductor, [[numerator,denominator],...]] for exact JSON transport.
+InstallGlobalFunction(FFSPTRSCyclotomic, function(x)
     local c, N;
     if not IsCyc(x) then x := AsCyclotomic(x); fi;
     N := Conductor(x); c := CoeffsCyc(x,N);
@@ -161,7 +178,10 @@ end);
 # Removing the reference-grading constraint is essential: the Hamiltonian
 # can mix the two grading orientations. A basis starting with 1 is orthogonal
 # for Re Tr(X*Y)/complex_dim, without introducing algebraic square roots.
-BindGlobal("FFSPT_RS_CommutantData", function(model, expectedDimension)
+# FFSPTRSCommutantData( model, expectedDimension )
+# Return an exact real commutant basis, norms, multiplication, adjoint and grading
+# tables for the canonical module. expectedDimension checks the WA normalization.
+InstallGlobalFunction(FFSPTRSCommutantData, function(model, expectedDimension)
     local n, units, a, b, x, realvec, equations, kernel, vectors, scalar,
           basis, norms, v, j, coefficient, coordinates, mult, star, grading,
           regularTrace, encmat;
@@ -178,7 +198,7 @@ BindGlobal("FFSPT_RS_CommutantData", function(model, expectedDimension)
     equations := List(units,x->Concatenation(
         Concatenation(List(model.gensCl,c->realvec(x*c-c*x))),
         Concatenation(List(model.gensG,function(g)
-            if g[2]=1 then return realvec(x*g[1]-g[1]*FFSPT_RS_Conjugate(x));
+            if g[2]=1 then return realvec(x*g[1]-g[1]*FFSPTRSConjugate(x));
             else return realvec(x*g[1]-g[1]*x); fi;
         end))));
     if IsEmpty(equations[1]) then kernel := IdentityMat(Length(units));
@@ -187,7 +207,7 @@ BindGlobal("FFSPT_RS_CommutantData", function(model, expectedDimension)
     vectors := Concatenation([IdentityMat(n)],List(kernel,row->Sum([1..Length(units)],i->row[i]*units[i])));
     scalar := function(a,b)
         local z;
-        z := TraceMat(FFSPT_RS_Adjoint(a)*b);
+        z := TraceMat(FFSPTRSAdjoint(a)*b);
         return (z+ComplexConjugate(z))/(2*n);
     end;
     basis := []; norms := [];
@@ -209,7 +229,7 @@ BindGlobal("FFSPT_RS_CommutantData", function(model, expectedDimension)
         return result;
     end;
     mult := List(basis,a->List(basis,b->coordinates(a*b)));
-    star := List(basis,a->coordinates(FFSPT_RS_Adjoint(a)));
+    star := List(basis,a->coordinates(FFSPTRSAdjoint(a)));
     grading := List(basis,a->coordinates(model.M*a*model.M));
     for a in [1..Length(basis)] do
         regularTrace := Sum([1..Length(basis)],j->mult[a][j][j]);
@@ -217,18 +237,34 @@ BindGlobal("FFSPT_RS_CommutantData", function(model, expectedDimension)
             Error("RS: simple-module and regular-commutant trace normalization disagree");
         fi;
     od;
-    encmat := m->List(m,row->List(row,FFSPT_RS_Cyclotomic));
+    encmat := m->List(m,row->List(row,FFSPTRSCyclotomic));
     return rec(dimension:=expectedDimension, basis:=List(basis,encmat),
-               squaredNorms:=List(norms,FFSPT_RS_Cyclotomic),
-               multiplication:=List(mult,m->List(m,row->List(row,FFSPT_RS_Cyclotomic))),
+               squaredNorms:=List(norms,FFSPTRSCyclotomic),
+               multiplication:=List(mult,m->List(m,row->List(row,FFSPTRSCyclotomic))),
                adjoint:=encmat(star), grading:=encmat(grading));
 end);
 
-InstallGlobalFunction(RSClassifyMass, function(A, rep, mass)
+# RSClassifyMass( A, rep, m[, options] )
+# Read the relative flat-mass class with reference e=rep.M. The exact path uses
+# ker(m+e) as the reference-flip module; integer traces include e and the canonical
+# grading probe, while parity traces count simple modules modulo two.
+# m=e gives zero, and m=-e gives the class of the reference graded module.
+InstallGlobalFunction(RSClassifyMass, function(arg)
     local n, e, id, zero, adj, info, groups, i, j, g, hsign, cl, Vmat,
-          basis, P, pp, z, value, coords, data, cls, expected;
+          basis, P, pp, z, value, coords, data, cls, expected,A,rep,mass,options;
+    if not Length(arg) in [3,4] then Error("usage: RSClassifyMass(A,rep,m[,options])"); fi;
+    A:=arg[1]; rep:=arg[2]; mass:=arg[3]; options:=rec();
+    if Length(arg)=4 then options:=arg[4]; fi;
+    if not IsRecord(options) then Error("RS: options must be a record"); fi;
+    if IsBound(options.backend) and options.backend="python" then
+        return FFSPTRSClassifyFinite(A,rep,mass,options,true);
+    fi;
+    if ForAny(RecNames(options),key->key<>"backend")
+       or (IsBound(options.backend) and options.backend<>"gap") then
+        Error("RS: exact mass reading accepts only backend gap; use backend python for numerical options");
+    fi;
     n := Length(rep.M); e := rep.M; id := IdentityMat(n); zero := NullMat(n,n);
-    adj := FFSPT_RS_Adjoint; info := SymmetryInfo(A);
+    adj := FFSPTRSAdjoint; info := SymmetryInfo(A);
     if DimensionsMat(mass) <> [n,n] or mass <> adj(mass) or mass^2 <> id
        or e <> adj(e) or e^2 <> id then
         Error("RS: mass and reference must be exact self-adjoint involutions");
@@ -242,17 +278,17 @@ InstallGlobalFunction(RSClassifyMass, function(A, rep, mass)
             if cl[i]*cl[j]+cl[j]*cl[i] <> zero then Error("RS: Clifford relations fail"); fi;
         od;
     od;
-    groups := FFSPT_RS_GroupMatrices(A,rep);
+    groups := FFSPTRSGroupMatrices(A,rep);
     for i in [1..Length(Elements(info.G))] do
-        g := Elements(info.G)[i]; hsign := FFSPT_RS_Sign(info.h(g));
+        g := Elements(info.G)[i]; hsign := FFSPTRSSign(info.h(g));
         expected := [e,mass];
-        if not IsOne(info.s(g)) then expected := List(expected,FFSPT_RS_Conjugate); fi;
+        if not IsOne(info.s(g)) then expected := List(expected,FFSPTRSConjugate); fi;
         if groups[i]*adj(groups[i]) <> id or groups[i]*expected[1] <> hsign*e*groups[i]
            or groups[i]*expected[2] <> hsign*mass*groups[i] then Error("RS: symmetry/mass relations fail"); fi;
         Vmat := MatrixOfAction(OrthogonalBasis(info.V),TwistedGroupAlgebraElement(ActingAlgebra(info.V),g));
         for j in [1..Length(cl)] do
             expected := cl[j];
-            if not IsOne(info.s(g)) then expected := FFSPT_RS_Conjugate(expected); fi;
+            if not IsOne(info.s(g)) then expected := FFSPTRSConjugate(expected); fi;
             if groups[i]*expected <> hsign*Sum([1..Length(cl)],k->Vmat[k][j]*cl[k])*groups[i] then
                 Error("RS: group/Clifford covariance fails");
             fi;
@@ -269,7 +305,7 @@ InstallGlobalFunction(RSClassifyMass, function(A, rep, mass)
     data := RSClassificationData(A); coords := [];
     for i in [1..Length(data.moduli)] do
         if data.moduli[i] = 1 then Add(coords,0); continue; fi;
-        z := FFSPT_RS_Evaluate(A,data.probes[i],rep,groups);
+        z := FFSPTRSEvaluate(A,data.probes[i],rep,groups);
         if z[2] <> zero then Error("RS: classification probe is not complex linear"); fi;
         if data.moduli[i] = 0 then value := TraceMat(P*e*z[1]);
         else value := TraceMat(P*z[1]); fi;
@@ -280,33 +316,39 @@ InstallGlobalFunction(RSClassifyMass, function(A, rep, mass)
     od;
     cls := Classification(A);
     return rec(coordinates:=coords, classification:=cls, element:=FGAbElement(cls,coords),
-               flipDimension:=Length(basis), convention:="reference-flip");
+               flipDimension:=Length(basis), convention:="reference-flip",status:="classified",
+               backend:="gap",coordinateBasis:="complete-wa-reference-grading");
 end);
 
 # JSON contains exact cyclotomic coefficients as conductor + rational pairs.
 # No executable expressions or lossy decimal algebra data cross the boundary.
-InstallGlobalFunction(FFSPT_RS_JSON, function(x)
+# FFSPTRSJSON( x )
+# Serialize only the backend's explicit data schema, without evaluating input.
+InstallGlobalFunction(FFSPTRSJSON, function(x)
     if IsString(x) and not IsEmpty(x) then
         return Concatenation("\"",ReplacedString(ReplacedString(ReplacedString(x,"\\","\\\\"),"\"","\\\""),"\n","\\n"),"\"");
     elif IsInt(x) then return String(x);
     elif x = true then return "true";
     elif x = false then return "false";
-    elif IsList(x) then return Concatenation("[",JoinStringsWithSeparator(List(x,FFSPT_RS_JSON),","),"]");
+    elif IsList(x) then return Concatenation("[",JoinStringsWithSeparator(List(x,FFSPTRSJSON),","),"]");
     elif IsRecord(x) then return Concatenation("{",JoinStringsWithSeparator(List(RecNames(x),
-        k->Concatenation(FFSPT_RS_JSON(k),":",FFSPT_RS_JSON(x.(k)))),","),"}");
+        k->Concatenation(FFSPTRSJSON(k),":",FFSPTRSJSON(x.(k)))),","),"}");
     fi;
     Error("RS: unsupported JSON value");
 end);
 
-InstallGlobalFunction(RSWriteClassificationData, function(A,path)
+# FFSPTRSExportData( A )
+# Return the exact algebra data used by the numerical bridge.
+# Group/Clifford indices become zero-based for Python; K-factor order is unchanged.
+InstallMethod(FFSPTRSExportData,[IsTwistedGroupCliffordAlgebra],function(A)
     local data, info, elms, encmat, term, encode, payload, models;
     data := RSClassificationData(A); info := SymmetryInfo(A); elms := Elements(info.G);
-    encmat := m -> List(m,r->List(r,FFSPT_RS_Cyclotomic));
+    encmat := m -> List(m,r->List(r,FFSPTRSCyclotomic));
     term := function(mon,coeff)
         local cl,g;
         cl := Filtered(mon,IsInt); g := Filtered(mon,x->not IsInt(x));
         if IsEmpty(g) then g := Position(elms,One(info.G)); else g := Position(elms,g[1]); fi;
-        return rec(clifford:=List(cl,i->i-1), group:=g-1, coefficient:=FFSPT_RS_Cyclotomic(coeff));
+        return rec(clifford:=List(cl,i->i-1), group:=g-1, coefficient:=FFSPTRSCyclotomic(coeff));
     end;
     encode := function(a)
         local ext;
@@ -314,25 +356,24 @@ InstallGlobalFunction(RSWriteClassificationData, function(A,path)
         return List([1,3..Length(ext)-1],i->term(ext[i],ext[i+1]));
     end;
     models := Hamiltonians(A);
-    payload := rec(schema:="freefermionicSPT.real_space.v1", gapVersion:=GAPInfo.Version,
-        packageVersion:=PackageInfo("freefermionicSPT")[1].Version,
+    payload := rec(schema:="freefermionicSPT.real_space.v1",
         moduli:=data.moduli, realDimensions:=data.realDimensions,
         probes:=List(data.probes,encode),
         moduleProjections:=List(data.moduleProjections,encode),
         moduleParityPairs:=data.moduleParityPairs,
         moduleDivisionDimensions:=data.moduleDivisionDimensions,
-        canonicalCommutants:=List([1..Length(models)],i->FFSPT_RS_CommutantData(models[i],data.moduleDivisionDimensions[i])),
+        canonicalCommutants:=List([1..Length(models)],i->FFSPTRSCommutantData(models[i],data.moduleDivisionDimensions[i])),
         dimension:=Length(GeneratorsOfCliffordAlgebra(A)),
-        groupNames:=List(elms,String), identity:=Position(elms,One(info.G))-1,
+        identity:=Position(elms,One(info.G))-1,
         generators:=List(GeneratorsOfGroup(info.G),g->Position(elms,g)-1),
         multiplication:=List(elms,g->List(elms,k->Position(elms,g*k)-1)),
         antiunitary:=List(elms,g->not IsOne(info.s(g))),
         odd:=List(elms,g->not IsOne(info.h(g))),
-        multiplier:=List(elms,g->List(elms,k->FFSPT_RS_Cyclotomic(AsCyclotomic(info.omega(g,k))))),
+        multiplier:=List(elms,g->List(elms,k->FFSPTRSCyclotomic(AsCyclotomic(info.omega(g,k))))),
         cliffordAction:=List(elms,g->encmat(MatrixOfAction(OrthogonalBasis(info.V),
             TwistedGroupAlgebraElement(ActingAlgebra(info.V),g)))),
         canonicalModels:=List(models,m->rec(reference:=encmat(m.M),clifford:=List(m.gensCl,encmat),
             generators:=List(m.gensG,p->encmat(p[1])))));
-    FileString(path,Concatenation(FFSPT_RS_JSON(payload),"\n"));
-    return path;
+    return payload;
 end);
+

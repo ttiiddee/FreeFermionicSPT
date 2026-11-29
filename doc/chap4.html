@@ -15,9 +15,9 @@
 <body class="chap4"  onload="jscontent()">
 
 
-<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapInd.html">Ind</a>  </div>
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chap5.html">5</a>  <a href="chap6.html">6</a>  <a href="chap7.html">7</a>  <a href="chap8.html">8</a>  <a href="chapInd.html">Ind</a>  </div>
 
-<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap3.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chapInd.html">[Next Chapter]</a>&nbsp;  </div>
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap3.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap5.html">[Next Chapter]</a>&nbsp;  </div>
 
 <p id="mathjaxlink" class="pcenter"><a href="chap4_mj.html">[MathJax on]</a></p>
 <p><a id="X7D8DE0E0790D6654" name="X7D8DE0E0790D6654"></a></p>
@@ -35,7 +35,11 @@
 <span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7A7B10DD81AD4DFB">4.2-1 IsAnomalyPatterns</a></span>
 <span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X83C2BCE37956375D">4.2-2 AnomalyPatterns</a></span>
 <span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7EC7472685830915">4.2-3 GetAnomalyPatternByName</a></span>
-<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X85AC2C7C7F28E713">4.2-4 AnomalyPatternsCn</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X824BCC907B784987">4.2-4 IdentifyAnomalyGeometry</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X785EFF648280F457">4.2-5 AnomalyPatternData</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X805DC45783EDF08A">4.2-6 RefineAnomalyPatternsByMasses</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X86FE7F688164FF91">4.2-7 AnomalyPatternMassTest</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X85AC2C7C7F28E713">4.2-8 AnomalyPatternsCn</a></span>
 </div></div>
 <div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap4.html#X8348BA867D692703">4.3 <span class="Heading">Computation</span></a>
 </span>
@@ -46,11 +50,18 @@
 <span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7F242F5D87D1987E">4.3-4 CalculationOfAnomalyPatterns</a></span>
 <span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X817340CE7D470552">4.3-5 ClosureOfAnomalyPatterns</a></span>
 </div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap4.html#X79334F0C7AE951BC">4.4 <span class="Heading">Low-dimensional constructors</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X80246F4E7B872FC8">4.4-1 AnomalyPatternsLine</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X7E1453A77EE53807">4.4-2 AnomalyPatternsPlanarCn</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap4.html#X8300BA8778B8ABE3">4.4-3 AnomalyPatternsPlanarDn</a></span>
+</div></div>
 </div>
 
 <h3>4 <span class="Heading">Anomaly Patterns</span></h3>
 
-<p>Be awared that <code class="code">AnomalyPatterns</code> is a poset with elements to be <code class="code">AnomalyPattern</code>.</p>
+<p>For a given symmetry, <code class="func">AnomalyPatternData</code> (<a href="chap4.html#X785EFF648280F457"><span class="RefLink">4.2-5</span></a>) computes which bulk classes admit a gapped boundary on each symmetry-invariant region. The regions form a partially ordered set of <code class="code">AnomalyPattern</code> objects. To look up previously computed results and view the regions, see Chapter <a href="chap5.html#X7B4D25ED8756BCA7"><span class="RefLink">5</span></a>.</p>
 
 <p><a id="X7BC1011E8037A8D3" name="X7BC1011E8037A8D3"></a></p>
 
@@ -93,9 +104,23 @@
 <h5>4.2-2 AnomalyPatterns</h5>
 
 <div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatterns</code>( <var class="Arg">set</var>, <var class="Arg">rel</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
-<p>Returns: an <code class="code">AnomalyPatterns</code></p>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatterns</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatterns</code>( <var class="Arg">spec</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an <code class="code">AnomalyPatterns</code> poset</p>
 
-<p><code class="code">set</code> is a list of anomaly patterns. Each element of <code class="code">rel</code> must be a pair <code class="code">[x,y]</code> representing a covering relation <code class="code">x</code> &gt; <code class="code">y</code>, where <code class="code">x</code> and <code class="code">y</code> are elements in <code class="code">set</code>.</p>
+<p>To assemble a poset by hand, supply a list <var class="Arg">set</var> of <code class="code">AnomalyPattern</code> objects and a list <var class="Arg">rel</var> of pairs <code class="code">[x,y]</code>, where <code class="code">x</code> covers <code class="code">y</code> and both belong to <var class="Arg">set</var>. The two-list constructor takes the larger pattern first in each pair and builds only the requested order relation. To construct the poset for a physical symmetry, pass a twisted group Clifford algebra <var class="Arg">A</var>, a physical symmetry template <var class="Arg">spec</var> or a complete symmetry record. The constructor selects the catalog from the spatial matrix action and retains the original algebra and its classification coordinates. Unsupported geometry raises an error with the reason from <code class="func">IdentifyAnomalyGeometry</code> (<a href="chap4.html#X824BCC907B784987"><span class="RefLink">4.2-4</span></a>). On the resulting poset <code class="code">aps</code>, <code class="code">AnomalyPatternGeometry(aps)</code> gives the selected catalog and <code class="code">AnomalyPatternAlgebra(aps)</code> gives the original algebra. Use <code class="code">GetAnomalyPatternByName(aps,name)</code> to select a region. To compute all its region subgroups and read their coordinates, pass <code class="code">aps</code> to <code class="func">AnomalyPatternData</code> (<a href="chap4.html#X785EFF648280F457"><span class="RefLink">4.2-5</span></a>).</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">spec := rec(template := "point", group := "C1", catalogDimension := 1,</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">               lift := "spinless", azClass := "D");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">aps := AnomalyPatterns(spec);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">ap := GetAnomalyPatternByName(aps,"X1");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[Size(Set(aps)), Name(ap)];</span>
+[ 2, "X1" ]
+</pre></div>
+
+<p>The poset contains two geometric regions. The selected object represents the endpoint orbit.</p>
 
 <p><a id="X7EC7472685830915" name="X7EC7472685830915"></a></p>
 
@@ -104,9 +129,98 @@
 <div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; GetAnomalyPatternByName</code>( <var class="Arg">aps</var>, <var class="Arg">name</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
 <p>Returns: an <code class="code">AnomalyPattern</code> in the <code class="code">AnomalyPatterns</code> <code class="code">aps</code> with name to be <code class="code">name</code></p>
 
+<p><a id="X824BCC907B784987" name="X824BCC907B784987"></a></p>
+
+<h5>4.2-4 IdentifyAnomalyGeometry</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; IdentifyAnomalyGeometry</code>( <var class="Arg">input</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a geometry record with <code class="code">status</code> equal to <code class="code">"identified"</code> or <code class="code">"unsupported"</code></p>
+
+<p>Identify which catalog of boundary regions applies to a finite physical symmetry. Pass a template record for <code class="func">BuildSymmetryInfo</code> (<a href="chap6.html#X801E40507BF0BEB4"><span class="RefLink">6.1-1</span></a>), a complete symmetry record <code class="code">rec(G,s,h,omega,V)</code>, or its twisted group Clifford algebra. The algebra must encode the physical spatial representation. The function matches the image of its exact orthogonal real-space matrices to a standard action. The catalogs cover the line, planar rotation and reflection groups, and axial and cubic groups in three dimensions, including the 32 crystallographic point groups. There is no icosahedral catalog.</p>
+
+<p>On success, <code class="code">family</code>, <code class="code">n</code> and <code class="code">dimension</code> identify the catalog. The rows of <code class="code">frame</code> give its axes in the supplied orthogonal basis. <code class="code">groupOrder</code> counts all physical group elements, <code class="code">spatialOrder</code> counts distinct spatial actions, and <code class="code">kernelOrder</code> counts elements that fix every spatial point. On an unsupported geometry, read <code class="code">reason</code>. A match also requires a frame constructible over the real cyclotomics. Use this status query before requesting a pattern calculation on a new geometry.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">spec := rec(template := "point", group := "4mm", catalogDimension := 2,</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">               lift := "spin-half", azClass := "AII");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">geom := IdentifyAnomalyGeometry(spec);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[geom.status, geom.family, geom.n, geom.dimension];</span>
+[ "identified", "Dn", 4, 2 ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[geom.groupOrder, geom.spatialOrder, geom.kernelOrder];</span>
+[ 16, 8, 2 ]
+</pre></div>
+
+<p>Here <code class="code">Dn</code> with <code class="code">n=4</code> is the planar symmetry of a square. The eight spatial operations determine the catalog. All sixteen physical group elements enter the subsequent classification.</p>
+
+<p><a id="X785EFF648280F457" name="X785EFF648280F457"></a></p>
+
+<h5>4.2-5 AnomalyPatternData</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternData</code>( <var class="Arg">input</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record containing geometry, classification and pattern data</p>
+
+<p>For each boundary region <span class="Math">X</span> in the symmetry's catalog, compute the subgroup <span class="Math">K_X</span> of bulk classes that admit a symmetry-preserving gapped boundary on <span class="Math">X</span>. Supply a physical symmetry template, a complete <code class="code">rec(G,s,h,omega,V)</code>, its twisted group Clifford algebra, or a pattern poset constructed from such an algebra. The input determines the bulk group <span class="Math">K</span> and the entire list of subgroups. The calculation requires a geometry supported by <code class="func">IdentifyAnomalyGeometry</code> (<a href="chap4.html#X824BCC907B784987"><span class="RefLink">4.2-4</span></a>) and raises an error for an unsupported input geometry.</p>
+
+<p>Read the fields of the returned record as follows.</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">geometry</code></strong></dt>
+<dd><p>The spatial dimension and family identify the catalog in which the region labels <code class="code">X0</code>, <code class="code">X1</code> and so on are defined. <code class="code">X0</code> denotes the empty region. In one and two dimensions, regions are finite invariant unions of points or closed arcs on the boundary, including the empty and full boundary. Regions with equivariant maps in both directions share a label. The geometry record specifies the catalog version, enumeration scope and equivalence convention.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">classification</code></strong></dt>
+<dd><p>The list of moduli of <span class="Math">K</span>, in the original algebra's coordinate order. A 0 denotes an integer coordinate, a 2 a coordinate modulo two and a 1 a trivial coordinate. Every subgroup generator below uses this same basis.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">patterns</code></strong></dt>
+<dd><p>Each row gives the region's <code class="code">name</code>. In dimensions one and two, <code class="code">description</code> and <code class="code">representative</code> identify the subset of the boundary. If <code class="code">computed=true</code>, <code class="code">generators</code> generates <span class="Math">K_X</span>. An empty list then means the zero subgroup. If <code class="code">computed=false</code>, the subgroup is unresolved; <code class="code">lowerGenerators</code> and <code class="code">upperGenerators</code>, when present, generate its known lower and upper bounds.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">covers</code>, <code class="code">complete</code></strong></dt>
+<dd><p>A pair <code class="code">[X,Y]</code> gives a covering relation from the smaller geometric pattern to the larger one, so <span class="Math">K_Y\subseteq K_X</span>. <code class="code">complete</code> is true exactly when every listed subgroup was computed.</p>
+
+</dd>
+</dl>
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">spec := rec(template := "point", group := "C1", catalogDimension := 1,</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">               lift := "spinless", azClass := "D");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">data := AnomalyPatternData(spec);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[data.classification, data.complete];</span>
+[ [ 2 ], true ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">List(data.patterns, p -&gt; [p.name, p.computed, p.generators]);</span>
+[ [ "X0", true, [ [ 1 ] ] ], [ "X1", true, [  ] ] ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">data.covers;</span>
+[ [ "X0", "X1" ] ]
+</pre></div>
+
+<p>Here the bulk group is <span class="Math">\mathbb Z/2</span>. The empty region imposes no boundary condition, so <span class="Math">K_{X_0}</span> contains the generator 1. For <code class="code">X1</code>, a fixed endpoint, the computed subgroup is zero. Only the trivial bulk class admits a gapped boundary there.</p>
+
+<p>To skip the optional mass refinement of unresolved graph patterns, call <code class="code">AnomalyPatternData(spec : massRefinement := false)</code>. The GAP option <code class="code">massDimensionLimit</code> bounds the matrix size for this refinement (default 64). When present, <code class="code">massAudit</code> records the equations and outcomes of the attempt.</p>
+
+<p><a id="X805DC45783EDF08A" name="X805DC45783EDF08A"></a></p>
+
+<h5>4.2-6 RefineAnomalyPatternsByMasses</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; RefineAnomalyPatternsByMasses</code>( <var class="Arg">aps</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: an audit record and stores computed refinements in <code class="code">aps</code></p>
+
+<p>Attempt stable affine mass compatibility for the supported graphs in all twelve supported 3D point-group families. Automatic and direct constructors retain the original algebra and geometry. Compute an obstruction on subgroup generators, including free Z factors, then take its integer kernel. <code class="code">massDimensionLimit</code> defaults to 64. Missing exact references leave patterns unresolved. Given references, all edge constraints share one variable per vertex and include target torsion. The audit is <code class="code">"not_applicable"</code>, <code class="code">"partial"</code>, or <code class="code">"complete"</code>; it records equations and integer solutions. No continuous mass field or two-cell filling is constructed.</p>
+
+<p><a id="X86FE7F688164FF91" name="X86FE7F688164FF91"></a></p>
+
+<h5>4.2-7 AnomalyPatternMassTest</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternMassTest</code>( <var class="Arg">input</var>, <var class="Arg">name</var>, <var class="Arg">coordinates</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: exact path-compatibility data or an explicit unresolved status</p>
+
+<p>Test a canonical bulk class on the named finite graph without using previously computed K_X bounds. Return vertex references, transported endpoint masses, relative classes, and a simultaneous integer certificate. Existence allows stable changes of the shared vertex branches. It does not construct two-cell fillings. The matrix dimension limit defaults to 64. Optional <code class="code">referenceMasses</code> supplies one mass per vertex in the returned bulk representation's basis. <code class="code">referencesConnect</code> tests these actual pairs; <code class="code">exists</code> allows changing vertex branches. Normalization to a unitary basis preserves the canonical K coordinates. Resource/field failures are unresolved.</p>
+
 <p><a id="X85AC2C7C7F28E713" name="X85AC2C7C7F28E713"></a></p>
 
-<h5>4.2-4 AnomalyPatternsCn</h5>
+<h5>4.2-8 AnomalyPatternsCn</h5>
 
 <div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsCn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
 <div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsSn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
@@ -163,11 +277,42 @@
 <div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; ClosureOfAnomalyPatterns</code>( <var class="Arg">ap</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
 <p>Calculating <code class="code">KGroup</code> of anomaly patterns from known <code class="code">KGroup</code> using the poset structure.</p>
 
+<p><a id="X79334F0C7AE951BC" name="X79334F0C7AE951BC"></a></p>
 
-<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap3.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chapInd.html">[Next Chapter]</a>&nbsp;  </div>
+<h4>4.4 <span class="Heading">Low-dimensional constructors</span></h4>
+
+<p><a id="X80246F4E7B872FC8" name="X80246F4E7B872FC8"></a></p>
+
+<h5>4.4-1 AnomalyPatternsLine</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsLine</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an anomaly-pattern poset for the two-point boundary</p>
+
+<p>Construct X0 and X1 for a one-dimensional real-space action. X1 is one endpoint orbit; it is equivalent to the full boundary under equivariant maps in both directions. The full physical group is retained.</p>
+
+<p><a id="X7E1453A77EE53807" name="X7E1453A77EE53807"></a></p>
+
+<h5>4.4-2 AnomalyPatternsPlanarCn</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsPlanarCn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an anomaly-pattern poset for a planar rotation action</p>
+
+<p>Use a two-dimensional real-space action with rotation image Cn. X0 is empty, X1 is a generic point orbit, and X2 is the full circle for n&gt;1. For n=1 the point and circle are identified by mutual equivariant maps.</p>
+
+<p><a id="X8300BA8778B8ABE3" name="X8300BA8778B8ABE3"></a></p>
+
+<h5>4.4-3 AnomalyPatternsPlanarDn</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; AnomalyPatternsPlanarDn</code>( <var class="Arg">A</var>, <var class="Arg">n</var> )</td><td class="tdright">(&nbsp;operation&nbsp;)</td></tr></table></div>
+<p>Returns: an anomaly-pattern poset for a planar reflection action</p>
+
+<p>Use a two-dimensional real-space action with image Dn, generated by a rotation through 2*pi/n and a reflection fixing the first coordinate. This is the planar reflection action, distinct from the 3D Dn constructor. The finite-region representatives have 3, 4, or 6 labels for n=1, odd n&gt;1, or even n, respectively. The optional anomalyFrame aligns the input action; all three direct constructors check the entire spatial matrix image in that frame. They retain the original algebra and the same lowdim-v1 metadata as the automatic entry, which chooses the constructor and frame itself.</p>
 
 
-<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapInd.html">Ind</a>  </div>
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap3.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap5.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chap5.html">5</a>  <a href="chap6.html">6</a>  <a href="chap7.html">7</a>  <a href="chap8.html">8</a>  <a href="chapInd.html">Ind</a>  </div>
 
 <hr />
 <p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>

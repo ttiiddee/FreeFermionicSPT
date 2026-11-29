@@ -18,7 +18,7 @@
 <body class="chap1"  onload="jscontent()">
 
 
-<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chapInd_mj.html">Ind</a>  </div>
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chap5_mj.html">5</a>  <a href="chap6_mj.html">6</a>  <a href="chap7_mj.html">7</a>  <a href="chap8_mj.html">8</a>  <a href="chapInd_mj.html">Ind</a>  </div>
 
 <div class="chlinkprevnexttop">&nbsp;<a href="chap0_mj.html">[Top of Book]</a>&nbsp;  <a href="chap0_mj.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap0_mj.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap2_mj.html">[Next Chapter]</a>&nbsp;  </div>
 
@@ -28,37 +28,78 @@
 <div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1_mj.html#X81E645747A9F9AFA">1.1 <span class="Heading">Start Up</span></a>
 </span>
 </div>
-<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1_mj.html#X799B7E607E96D15F">1.2 <span class="Heading">A Short Tutorial</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1_mj.html#X7B3F7FC9847721F3">1.2 <span class="Heading">Symmetry algebras and classification groups</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1_mj.html#X858E15757ADB018E">1.2-1 <span class="Heading">Entering the symmetry data explicitly</span></a>
+</span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1_mj.html#X87413BAF7FC2A4BF">1.3 <span class="Heading">Computing a real-space topological class</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1_mj.html#X87B62E8282386617">1.3-1 <span class="Heading">Run the SSH chain in GAP or Python</span></a>
+</span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1_mj.html#X7CC5DA7886DAB638">1.3-2 <span class="Heading">Reproduce the examples in Section 4</span></a>
+</span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1_mj.html#X8436C06978DACE80">1.3-3 <span class="Heading">Supply your own Hamiltonian</span></a>
+</span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1_mj.html#X8307A8307DA9479D">1.4 <span class="Heading">Boundary anomaly patterns</span></a>
 </span>
 </div>
 </div>
 
 <h3>1 <span class="Heading">Introduction</span></h3>
 
+<p>This package implements computations from three papers on free fermions. Choose the question that matches your calculation.</p>
+
+
+<ul>
+<li><p><em>Algebra of free fermions: Classifying spaces, Hamiltonians, and computation</em> (Tian Yuan and Yang Qi, <span class="URL"><a href="https://doi.org/10.1103/llyv-nn5q">Phys. Rev. B 114, 165101</a></span>). Given the symmetries, compute the classification group and construct Dirac Hamiltonians for its generators. Start with the symmetry template in Section <a href="chap1_mj.html#X7B3F7FC9847721F3"><span class="RefLink">1.2</span></a>.</p>
+
+</li>
+<li><p><em>Computing free-fermion topology in real space</em>. Given a lattice Hamiltonian, its symmetries and a reference, compute its relative topological indices at a chosen radius. Section <a href="chap1_mj.html#X87413BAF7FC2A4BF"><span class="RefLink">1.3</span></a> starts with the SSH chain from Sec. 4.1 of the paper.</p>
+
+</li>
+<li><p><em>Anomaly Patterns and Higher-Order boundary Anomalies of Topological Crystalline States</em>. This paper asks which bulk classes admit a gapped boundary on a given symmetry-invariant region. Section <a href="chap1_mj.html#X8307A8307DA9479D"><span class="RefLink">1.4</span></a> tests the rotation-protected bulk phase in the paper's fourfold-rotation example.</p>
+
+</li>
+</ul>
 <p><a id="X81E645747A9F9AFA" name="X81E645747A9F9AFA"></a></p>
 
 <h4>1.1 <span class="Heading">Start Up</span></h4>
 
-<p>This package is based on our papers <span class="SimpleMath">\(\color{red}{\textrm{(add this later)}}\)</span>.</p>
+<p>The algebra examples require GAP. The real-space examples use GAP for the symmetry algebra and Python 3.10 or later with the numerical libraries. From the package root, install those libraries once with <code class="code">python -m pip install -r python/real_space/requirements.txt</code>.</p>
 
-<p>The functions related to anomaly patterns need unofficial packages <code class="code">FGAb</code> and <code class="code">poset</code>. <code class="code">FGAb</code> is a package for finitely generated abelian groups developed by myself, see the <span class="URL"><a href="https://github.com/ttiiddee/FGAb">homepage</a></span>. <code class="code">poset</code> is a package for poset, see their <span class="URL"><a href="https://github.com/isadofschi/posets">homepage</a></span>. <code class="code">FGAb</code> is used to</p>
-
-<p>You first need to <code class="code">LoadPackage</code>.</p>
+<p>Install the package under <code class="file">pkg/freefermionicSPT</code> in a GAP root. The dependencies listed in <code class="file">PackageInfo.g</code> include <span class="URL"><a href="https://github.com/ttiiddee/FGAb">FGAb</a></span> and <span class="URL"><a href="https://github.com/isadofschi/posets">posets</a></span>. The exact algebra routines use PARI/GP through Alnuth, so make the <code class="code">gp</code> executable available on <code class="code">PATH</code>. For a separate local GAP root, call <code class="code">ExtendRootDirectories(["/path/to/root"])</code> first. Then start the package in GAP.</p>
 
 
 <div class="example"><pre>
-<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">LoadPackage("freefermionicspt");</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">LoadPackage("freefermionicSPT");</span>
+true
 </pre></div>
 
-<p>Make sure that in your root directory, there is a directory <code class="code">\pkg</code>, and the package should in <code class="code">\pkg\freefermionicSPT</code>. If you don't want to install the package to your gap system, you can use <code class="code">ExtendRootDirectories(["."])</code> to add your workspace to the <code class="code">RootDirectories</code>.</p>
+<p><a id="X7B3F7FC9847721F3" name="X7B3F7FC9847721F3"></a></p>
 
-<p><a id="X799B7E607E96D15F" name="X799B7E607E96D15F"></a></p>
+<h4>1.2 <span class="Heading">Symmetry algebras and classification groups</span></h4>
 
-<h4>1.2 <span class="Heading">A Short Tutorial</span></h4>
+<p>The published algebra paper starts from a group <span class="SimpleMath">\(G\)</span>, a projective multiplier <span class="SimpleMath">\(\omega\)</span>, the antilinear and antisymmetry gradings <span class="SimpleMath">\(s,h\)</span>, and an orthogonal representation <span class="SimpleMath">\(V\)</span>. A symmetry template constructs these data from the physical symmetry specification. For a three-dimensional spin-half system with point group <span class="SimpleMath">\(D_{3d}\)</span> in class CII, time reversal and particle-hole symmetry both square to <span class="SimpleMath">\(-1\)</span>. Run the following in GAP after loading the package.</p>
 
-<p>The main object we studying is the <span class="SimpleMath">\(\mathbb{Z}_2\)</span>-graded algebra <span class="SimpleMath">\(A_{\mathrm{sym}}^V\)</span>. To construct <span class="SimpleMath">\(A_{\mathrm{sym}}^V\)</span>, we need to input data a group <span class="SimpleMath">\(G\)</span>, a 2-cocycle <span class="SimpleMath">\(\omega\)</span>, a group homomorphism <span class="SimpleMath">\(s\)</span> of antilinear symmetries, a group homomorphism <span class="SimpleMath">\(h\)</span> of antisymmetries, and a orthogonal <span class="SimpleMath">\(G\)</span>-representation <span class="SimpleMath">\(V\)</span>.</p>
 
-<p>You can simply use the following codes to get <span class="SimpleMath">\(A_{\mathrm{sym}}^V\)</span> with <span class="SimpleMath">\(G = D_{3d} \times \mathbb{Z}_2^{\hat{C}} \times \mathbb{Z}_2^{\hat{T}}\)</span>, <span class="SimpleMath">\(\hat{T}^2 = \hat{C}^2 = -1\)</span> and Spin-1/2.</p>
+<div class="example"><pre>
+info := BuildSymmetryInfo(rec(template := "point", group := "D3d",
+    lift := "spin-half", azClass := "CII"));;
+A := TwistedGroupCliffordAlgebra(info);;
+ClassificationInfo(A);  # [ 2, 2, 2 ]
+</pre></div>
+
+<p>The three entries give the group <span class="SimpleMath">\((\mathbb Z/2)^3\)</span>. <code class="code">Z2WedderburnDecomposition(A)</code> gives the simple graded factors, and <code class="code">Hamiltonians(A)</code> constructs their generator representations with explicit symmetry and mass matrices. For the two spin-half <span class="SimpleMath">\(S_2\)</span> pairing examples from Sec. IV E of the paper, run <code class="code">ReadPackage("freefermionicSPT", "examples/algebra_of_free_fermions/algebra_pairing.g");</code> in GAP. See Chapter <a href="chap6_mj.html#X794137AC81971311"><span class="RefLink">6</span></a> for ordinary, magnetic, and finite spin point groups and superconducting pairing.</p>
+
+<p><a id="X858E15757ADB018E" name="X858E15757ADB018E"></a></p>
+
+<h5>1.2-1 <span class="Heading">Entering the symmetry data explicitly</span></h5>
+
+<p>The original tutorial constructs the spin-half <span class="SimpleMath">\(D_{3d}\)</span> example using the tenfold-way preset and then writes out its group, actions and cocycle. The preset call is</p>
 
 
 <div class="example"><pre>
@@ -68,7 +109,7 @@ symmetryinfo := TenfoldSymmetryInfo(Gcry, [-1, -1, 1]);;
 A := TwistedGroupCliffordAlgebra(symmetryinfo);;
 </pre></div>
 
-<p>If you want to input a more complicated data, you will find the following codes to be helpful. These codes are just the unpacking of above codes.</p>
+<p>The following code spells out the same input. It also shows how to supply a different group, action or cocycle explicitly.</p>
 
 
 <div class="example"><pre>
@@ -126,7 +167,7 @@ symmetryinfo := rec(G := G, omega := omega, s := s, h := h, V := V);;
 A := TwistedGroupCliffordAlgebra(symmetryinfo);;
 </pre></div>
 
-<p>You can use <code class="code">Z2WedderburnDecomposition(A)</code> to get a list of <span class="SimpleMath">\(\mathbb{Z}_2\)</span>-graded Wedderburn-Artin decompositions, which is a algebra homomorphism from <span class="SimpleMath">\(A_{\mathrm{sym}}^V\)</span> to a <span class="SimpleMath">\(\mathbb{Z}_2\)</span>-graded matrix algebra over a <span class="SimpleMath">\(\mathbb{Z}_2\)</span>-graded division algebra.</p>
+<p>Each map returned by <code class="code">Z2WedderburnDecomposition(A)</code> represents the algebra on one simple graded factor. Here is the first group generator in the first such representation.</p>
 
 
 <div class="example"><pre>
@@ -136,13 +177,323 @@ A := TwistedGroupCliffordAlgebra(symmetryinfo);;
 [ [ (0), (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2) ],   [ (0), (0), (0), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0), (-1/2), (0) ],   [ (0), (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11) ],   [ (0), (0), (0), (0), (1/2), (0), (-1/2*E(12)^7+1/2*E(12)^11), (0) ],   [ (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0) ],   [ (1/2*E(12)^7-1/2*E(12)^11), (0), (1/2), (0), (0), (0), (0), (0) ],   [ (0), (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0) ],   [ (-1/2), (0), (1/2*E(12)^7-1/2*E(12)^11), (0), (0), (0), (0), (0) ] ]
 </pre></div>
 
-<p>We also computed the anomaly patterns. You can open <code class="code">\freefermionicSPT\data\anomaly_patterns_data.html</code> to see the results.</p>
+<p><a id="X87413BAF7FC2A4BF" name="X87413BAF7FC2A4BF"></a></p>
+
+<h4>1.3 <span class="Heading">Computing a real-space topological class</span></h4>
+
+<p>Section 4 of <em>Computing free-fermion topology in real space</em> fixes the Hamiltonian <span class="SimpleMath">\(H\)</span>, the reference <span class="SimpleMath">\(\varepsilon\)</span> and the symmetries of each model. Choose a model and a radius <span class="SimpleMath">\(R\)</span>. The result is the class of the finite Hamiltonian <span class="SimpleMath">\(m_R\)</span> relative to the reference, in the coordinate order of the GAP classification group.</p>
+
+<p><a id="X87B62E8282386617" name="X87B62E8282386617"></a></p>
+
+<h5>1.3-1 <span class="Heading">Run the SSH chain in GAP or Python</span></h5>
+
+<p>On <span class="SimpleMath">\(\mathbb Z\)</span> the SSH model has <span class="SimpleMath">\(H_{n,n}=0\)</span>, <span class="SimpleMath">\(H_{n,n+1}=(\sigma_z+i\sigma_y)/2\)</span>, and <span class="SimpleMath">\(\varepsilon=\sigma_z\)</span>. Its chiral operator is <span class="SimpleMath">\(S=\sigma_x\)</span>. For a first calculation take <span class="SimpleMath">\(R=2\)</span>.</p>
+
+<p><em>GAP.</em> Open the <span class="URL"><a href="../examples/real_space_computation/ssh_and_majorana_chains.g">chain calculation</a></span>. It defines the onsite and hopping blocks first, supplies the two different symmetry actions on the orbitals, and calls <code class="code">RSClassifyRealSpace</code> for each. Run the file in GAP:</p>
+
+
+<div class="example"><pre>
+LoadPackage("freefermionicSPT");;
+ReadPackage("freefermionicSPT",
+            "examples/real_space_computation/ssh_and_majorana_chains.g");;
+</pre></div>
+
+<p><em>Python.</em> Open the corresponding <span class="URL"><a href="../python/real_space/examples/ssh_and_majorana_chains.py">Python calculation</a></span>. The last lines construct the two models and call <code class="code">classify_real_space</code>. Run the file from the package root:</p>
+
+
+<div class="example"><pre>
+python python/real_space/examples/ssh_and_majorana_chains.py
+</pre></div>
+
+<p>Both files print <code class="code">[-1]</code> with moduli <code class="code">[0]</code> for SSH and <code class="code">[1]</code> with moduli <code class="code">[2]</code> for Majorana. A zero modulus denotes an integer coordinate and a positive modulus <span class="SimpleMath">\(q\)</span> denotes <span class="SimpleMath">\(\mathbb Z/q\)</span>. At <span class="SimpleMath">\(R=1\)</span> only the origin lies in the interior and the onsite block vanishes. The classifier then reports <code class="code">near_zero</code> and has no coordinates.</p>
+
+<p><a id="X7CC5DA7886DAB638" name="X7CC5DA7886DAB638"></a></p>
+
+<h5>1.3-2 <span class="Heading">Reproduce the examples in Section 4</span></h5>
+
+<p>Choose the GAP or Python file for your subsection in the <span class="URL"><a href="../examples/real_space_computation/README.md">worked examples</a></span>. Each file contains the lattice, the symmetry action on sites and orbitals, the hopping matrices and the classification call. The model names below can also be used with the single-model Python command <code class="code">python -m real_space --example NAME --radius R</code> from the package's <code class="file">python</code> directory. The table gives the paper's class at <span class="SimpleMath">\(R=8\)</span> and the first integer radius from which this class persists through <span class="SimpleMath">\(8\)</span> in the paper's scan.</p>
+
+<div class="pcenter"><table class="GAPDocTablenoborder">
+<tr>
+<td class="tdleft"><em>Paper</em></td>
+<td class="tdleft"><em>Model name</em></td>
+<td class="tdcenter"><em>First radius</em></td>
+<td class="tdleft"><em>Class at <span class="SimpleMath">\(R=8\)</span></em></td>
+</tr>
+<tr>
+<td class="tdleft">4.1</td>
+<td class="tdleft"><code class="code">ssh</code></td>
+<td class="tdcenter">2</td>
+<td class="tdleft"><span class="SimpleMath">\(-1\in\mathbb Z\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.1</td>
+<td class="tdleft"><code class="code">majorana</code></td>
+<td class="tdcenter">2</td>
+<td class="tdleft"><span class="SimpleMath">\(1\in\mathbb Z/2\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.2</td>
+<td class="tdleft"><code class="code">bi-h1</code></td>
+<td class="tdcenter">2</td>
+<td class="tdleft"><span class="SimpleMath">\((0,1,0)\in\mathbb Z^3\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.2</td>
+<td class="tdleft"><code class="code">bi-h3</code></td>
+<td class="tdcenter">3</td>
+<td class="tdleft"><span class="SimpleMath">\((0,-1,1)\in\mathbb Z^3\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.2</td>
+<td class="tdleft"><code class="code">bi-stack</code></td>
+<td class="tdcenter">3</td>
+<td class="tdleft"><span class="SimpleMath">\((0,0,1)\in\mathbb Z^3\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.3</td>
+<td class="tdleft"><code class="code">aii-3d</code></td>
+<td class="tdcenter">3</td>
+<td class="tdleft"><span class="SimpleMath">\(1\in\mathbb Z/2\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.3</td>
+<td class="tdleft"><code class="code">diii-3d</code></td>
+<td class="tdcenter">3</td>
+<td class="tdleft"><span class="SimpleMath">\(-1\in\mathbb Z\)</span></td>
+</tr>
+<tr>
+<td class="tdleft">4.4</td>
+<td class="tdleft"><code class="code">magnetic-spin-bdg</code></td>
+<td class="tdcenter">3</td>
+<td class="tdleft"><span class="SimpleMath">\((1,0)\in(\mathbb Z/2)^2\)</span></td>
+</tr>
+</table><br />
+</div>
+
+<p>Each GAP file selects its symmetry with <code class="code">BuildSymmetryInfo</code>. For bismuth, <code class="code">group := "D3d"</code> and <code class="code">spatialBasis</code> express the catalog action in the axes of the hopping table. For the superconductor, <code class="code">group := "8.87"</code> supplies the space and spin actions, and <code class="code">pairing</code> selects the character. The example files give the onsite matrices in catalog generator order.</p>
+
+<p>The two chains use the same hopping. The Majorana model imposes particle-hole symmetry <span class="SimpleMath">\(C=\sigma_x\mathsf K\)</span> in place of the chiral operator. Likewise the two nonperiodic cubic models share one Hamiltonian: AII imposes <span class="SimpleMath">\(T\)</span>, and DIII also imposes <span class="SimpleMath">\(C\)</span>. For bismuth, the three models use the same ordered coordinates. At <span class="SimpleMath">\(R=3\)</span> adding the coordinates of <span class="SimpleMath">\(H_1\)</span> and <span class="SimpleMath">\(H_3\)</span> gives the class independently computed for <code class="code">bi-stack</code>.</p>
+
+<p>The bismuth example in Appendix D.1 uses the package's deterministic Dixon construction for the group representations in the graded decomposition. Both scripts report <span class="SimpleMath">\((0,0,0)\)</span> for <span class="SimpleMath">\(H_3\)</span> at <span class="SimpleMath">\(R=2\)</span> and <span class="SimpleMath">\((0,-1,1)\)</span> at <span class="SimpleMath">\(R=3\)</span>. The eight-band Dirac model in Eqs. (7)–(8) of the earlier bismuth paper represents <span class="SimpleMath">\((0,0,1)\)</span> in these coordinates. <span class="URL"><a href="../examples/real_space_computation/bismuth_d3d_h1_h3.g">GAP file</a></span> and <span class="URL"><a href="../python/real_space/examples/bismuth_d3d_h1_h3.py">Python file</a></span>.</p>
+
+<p>The paper scanned <span class="SimpleMath">\(R=1,\ldots,8\)</span>. Larger runs can exceed the dense solver limit of 4096 per factor. For example, the DIII factor at <span class="SimpleMath">\(R=8\)</span> has order 16824. A <code class="code">resource_limit</code> result has no label.</p>
+
+<p><a id="X8436C06978DACE80" name="X8436C06978DACE80"></a></p>
+
+<h5>1.3-3 <span class="Heading">Supply your own Hamiltonian</span></h5>
+
+<p>Suppose you know the hopping amplitudes of a lattice model and want its class relative to an onsite reference <span class="SimpleMath">\(\varepsilon\)</span>. You can enter the model one block at a time. Here we take the chain of Sec. 4.1 and add a defect at the origin. Choose either the GAP or the Python instructions below; each starts with an empty file and gives a complete calculation.</p>
+
+<p><em>Write down what the program should read.</em> Each site <span class="SimpleMath">\(n\in\mathbb Z\)</span> has two orbitals. A block <span class="SimpleMath">\(H_{n,m}\)</span> has two rows for the orbitals at <span class="SimpleMath">\(n\)</span> and two columns for the orbitals at <span class="SimpleMath">\(m\)</span>: its <span class="SimpleMath">\((a,b)\)</span> entry is the amplitude from orbital <span class="SimpleMath">\(b\)</span> at <span class="SimpleMath">\(m\)</span> to orbital <span class="SimpleMath">\(a\)</span> at <span class="SimpleMath">\(n\)</span>. For this example the nonzero possibilities are</p>
+
+<p class="center">\[
+H_{n,n}=u(n)\sigma_z,\qquad H_{n,n+1}=B,\qquad H_{n,n-1}=B^*,\qquad
+B=\frac12\left(\begin{array}{rr}1&amp;1\\-1&amp;-1\end{array}\right),
+\]</p>
+
+<p>where <span class="SimpleMath">\(u(0)=1/4\)</span> and <span class="SimpleMath">\(u(n)=0\)</span> elsewhere. All other blocks are zero. Use the same onsite reference <span class="SimpleMath">\(\varepsilon=\sigma_z\)</span> at every site. The unitary chiral generator <span class="SimpleMath">\(S=\sigma_x\)</span> fixes every site and anticommutes with both <span class="SimpleMath">\(H\)</span> and <span class="SimpleMath">\(\varepsilon\)</span>. This determines the symmetry template (one spatial dimension, trivial point group <code class="code">C1</code>, class AIII) and the matrix to supply for <span class="SimpleMath">\(S\)</span>.</p>
+
+<p><em>Enter the model in GAP.</em> Create <code class="file">my_chain.g</code> in the directory where you will start GAP. Put the next three code boxes in this file, in order. An editable <span class="URL"><a href="../examples/real_space_computation/tutorial_chain_with_onsite_defect.g">complete GAP file</a></span> is also included; save it as <code class="file">my_chain.g</code> to use the commands below.</p>
+
+<p>First implement the blocks in the equation above. The position of site <span class="SimpleMath">\(n\)</span> is the one-entry list <code class="code">[n]</code>; GAP's first list entry is <code class="code">x[1]</code>. The three cases in <code class="code">block</code> handle the onsite term, the forward bond and its adjoint.</p>
+
+
+<div class="example"><pre>
+LoadPackage("freefermionicSPT");;
+sx := [[0,1],[1,0]];;
+sz := [[1,0],[0,-1]];;
+hop := [[1,1],[-1,-1]]/2;;
+
+onsite := function(n)
+    if n = 0 then return sz/4; fi;
+    return 0*sz;
+end;;
+
+block := function(x,y)
+    local n, m;
+    n := x[1]; m := y[1];
+    if m = n then return onsite(n); fi;
+    if m = n+1 then return hop; fi;
+    if m = n-1 then return TransposedMat(ComplexConjugate(hop)); fi;
+    return 0*sz;
+end;;
+</pre></div>
+
+<p>Select the built-in symmetry by name. <code class="code">C1</code> fixes the sites of the chain. The AIII preset adds a linear chiral generator <span class="SimpleMath">\(S\)</span> with <span class="SimpleMath">\(S^2=+1\)</span> that reverses <span class="SimpleMath">\(H\)</span>. Below you give the two-orbital matrix <span class="SimpleMath">\(S=\sigma_x\)</span> in <code class="code">model.generators</code>.</p>
+
+
+<div class="example"><pre>
+# S fixes the site, is linear (s=0), reverses H (h=1) and squares to +I.
+info := BuildSymmetryInfo(rec(template := "point", group := "C1",
+    dimension := 1, lift := "spinless", azClass := "AIII"));;
+</pre></div>
+
+<p>Now tell the classifier which blocks to request. For radius <span class="SimpleMath">\(r\)</span>, <code class="code">sitesInBall</code> lists every integer site with <span class="SimpleMath">\(|n|\le r\)</span>. At site <span class="SimpleMath">\(n\)</span>, <code class="code">neighbors</code> lists <span class="SimpleMath">\(n-1,n,n+1\)</span>, covering all possible couplings including the defect. Supply the onsite matrices in the order of <code class="code">GeneratorsOfGroup(info.G)</code>. Here the identity acts by <span class="SimpleMath">\(I_2\)</span>, and the sole nonidentity element acts by <span class="SimpleMath">\(\sigma_x\)</span>. The <code class="code">reference</code> field is <span class="SimpleMath">\(\varepsilon\)</span> even at sites where the physical onsite term vanishes.</p>
+
+
+<div class="example"><pre>
+action := function(g)
+    if IsOne(g) then return IdentityMat(2); fi;
+    return sx;
+end;;
+model := rec(
+    reference := sz,
+    generators := List(GeneratorsOfGroup(info.G), action),
+    sitesInBall := r -&gt; List([-Int(r)..Int(r)], n -&gt; [n]),
+    neighbors := x -&gt; [x-[1], x, x+[1]],
+    block := block
+);;
+ans := RSClassifyRealSpace(info, model, 2);;
+Print(ans.status, "\n");
+if ans.status = "classified" then
+    Print(ans.coordinates, " in group with moduli ", ans.moduli, "\n");
+fi;
+</pre></div>
+
+<p>Start GAP in the directory containing the file. Run the first line below to compute the class at <span class="SimpleMath">\(R=2\)</span>. The other lines let you inspect what you entered.</p>
+
+
+<div class="example"><pre>
+Read("my_chain.g");
+model.block([0],[0]);
+model.block([1],[1]);
+model.block([0],[1]);
+model.block([1],[0]);
+</pre></div>
+
+<p>You should see <code class="code">classified</code> and coordinates <code class="code">[-1]</code> with moduli <code class="code">[0]</code>, i.e. <span class="SimpleMath">\(-1\in\mathbb Z\)</span>. The four block queries should return <span class="SimpleMath">\(\sigma_z/4\)</span>, the zero matrix, <span class="SimpleMath">\(B\)</span>, and <span class="SimpleMath">\(B^*\)</span> in that order.</p>
+
+<p><em>Enter the model in Python.</em> From the package root run <code class="code">cd python</code>. Create <code class="file">my_chain.py</code> in this directory and put the next three code boxes in it, in order. You can also save the <span class="URL"><a href="../python/real_space/examples/tutorial_chain_with_onsite_defect.py">complete Python file</a></span> here as <code class="file">my_chain.py</code>. The terminal commands below use this same directory.</p>
+
+<p>First translate the onsite and hopping matrices. Python writes the coordinate of site <span class="SimpleMath">\(n\)</span> as <code class="code">(n,)</code>, a tuple with one entry. Its first entry is <code class="code">x[0]</code>. The expression <code class="code">hop.conj().T</code> gives the Hermitian adjoint for the reverse bond.</p>
+
+
+<div class="example"><pre>
+import numpy as np
+from real_space import Backend, classify_real_space
+from real_space import LatticeModel, integer_lattice
+
+sx = np.array([[0, 1], [1, 0]])
+sz = np.diag([1, -1])
+hop = np.array([[1, 1], [-1, -1]]) / 2
+
+def onsite(n):
+    if n == 0:
+        return sz / 4
+    return np.zeros_like(sz)
+
+def block(x, y):
+    n, m = x[0], y[0]
+    if m == n:
+        return onsite(n)
+    if m == n + 1:
+        return hop
+    if m == n - 1:
+        return hop.conj().T
+    return np.zeros_like(sz)
+</pre></div>
+
+<p>Then define <code class="code">build_model(backend)</code>, the function the program calls to get your model. <code class="code">integer_lattice</code> takes the dimension and a list of allowed displacements and supplies both the finite-ball and neighbor functions. The three displacements below mean one site to the left, the site itself, and one site to the right. <code class="code">backend.generators</code> gives the generator order for the chosen symmetry.</p>
+
+
+<div class="example"><pre>
+def build_model(backend):
+    sites, neighbors = integer_lattice(1, [(-1,), (0,), (1,)])
+    generators = [np.eye(2) if g == backend.identity else sx
+                  for g in backend.generators]
+    return LatticeModel(reference=sz, generators=generators,
+                        sites_in_ball=sites, neighbors=neighbors, block=block)
+</pre></div>
+
+<p>Finish the file with the symmetry and the calculation. The Python call <code class="code">Backend.from_template</code> runs the same GAP function <code class="code">BuildSymmetryInfo</code> with the named group and AIII preset. The generator matrices in <code class="code">build_model</code> specify how it acts on your two orbitals. The call uses your Hamiltonian at <span class="SimpleMath">\(R=2\)</span>.</p>
+
+
+<div class="example"><pre>
+def chiral_symmetry(*, gap=None):
+    return Backend.from_template(template="point", group="C1", dimension=1,
+                                 lift="spinless", azClass="AIII", gap=gap)
+
+if __name__ == "__main__":
+    symmetry = chiral_symmetry()
+    result = classify_real_space(symmetry, build_model(symmetry), R=2)
+    if result.status != "classified":
+        raise SystemExit(f"{result.status}: {result.diagnostics}")
+    print(result.status, result.label["coordinates"],
+          "moduli", result.label["moduli"])
+</pre></div>
+
+<p>Run <code class="code">python my_chain.py</code> from the same directory, using the environment from Section <a href="chap1_mj.html#X81E645747A9F9AFA"><span class="RefLink">1.1</span></a>. The output is <code class="code">classified [-1] moduli [0]</code>. To inspect the defect and the two directions of the bond, start Python in the same directory:</p>
+
+
+<div class="example"><pre>
+from my_chain import block
+print(block((0,), (0,)), block((1,), (1,)))
+print(block((0,), (1,)), block((1,), (0,)))
+</pre></div>
+
+<p>For a different catalog group, change the name or spin-group ID in the template and give the onsite matrices for that entry's generators. Chapter <a href="chap6_mj.html#X794137AC81971311"><span class="RefLink">6</span></a> also explains how to pass an explicit group and its actions to <code class="code">BuildSymmetryInfo</code>. Python can run such a GAP definition in the model file with <code class="code">Backend.from_gap_source</code>.</p>
+
+<p><em>Check an edit before entering a larger model.</em> Try the reference Hamiltonian <span class="SimpleMath">\(H=\varepsilon\)</span>. Make <code class="code">onsite(n)</code> return <code class="code">sz</code> for every site and set <code class="code">hop</code> to <code class="code">0*sz</code>. Keep the reference and chiral action as written. Save and rerun the same command (or <code class="code">Read("my_chain.g");</code> in GAP). Now <span class="SimpleMath">\(H_{0,0}=\sigma_z\)</span>, <span class="SimpleMath">\(H_{0,1}=0\)</span> and the computed coordinates are <code class="code">[0]</code>.</p>
+
+<p><em>Adapt the file to your lattice.</em></p>
+
+
+<ul>
+<li><p><em>Geometry.</em> On a square lattice with nearest-neighbor hopping, set the spatial dimension to <span class="SimpleMath">\(2\)</span> in the symmetry definition. Use site positions <span class="SimpleMath">\((n_1,n_2)\)</span> and displacements <span class="SimpleMath">\((0,0),(\pm1,0),(0,\pm1)\)</span>. In Python, give <code class="code">integer_lattice</code> dimension 2 and those five tuples. In GAP, enumerate the integer pairs with <span class="SimpleMath">\(n_1^2+n_2^2\le r^2\)</span> and add the five displacements to each site for its neighbor list. For nonorthogonal primitive vectors <span class="SimpleMath">\(a_j\)</span>, return Cartesian positions <span class="SimpleMath">\(x_n=\sum_j n_j a_j\)</span> when enumerating the ball and neighbors.</p>
+
+</li>
+<li><p><em>Hoppings.</em> Enter a matrix for each direction in <code class="code">block(x,y)</code>. For a bond-dependent forward hopping <span class="SimpleMath">\(H_{n,n+1}=B(n)\)</span>, the reverse query <span class="SimpleMath">\(H_{n,n-1}\)</span> needs <span class="SimpleMath">\(B(n-1)^*\)</span>. Add any longer-range bond and its reverse to the neighbors as well.</p>
+
+</li>
+<li><p><em>Orbitals and symmetries.</em> With <span class="SimpleMath">\(q\)</span> orbitals per site, every block, the reference and each onsite symmetry matrix have size <span class="SimpleMath">\(q\times q\)</span>. Choose a reference that is a Hermitian involution with the prescribed symmetries. For an antiunitary generator <span class="SimpleMath">\(U\mathsf K\)</span>, enter the matrix <span class="SimpleMath">\(U\)</span>; the symmetry data supply complex conjugation.</p>
+
+</li>
+</ul>
+<p><a id="X8307A8307DA9479D" name="X8307A8307DA9479D"></a></p>
+
+<h4>1.4 <span class="Heading">Boundary anomaly patterns</span></h4>
+
+<p>Can the bulk phase <span class="SimpleMath">\((1,1)\)</span> in the paper's fourfold-rotation example have a gapped boundary on four symmetry-related points? Can the gap extend over the equator? For each region <span class="SimpleMath">\(X\)</span> we test whether the phase belongs to <span class="SimpleMath">\(K_X\)</span>, the subgroup admitting a symmetry-preserving gap everywhere on <span class="SimpleMath">\(X\)</span>.</p>
+
+<p><em>Enter the symmetry.</em> Take a three-dimensional system with fourfold rotation about <span class="SimpleMath">\(z\)</span>, spin-<span class="SimpleMath">\(1/2\)</span> electrons and time reversal squaring to <span class="SimpleMath">\(-1\)</span> (class AII). In GAP, construct the boundary regions <code class="code">aps</code>, then compute their subgroups.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">LoadPackage("freefermionicSPT");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">spec := rec(template := "point", group := "C4", dimension := 3,</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">            lift := "spin-half", azClass := "AII");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">aps := AnomalyPatterns(spec);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">data := AnomalyPatternData(aps);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[data.classification, data.complete];</span>
+[ [ 2, 2, 1 ], true ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">List(data.patterns, p -&gt; p.name);</span>
+[ "X0", "X1", "X2", "X3" ]
+</pre></div>
+
+<p>The moduli <code class="code">[2,2,1]</code> give a bulk group <span class="SimpleMath">\((\mathbb Z/2)^2\)</span>. The last coordinate is zero modulo 1, so enter <span class="SimpleMath">\((1,1)\)</span> as <code class="code">[1,1,0]</code>. Here <code class="code">true</code> means all four subgroups were computed. In the paper's <span class="SimpleMath">\(C_4\)</span> figure, <code class="code">X0</code> is empty, <code class="code">X1</code> is the four-point orbit of a generic point and <code class="code">X2</code> is the equator. <code class="code">X3</code> is a pole fixed by the rotation; gapping it is equivalent to gapping the full sphere.</p>
+
+<p><em>Test the bulk phase.</em> Construct the element in the bulk group from this calculation, look up each region by name and test subgroup membership with <code class="code">in</code>.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">bulk := Classification(AnomalyPatternAlgebra(aps));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">phase := FGAbElement(bulk, [1,1,0]);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">points := KGroup(GetAnomalyPatternByName(aps, "X1"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">equator := KGroup(GetAnomalyPatternByName(aps, "X2"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[phase in points, phase in equator];</span>
+[ true, false ]
+</pre></div>
+
+<p>One symmetric choice of boundary conditions can gap all four points at once. Some anomaly must remain somewhere on the equator. This is the paper's rotation-protected phase with a hinge anomaly. Try <code class="code">phase := FGAbElement(bulk, [1,0,0]);;</code> and repeat the last line. The result is <code class="code">[false, false]</code>: even the four points cannot be gapped simultaneously.</p>
+
+<p>View these regions in the <span class="URL"><a href="../data/anomaly_patterns_data.html">boundary-pattern viewer</a></span> (3D, ordinary <span class="SimpleMath">\(C_4\)</span>, spin-half, AII). The <span class="URL"><a href="../examples/anomaly_patterns/boundary_s4_s6.g">S4 and S6 GAP example</a></span> reproduces the paper's mobile and constrained point anomalies. See <code class="func">AnomalyPatternData</code> (<a href="chap4_mj.html#X785EFF648280F457"><span class="RefLink">4.2-5</span></a>) for the output fields.</p>
 
 
 <div class="chlinkprevnextbot">&nbsp;<a href="chap0_mj.html">[Top of Book]</a>&nbsp;  <a href="chap0_mj.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap0_mj.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap2_mj.html">[Next Chapter]</a>&nbsp;  </div>
 
 
-<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chapInd_mj.html">Ind</a>  </div>
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chap5_mj.html">5</a>  <a href="chap6_mj.html">6</a>  <a href="chap7_mj.html">7</a>  <a href="chap8_mj.html">8</a>  <a href="chapInd_mj.html">Ind</a>  </div>
 
 <hr />
 <p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>

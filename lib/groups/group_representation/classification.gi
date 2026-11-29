@@ -245,510 +245,253 @@ InstallMethod(PhiInverse, "for a algebra homomorphism and a matrix", [ IsAlgebra
     end 
 );
 
-InstallMethod( ClassificationOfSubgroupInfo, "for a twisted group Clifford algebra and a subgroup", [ IsTwistedGroupCliffordAlgebra, IsGroup ],
-    function(A, H)
-        local B, Z2WAinfo_A, Z2WAinfo_B, cl, cl_which, gradingelement, compute_m_Z2, compute_m_Z, i, j, m, rho_A, rho_B, clsA, clsB, induced_mapping;
+# Shared exact restriction engine for subgroup and Clifford forgetting.
+# All K coordinates use the standard graded columns of the complete WA map.
 
-        cl_which := WhichCliffordAlgebra(A);
-        cl := Z2WADecompOfCliffordAlgebraInfo(cl_which);
-        B := SubalgebraBySubgroup(A, H);
+# FFSPTClassificationGradingMatrix( rho, grading, square )
+# Return an internal matrix implementing grading with the requested square.
+# This fixes the square only; its sign is calibrated against complete WA below.
+InstallGlobalFunction(FFSPTClassificationGradingMatrix, function(rho, grading, square)
+    local D, type, q;
+    D := ActingAlgebraOfFreeModule(Range(rho));
+    type := WhichRealZ2NGradedDivisionAlgebra(D);
+    if IsEmpty(type[2]) then
+        q := DiagonalMat(List(grading,function(g)
+            if IsOne(g) then return One(D); else return -One(D); fi;
+        end));
+    else
+        q := GradingElement(D)*One(Range(rho));
+    fi;
+    if q^2 <> square*One(Range(rho)) then
+        if type[1] <> 2 then Error("classification: invalid internal grading square"); fi;
+        q := GeneratorsOfD0(D)[1]*q;
+    fi;
+    if q^2 <> square*One(Range(rho)) then Error("classification: grading normalization failed"); fi;
+    return q;
+end);
 
-        Z2WAinfo_A := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A);
-        Z2WAinfo_B := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B);
-
-        gradingelement := function(arg)
-            local rho, matrixgrading, sign, matalg, D, n, a, one, rst, i;
-
-            rho := arg[1];
-            matrixgrading := arg[2];
-            if Length(arg) = 3 then
-                sign := arg[3];
-            fi;
-
-            matalg := Range(rho);
-            D := ActingAlgebraOfFreeModule(matalg);
-            n := WhichRealZ2NGradedDivisionAlgebra(D)[1];
-            a := WhichRealZ2NGradedDivisionAlgebra(D)[2];
-
-            one := One(matalg);
-            rst := DiagonalMat( List( [1..DimensionsMat(one)[1]], x -> One(D) ) );
-            if Length(a) = 0 then
-                for i in [1..Length(matrixgrading)] do
-                    if matrixgrading[i] <> One(matrixgrading[i]) then
-                        rst[i, i] := - rst[i, i];
-                    fi;
-                od;
-            else
-                rst := GradingElement(D) * rst;
-            fi;
-            # For classification Z, Cl^{p,q} \hat{\otimes} D must be a graded matrix algebra over R C H. The grading elements of graded matrix algebras over R and H are unique up to a real scalar. In our case, we know the grading element we constructed has square 1 or -1 (For R and H, it must be 1). Therefore, for R and H, the grading element is determined up to a sign, which is not important.
-            # But for C, square to -1 is not acceptable. Note that, in this case, D must be C or \mathbb{C}l^1, so we can add a imaginary unit.
-            if ( sign <> One(sign) and rst^2 = One(rst) ) or ( sign = One(sign) and rst^2 <> One(rst) ) then
-                if n <> 2 then
-                    Error("gradingelement: Only C could have square to -1. Something must go wrong.");
-                fi;
-                rst := GeneratorsOfD0(D)[1] * rst;
-            fi;
-
-            return rst;
-        end;
-
-        # I use an algorithm that only involves the Z2WAdecomp of CG for Cl \otimes CG.
-        compute_m_Z2 := function(rho_A, rho_B, infoA_i, infoB_j, cl)
-            local epsilon2_B, epsilon2, tr, stensor, dim_prime, dim_A_prime, dim_B, dimclalg, dimD;
-            
-            # epsilon2_B is the idempotent corresponding to the simple module j of CH. And then I map it to CG.
-            epsilon2_B := ObjByExtRep(FamilyObj(Representative(Source(rho_A))), ExtRepOfObj(PhiInverse( rho_B, One(Range(rho_B)) )));
-            # epsilon2 should be a projection onto the subspaces of i corresponding to j.
-            epsilon2 := rho_A(epsilon2_B);
-            tr := ExtRepOfObj(TraceMat(epsilon2))[2];
-            # Find the coefficient.
-            # The dimension of matrix algebra component of A.
-            stensor := SuperTensorProductInfo(cl.D, infoA_i.D)[1];
-            dim_prime := cl.dim * infoA_i.dim * stensor.dim;
-            # The dimension of matrix algebra of CG
-            dim_A_prime := infoA_i.dim;
-            # The dimension of simple module of B
-            stensor := SuperTensorProductInfo(cl.D, infoB_j.D)[1];
-            dim_B := cl.dim * infoB_j.dim * stensor.dim * Dimension(stensor.D);
-            # The dimension of Clifford algebra
-            dimclalg := cl.dim^2 * Dimension(cl.D);
-            # dim(D) of CG
-            dimD := Dimension(infoA_i.D);
-
-            return 1/dim_prime * dim_A_prime/dim_B * dimclalg * dimD * tr;
-        end;
-
-        compute_m_Z := function(rho_A, rho_B, infoA_i, infoB_j, cl, cl_which)
-            local matrixgrading_A, matrixgrading_B, sign, clalg, epsilon1, epsilon2_B, epsilon2, tr, stensor, dim_prime, dim_A_prime, dim_B, dimclalg, dimD;
-
-            matrixgrading_A := infoA_i.matrixgrading;
-            matrixgrading_B := infoB_j.matrixgrading;
-            # Since two tensor product components of the grading element must be both even or both odd, the exchange sign can be determined by the Clifford algebra part.
-            sign := (-1)^(Sum(cl_which) mod 2);
-            clalg := CliffordAlgebra(RealCyclotomics, cl_which[1], cl_which[2]);
-            epsilon1 := GradingElement(clalg);
-            sign := sign * epsilon1^2;
-            sign := ExtRepOfObj(sign)[2];
-            epsilon2_B := gradingelement(rho_B, matrixgrading_B, sign);
-            # epsilon2_B is the grading corresponding to the simple module j of CH. And then I map it to CG.
-            epsilon2_B := ObjByExtRep( FamilyObj(Representative(Source(rho_A))), ExtRepOfObj(PhiInverse(rho_B, epsilon2_B)) );
-            # epsilon2 should be the grading onto the subspaces of i corresponding to j.
-            epsilon2 := sign * gradingelement(rho_A, matrixgrading_A, sign) * rho_A(epsilon2_B);
-            tr := ExtRepOfObj(TraceMat(epsilon2))[2];
-            # Find the coefficient.
-            # The dimension of matrix algebra of A.
-            stensor := SuperTensorProductInfo(cl.D, infoA_i.D)[1];
-            dim_prime := cl.dim * infoA_i.dim * stensor.dim;
-            # The dimension of matrix algebra of CG
-            dim_A_prime := infoA_i.dim;
-            # The dimension of simple module of B
-            stensor := SuperTensorProductInfo(cl.D, infoB_j.D)[1];
-            dim_B := cl.dim * infoB_j.dim * stensor.dim * Dimension(stensor.D);
-            # The dimension of Clifford algebra
-            dimclalg := cl.dim^2 * Dimension(cl.D);
-            # dim(D) of CG
-            dimD := Dimension(infoA_i.D);
-
-            return 1/dim_prime * dim_A_prime/dim_B * dimclalg * dimD * tr;
-        end;
-
-        m := List([1..Length(Z2WAinfo_B)], x -> List([1..Length(Z2WAinfo_A)], y -> 0));
-        for i in [1..Length(Z2WAinfo_A)] do
-            for j in [1..Length(Z2WAinfo_B)] do
-                if ClassificationInfo(B)[j] = 1 or ClassificationInfo(A)[i] = 1 then
-                    m[j, i] := 0;
-                elif ClassificationInfo(B)[j] = 2 then
-                    rho_A := Z2WADecompOfUnderlyingTwistedGroupAlgebra(A)[i];
-                    rho_B := Z2WADecompOfUnderlyingTwistedGroupAlgebra(B)[j];
-                    m[j, i] := compute_m_Z2(rho_A, rho_B, Z2WAinfo_A[i], Z2WAinfo_B[j], cl) mod 2;
-                elif ClassificationInfo(B)[j] = 0 and ClassificationInfo(A)[i] = 2 then
-                    m[j, i] := 0;
-                elif ClassificationInfo(B)[j] = 0 and ClassificationInfo(A)[i] = 0 then
-                    rho_A := Z2WADecompOfUnderlyingTwistedGroupAlgebra(A)[i];
-                    rho_B := Z2WADecompOfUnderlyingTwistedGroupAlgebra(B)[j];
-                    m[j, i] := compute_m_Z(rho_A, rho_B, Z2WAinfo_A[i], Z2WAinfo_B[j], cl, cl_which);
-                fi;
+# Cached per algebra: small internal WA blocks and ordinary scalar characters.
+# Integer grading data is deliberately separate: a parity-valued map does not
+# require any complete WA decomposition of its source.
+# FFSPTClassificationTraceData( A )
+# Return/cache ordinary trace data in ClassificationInfo(A) order. Normalizing
+# by the target simple real dimension later converts traces into multiplicities.
+InstallMethod(FFSPTClassificationTraceData, [IsTwistedGroupCliffordAlgebra], function(A)
+    local data, info, maps, moduli, V, cl, clinfo, i, entry, tensor, cg,ri,g,rg;
+    info := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A);
+    maps := Z2WADecompOfUnderlyingTwistedGroupAlgebra(A);
+    moduli := ClassificationInfo(A);
+    V := SymmetryInfo(A).V;
+    cl := CliffordAlgebraFromGroupAlgebraModule(V);
+    clinfo := Z2WADecompOfCliffordAlgebraInfo(SignatureOfMetric(V));
+    data := rec(algebra:=A,moduli:=moduli,V:=V,clifford:=cl,volume:=GradingElement(cl),
+        parity:=Dimension(V) mod 2,orientation:=Determinant(V),
+        groups:=Elements(UnderlyingGroup(A)),internalInfo:=info,components:=[]);
+    for i in [1..Length(moduli)] do
+        tensor := SuperTensorProductInfo(clinfo.D,info[i].D)[1];
+        entry := rec(modulus:=moduli[i],rho:=maps[i],D:=info[i].D,
+            matrixSize:=clinfo.dim*info[i].dim*tensor.dim);
+        entry.simpleDimension := entry.matrixSize*Dimension(tensor.D);
+        # Tr_R(left multiplication on the full block) / full matrix size.
+        entry.traceScale := Dimension(cl)*info[i].dim*Dimension(info[i].D)/entry.matrixSize;
+        if moduli[i] = 2 then
+            entry.probe := PhiInverse(maps[i],One(Range(maps[i])));
+        fi;
+        if moduli[i] <> 1 then
+            cg := Source(maps[i]);
+            ri := maps[i](ImaginaryUnit(cg));
+            entry.characters := [];
+            for g in data.groups do
+                rg := maps[i](TwistedGroupAlgebraElement(cg,g));
+                Add(entry.characters,[CoefficientOfOne(entry.D,TraceMat(rg)),
+                    CoefficientOfOne(entry.D,TraceMat(ri*rg))]);
             od;
+        fi;
+        Add(data.components,entry);
+    od;
+    return data;
+end);
+
+# v*q is an inner grading but may be minus the canonical column grading.
+# Compare in the separated factor of the actual complete WA map, not by an
+# inverse physical-algebra expansion. This fixes the sign once per algebra.
+# FFSPTClassificationGradedTraceData( A )
+# Return/cache signed trace data for Z factors, with fail in all other slots.
+# Full WA is evaluated first so the separated map cache is available.
+InstallMethod(FFSPTClassificationGradedTraceData, [IsTwistedGroupCliffordAlgebra], function(A)
+    local data, full, separated, sep, square, result, i, component, entry,
+          q, lift, image, Dfull, expected, ri, g, rg;
+    data := FFSPTClassificationTraceData(A);
+    full := Z2WedderburnDecomposition(A);
+    separated := FFSPTSeparatedWedderburnDecomposition(A);
+    sep := Range(SeperationOfVariable(A));
+    square := (-1)^data.parity*CoefficientOfOne(data.clifford,data.volume^2);
+    result := [];
+    for i in [1..Length(data.moduli)] do
+        if data.moduli[i]<>0 then Add(result,fail); continue; fi;
+        component := data.components[i];
+        q := FFSPTClassificationGradingMatrix(component.rho,data.internalInfo[i].matrixgrading,square);
+        entry := rec(orientationSign:=1,probe:=PhiInverse(component.rho,q),characters:=[]);
+        lift := ObjByExtRep(FamilyObj(One(sep)),ExtRepOfObj(entry.probe));
+        lift := Product(GeneratorsOfCliffordAlgebra(sep),One(sep))*lift;
+        image := separated[i](lift);
+        Dfull := ActingAlgebraOfFreeModule(Range(full[i]));
+        expected := DiagonalMat(List(MatrixGrading(Range(full[i])),function(g)
+            if IsOne(g) then return One(Dfull); else return -One(Dfull); fi;
+        end));
+        if image = -expected then
+            q := -q; entry.probe := -entry.probe; entry.orientationSign := -1;
+        elif image <> expected then
+            Error("classification: internal and complete WA gradings are not aligned");
+        fi;
+        if Length(expected)<>component.matrixSize then Error("classification: inconsistent WA dimensions"); fi;
+        entry.grading := q;
+        ri := component.rho(ImaginaryUnit(Source(component.rho)));
+        for g in data.groups do
+            rg := component.rho(TwistedGroupAlgebraElement(Source(component.rho),g));
+            Add(entry.characters,[CoefficientOfOne(component.D,TraceMat(q*rg)),
+                CoefficientOfOne(component.D,TraceMat(q*ri*rg))]);
         od;
+        Add(result,entry);
+    od;
+    return result;
+end);
 
-        clsA := Classification(A);
-        clsB := Classification(B);
-        induced_mapping := FGAbHomomorphism(clsA, clsB, m);
-        
-        return rec(matrix := m, B := B, mapping := induced_mapping, kernel := Kernel(induced_mapping));
-    end 
-);
+# Embed Clifford monomials using explicitly ordered generator indices. This
+# also handles mixed signatures and the negative-before-positive ordering.
+# FFSPTEmbedClassificationClifford( a, cl, indices )
+# Return the Clifford element obtained by sending the ordered generators of a
+# to generators[indices] in cl; preserve product order and coefficients.
+InstallGlobalFunction(FFSPTEmbedClassificationClifford, function(a,cl,indices)
+    local ext, generators, result, k, monomial, index;
+    ext := ExtRepOfObj(a); generators := GeneratorsOfCliffordAlgebra(cl);
+    result := Zero(cl);
+    for k in [1,3..Length(ext)-1] do
+        monomial := One(cl);
+        for index in ext[k] do monomial := monomial*generators[indices[index]]; od;
+        result := result + ext[k+1]*monomial;
+    od;
+    return result;
+end);
 
-InstallMethod( ClassificationOfSubgroup, "for a twisted group Clifford algebra and a subgroup", [ IsTwistedGroupCliffordAlgebra, IsGroup ],
-    function(A, H)
-        return ClassificationOfSubgroupInfo(A, H).kernel;
-    end 
-);
-
-InstallMethod( InducedMappingOnClassification, "for a twisted group Clifford algebra and a subgroup", [ IsTwistedGroupCliffordAlgebra, IsGroup ],
-    function(A, H)
-        return ClassificationOfSubgroupInfo(A, H).mapping;
-    end 
-);
-
-# Don't use this!!!!!
-# This has some bugs when the faithful grading of CG and CH are different.
-InstallMethod( ClassificationOfSubgroupInfo, "for a twisted group Clifford algebra and a subgroup", [ IsTwistedGroupCliffordAlgebra, IsGroup ], -1,
-    function(A, H)
-        local B, CG0, CH0, H0, Z2WAinfo_A, Z2WAinfo_B, Z2Z2WAinfo_A, Z2Z2WAinfo_B, chi0_CG0, chi0_CH0, cl, cl_which, clalg, dim1, dim2, dimD, dim_A_prime, dim_B, dim_prime, dimclalg, elm, epsilon1, epsilon2, epsilon2_B, gradingelement, grp_y, i, j, list_diag, listpos, m, m1, m_A, m_B, matrixgrading_A, matrixgrading_B, pos, rho_A, rho_B, sign, stensor, tr, twistedcharacter_CH0, v, rst;
-
-        cl_which := WhichCliffordAlgebra(A);
-        cl := Z2WADecompOfCliffordAlgebraInfo(cl_which);
-        B := SubalgebraBySubgroup(A, H);
-
-        Z2Z2WAinfo_A := Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A).WAinfo;
-        Z2Z2WAinfo_B := Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B).WAinfo;
-        Z2WAinfo_A := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A);
-        Z2WAinfo_B := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B);
-        CG0 := Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A).CG0;
-        CH0 := Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B).CG0;
-        H0 := UnderlyingGroup(CH0);
-
-        twistedcharacter_CH0 := Toolkits(CH0, Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B).a_prime).TwistedCharacter;
-
-        # We first get the matrix on the level of CG0 and CH0.
-        m := List([1..Length(Irr(CH0))], x -> List([1..Length(Irr(CG0))], y -> 0));
-        for i in [1..Length(Irr(CG0))] do
-            chi0_CG0 := Irr(CG0)[i];
-            for j in [1..Length(Irr(CH0))] do
-                chi0_CH0 := Irr(CH0)[j];
-                m[j, i] := InnerProduct(chi0_CG0, chi0_CH0, H0);
-            od;
-        od;
-        # We get the matrix between L of CG and CH.
-        # L is the free abelian group generated by Z2xZ2-graded WA components.
-        m1 := List([1..Length(Z2Z2WAinfo_B)], x -> List([1..Length(Z2Z2WAinfo_A)], y -> 0));
-        for i in [1..Length(Z2Z2WAinfo_A)] do
-            pos := Position(Irr(CG0), Z2Z2WAinfo_A[i].chi0);
-            for j in [1..Length(Z2Z2WAinfo_B)] do
-                v := List([1..Length(Irr(CG0))], x -> 0);
-                v[pos] := 1;
-                v := m * v;
-                pos := Position(Irr(CH0), Z2Z2WAinfo_B[j].chi0);
-                # find all characters corresponding to Z2Z2WAinfo_B[j].chi0
-                if Length(Z2Z2WAinfo_B[j].y) = 0 then
-                    grp_y := Group([()]);
-                else
-                    grp_y := Group(Z2Z2WAinfo_B[j].y);
-                fi;
-                listpos := [];
-                for elm in Elements(grp_y) do
-                    Add(listpos, 
-                        PositionProperty( Irr(CH0), x -> InnerProduct( x, twistedcharacter_CH0(Z2Z2WAinfo_B[j].chi0, elm), H0 ) = 1 )
-                    );
-                od;
-                m1[j, i] := Sum(listpos, x -> v[x]);
-            od;
-        od;
-        # We get the diagonal matrices from Z2xZ2-graded L to Z2-graded L for CG and CH.
-        list_diag := [];
-        for i in [1..Length(Z2Z2WAinfo_A)] do
-            Add(list_diag, ( Z2Z2WAinfo_A[i].dim * Dimension(Z2Z2WAinfo_A[i].D) )/( Z2WAinfo_A[i].dim * Dimension(Z2WAinfo_A[i].D) ));
-        od;
-        m_A := DiagonalMat(list_diag);
-        list_diag := [];
-        for i in [1..Length(Z2Z2WAinfo_B)] do
-            Add(list_diag, ( Z2Z2WAinfo_B[i].dim * Dimension(Z2Z2WAinfo_B[i].D) )/( Z2WAinfo_B[i].dim * Dimension(Z2WAinfo_B[i].D) ));
-        od;
-        m_B := DiagonalMat(list_diag);
-        # We get the matrix between Z2-graded L of CG and CH.
-        m1 := m_B * m1 * Inverse(m_A);
-        # We get the diagonal matrices from Z2-graded L of CG and CH to Z2-graded L of cl tensor CG and cl tensor CH.
-        list_diag := [];
-        for i in [1..Length(Z2WAinfo_A)] do
-            stensor := SuperTensorProductInfo(cl.D, Z2WAinfo_A[i].D)[1];
-            dim1 := cl.dim * Z2WAinfo_A[i].dim * stensor.dim * Dimension(stensor.D);
-            dim2 := Z2WAinfo_A[i].dim * Dimension(Z2WAinfo_A[i].D);
-            Add(list_diag, dim1/dim2);
-        od;
-        m_A := DiagonalMat(list_diag);
-        list_diag := [];
-        for i in [1..Length(Z2WAinfo_B)] do
-            stensor := SuperTensorProductInfo(cl.D, Z2WAinfo_B[i].D)[1];
-            dim1 := cl.dim * Z2WAinfo_B[i].dim * stensor.dim * Dimension(stensor.D);
-            dim2 := Z2WAinfo_B[i].dim * Dimension(Z2WAinfo_B[i].D);
-            Add(list_diag, dim1/dim2);
-        od;
-        m_B := DiagonalMat(list_diag);
-        # We get the matrix between Z2-graded L of cl tensor CG and cl tensor CH.
-        m1 := Inverse(m_B) * m1 * m_A;
-
-        gradingelement := function(rho, matrixgrading)
-            local CG, matalg, D, n, a, rst, i;
-
-            CG := Source(rho);
-            matalg := Range(rho);
-            D := ActingAlgebraOfFreeModule(matalg);
-            n := WhichRealZ2NGradedDivisionAlgebra(D)[1];
-            a := WhichRealZ2NGradedDivisionAlgebra(D)[2];
-
-            rst := One(matalg);
-            if Length(a) = 0 then
-                for i in [1..Length(matrixgrading)] do
-                    if matrixgrading[i] <> One(matrixgrading[i]) then
-                        rst[i, i] := - rst[i, i];
-                    fi;
-                od;
-            elif n = 1 or n = 3 then
-                rst := GeneratorsOfGrading(D)[1] * rst;
-            elif n = 2 and a[1] = 0 then
-                rst := GeneratorsOfGrading(D)[1] * rst;
-            elif n = 2 and ( a[1] = 1 or a[1] = -1 ) then
-                rst := GeneratorsOfD0(D)[1] * rst;
+# For the algebra inclusion target -> source, return K(source) -> K(target).
+# indices specifies the target Clifford generators inside source. Subgroups
+# use all indices; a sphere extension retains just the old V directions.
+# FFSPTClassificationRestrictionMatrix( source, target, indices )
+# Return a target-by-source integer matrix, with parity rows reduced modulo two.
+# Ordinary traces give Z/2 multiplicities; canonical grading traces give signed
+# Z multiplicities. Target probes are embedded with the relative separation lifts.
+InstallGlobalFunction(FFSPTClassificationRestrictionMatrix, function(source,target,indices)
+    local sourceModuli, targetModuli, m, S, T, SG, TG, embeddedVolume, twists,
+          g, lift, parity, position, j, targetEntry, ext, k, coefficient,
+          realPart, imagPart, weight, terms, i, sourceEntry, term, character,
+          value, sourceSignature, targetSignature;
+    sourceModuli := ClassificationInfo(source); targetModuli := ClassificationInfo(target);
+    m := List(targetModuli,x->List(sourceModuli,y->0));
+    if ForAll(sourceModuli,x->x=1) or ForAll(targetModuli,x->x=1) then return m; fi;
+    S := FFSPTClassificationTraceData(source); T := FFSPTClassificationTraceData(target);
+    if 0 in sourceModuli and 0 in targetModuli then
+        SG := FFSPTClassificationGradedTraceData(source);
+        TG := FFSPTClassificationGradedTraceData(target);
+    fi;
+    if not IsSubgroup(UnderlyingGroup(source),UnderlyingGroup(target))
+       or Length(indices)<>Dimension(T.V) or Length(Set(indices))<>Length(indices) then
+        Error("classification: invalid restriction inclusion");
+    fi;
+    sourceSignature := SignatureOfMetric(S.V); targetSignature := SignatureOfMetric(T.V);
+    if not ForAll([1..Length(indices)],k->indices[k]>=1 and indices[k]<=Dimension(S.V)
+        and ((k<=targetSignature[1])=(indices[k]<=sourceSignature[1]))) then
+        Error("classification: Clifford inclusion does not preserve the metric");
+    fi;
+    embeddedVolume := FFSPTEmbedClassificationClifford(T.volume,S.clifford,indices);
+    twists := [];
+    for g in T.groups do
+        # After separation, the same physical g is lift_V(g)*g_internal.
+        # Hence j(g_internal_target)=lift_target(g)^(-1)*lift_source(g)*g_internal_source.
+        lift := FFSPTEmbedClassificationClifford(
+            LiftGroupElementToCliffordAlgebra(T.V,g)[2],S.clifford,indices)
+            *LiftGroupElementToCliffordAlgebra(S.V,g)[1];
+        parity := 0;
+        if S.orientation(g)<>T.orientation(g) then parity := 1; fi;
+        Add(twists,rec(position:=Position(S.groups,g),
+            ordinary:=CoefficientOfOne(S.clifford,lift),
+            graded:=(-1)^(S.parity*(T.parity+parity))
+                *CoefficientOfOne(S.clifford,S.volume*embeddedVolume*lift)));
+    od;
+    for j in [1..Length(targetModuli)] do
+        if targetModuli[j]=1 or (targetModuli[j]=0 and not 0 in sourceModuli) then continue; fi;
+        targetEntry := T.components[j];
+        if targetModuli[j]=0 then ext := ExtRepOfObj(TG[j].probe);
+        else ext := ExtRepOfObj(targetEntry.probe); fi;
+        terms := [];
+        for k in [1,3..Length(ext)-1] do
+            if IsEmpty(ext[k]) then g := One(UnderlyingGroup(target)); else g := ext[k][1]; fi;
+            position := Position(T.groups,g);
+            coefficient := AsCyclotomic(ext[k+1]);
+            realPart := (coefficient+ComplexConjugate(coefficient))/2;
+            imagPart := (coefficient-ComplexConjugate(coefficient))/(2*E(4));
+            if targetModuli[j]=0 then weight := twists[position].graded;
+            else weight := twists[position].ordinary; fi;
+            if not IsZero(weight) then
+                Add(terms,rec(position:=twists[position].position,
+                    real:=weight*realPart,imag:=weight*imagPart));
             fi;
-            
-            return rst;
-        end;
-
-        for i in [1..Length(Z2WAinfo_A)] do
-            for j in [1..Length(Z2WAinfo_B)] do
-                if ClassificationInfo(B)[j] = 1 or ClassificationInfo(A)[i] = 1 then
-                    m1[j, i] := 0;
-                elif ClassificationInfo(B)[j] = 2 then
-                    m1[j, i] := m1[j, i] mod 2;
-                elif ClassificationInfo(B)[j] = 0 and ClassificationInfo(A)[i] = 2 then
-                    m1[j, i] := 0;
-                elif ClassificationInfo(B)[j] = 0 and ClassificationInfo(A)[i] = 0 then
-                    if cl_which[1] + cl_which[2] = 0 then
-                        sign := 1;
-                    else
-                        sign := -1;
-                    fi;
-                    clalg := CliffordAlgebra(RealCyclotomics, cl_which[1], cl_which[2]);
-                    epsilon1 := GradingElement(clalg);
-                    sign := sign * epsilon1^2;
-                    sign := ExtRepOfObj(sign)[2];
-
-                    # The total grading on CG.
-                    rho_A := Z2WADecompOfUnderlyingTwistedGroupAlgebra(A)[i];
-                    matrixgrading_A := Z2WAinfo_A[i].matrixgrading;
-                    rho_B := Z2WADecompOfUnderlyingTwistedGroupAlgebra(B)[j];
-                    matrixgrading_B := Z2WAinfo_B[j].matrixgrading;
-                    epsilon2_B := ObjByExtRep(FamilyObj(Representative(Source(rho_A))), ExtRepOfObj(PhiInverse(rho_B, gradingelement(rho_B, matrixgrading_B))));
-                    epsilon2 := sign * gradingelement(rho_A, matrixgrading_A) * rho_A(epsilon2_B);
-                    tr := ExtRepOfObj(TraceMat(epsilon2))[2];
-                    # Find the coefficient.
-                    stensor := SuperTensorProductInfo(cl.D, Z2WAinfo_A[i].D)[1];
-                    dim_prime := cl.dim * Z2WAinfo_A[i].dim * stensor.dim;
-                    dim_A_prime := Z2WAinfo_A[i].dim;
-                    dim_B := Z2WAinfo_B[j].dim * Dimension(Z2WAinfo_B[j].D);
-                    dimclalg := cl.dim^2 * Dimension(cl.D);
-                    # dim(D/D0)
-                    dimD := Dimension(Z2WAinfo_A[i].D);
-
-                    m1[j, i] := 1/dim_prime * dim_A_prime/dim_B * dimclalg * dimD * tr;
-                fi;
-            od;
         od;
-
-        return m1;
-    end 
-);
-
-InstallMethod( ClassificationOfMoreSphereInfo, "for a TwistedGroupCliffordAlgebra and a LeftTwistedGroupAlgebraModule", [ IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule ], 
-    function(A, W)
-        local V, B, G, alg_W, fam_alg_W, one_alg_W, CG_B, fam_CG_B, one_CG_B, 
-            clV, clV_which, clV_info, clW, clW_which, clW_info, clVW_which, clVW_info, Z2WAinfo_A, Z2WAinfo_B, gradingelement, 
-            compute_m_Z2, compute_m_Z, m, i, j, rho_A, rho_B, clsA, clsB, induced_mapping;
-
-        V := SymmetryInfo(A).V;
-        B := TwistedGroupCliffordAlgebra(SymmetryInfo(A), [V, W]);
-        G := UnderlyingGroup(Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A).CG);
-        # The group algebra acting on V and W.
-        alg_W := ActingAlgebra(W);
-        fam_alg_W := FamilyObj(Representative(alg_W));
-        one_alg_W := fam_alg_W!.oneCoefficient;
-        CG_B := Z2Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B).CG;
-        fam_CG_B := FamilyObj(Representative(CG_B));
-        one_CG_B := fam_CG_B!.oneCoefficient;
-        clV := CliffordAlgebraFromGroupAlgebraModule(V);
-        clV_which := SignatureOfMetric(V);
-        clV_info := Z2WADecompOfCliffordAlgebraInfo(clV_which);
-        clW := CliffordAlgebraFromGroupAlgebraModule(W);
-        clW_which := SignatureOfMetric(W);
-        clW_info := Z2WADecompOfCliffordAlgebraInfo(clW_which);
-        clVW_which := SignatureOfMetric(V) + SignatureOfMetric(W);
-        clVW_info := Z2WADecompOfCliffordAlgebraInfo(clVW_which);
-
-        Z2WAinfo_A := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(A);
-        Z2WAinfo_B := Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo(B);
-
-        gradingelement := function(arg)
-            local rho, matrixgrading, sign, matalg, D, n, a, one, rst, i;
-
-            rho := arg[1];
-            matrixgrading := arg[2];
-            if Length(arg) = 3 then
-                sign := arg[3];
-            fi;
-
-            matalg := Range(rho);
-            D := ActingAlgebraOfFreeModule(matalg);
-            n := WhichRealZ2NGradedDivisionAlgebra(D)[1];
-            a := WhichRealZ2NGradedDivisionAlgebra(D)[2];
-
-            one := One(matalg);
-            rst := DiagonalMat( List( [1..DimensionsMat(one)[1]], x -> One(D) ) );
-            if Length(a) = 0 then
-                for i in [1..Length(matrixgrading)] do
-                    if matrixgrading[i] <> One(matrixgrading[i]) then
-                        rst[i, i] := - rst[i, i];
-                    fi;
-                od;
-            else
-                rst := GradingElement(D) * rst;
-            fi;
-            # For classification Z, Cl^{p,q} \hat{\otimes} D must be a graded matrix algebra over R C H. The grading elements of graded matrix algebras over R and H are unique up to a real scalar. In our case, we know the grading element we constructed has square 1 or -1 (For R and H, it must be 1). Therefore, for R and H, the grading element is determined up to a sign, which is not important.
-            # But for C, square to -1 is not acceptable. Note that, in this case, D must be C or \mathbb{C}l^1, so we can add a imaginary unit.
-            if ( sign <> One(sign) and rst^2 = One(rst) ) or ( sign = One(sign) and rst^2 <> One(rst) ) then
-                if n <> 2 then
-                    Error("gradingelement: Only C could have square to -1. Something must go wrong.");
-                fi;
-                rst := GeneratorsOfD0(D)[1] * rst;
-            fi;
-
-            return rst;
-        end;
-
-        compute_m_Z2 := function(rho_A, rho_B, infoA_j, infoB_i)
-            local ext_epsilon, coeffs, grpelms, list_clW, stensor, dim_V2, dim_prime,
-                  dim_clV, dim_clW, dim_CG_B_prime, dim_D, val;
-            
-            ext_epsilon := ExtRepOfObj(PhiInverse(rho_A, One(Range(rho_A))));
-            # As elements in the CG of B
-            coeffs := List( [2,4..Length(ext_epsilon)], x -> ObjByExtRepNC( fam_CG_B, [[], ext_epsilon[x]] ) );
-            # As group elements in the group algebra acting on W
-            grpelms := List([1,3..Length(ext_epsilon)-1], x -> ObjByExtRepNC(fam_alg_W, [ext_epsilon[x], one_alg_W]));
-            list_clW := List( [1..Length(coeffs)],
-                k -> LiftGroupElementToCliffordAlgebra(W, grpelms[k])[1]
-            );
-            # As group elements in the CG of B
-            grpelms := List([1,3..Length(ext_epsilon)-1], x -> ObjByExtRepNC(fam_CG_B, [ext_epsilon[x], one_CG_B]));
-
-            # The dimension of the simple module V2 of A
-            stensor := SuperTensorProductInfo(clV_info.D, infoA_j.D)[1];
-            dim_V2 := clV_info.dim * infoA_j.dim * stensor.dim * Dimension(stensor.D);
-            # The dimension of matrix algebra of B
-            stensor := SuperTensorProductInfo(clVW_info.D, infoB_i.D)[1];
-            dim_prime := clVW_info.dim * infoB_i.dim * stensor.dim;
-            # The dimension of ClV
-            dim_clV := clV_info.dim^2 * Dimension(clV_info.D);
-            # The dimension of ClW
-            dim_clW := clW_info.dim^2 * Dimension(clW_info.D);
-            # The dimension of matrix algebra of CG of B
-            dim_CG_B_prime := infoB_i.dim;
-            # dim(D) of CG of B
-            dim_D := Dimension(infoB_i.D);
-
-            val := Sum( [1..Length(grpelms)], k -> CoefficientOfOne(clW, list_clW[k]) * TraceMat(rho_B(coeffs[k] * grpelms[k])) );
-            val := 1/dim_V2 * 1/dim_prime * dim_clV * dim_clW * dim_CG_B_prime * dim_D * val;
-            val := ExtRepOfObj(val)[2];
-            return val;
-        end;
-
-        compute_m_Z := function(rho_A, rho_B, infoA_j, infoB_i)
-            local matrixgrading_A, matrixgrading_B, epsilon_V, epsilon_W, grading_epsilon_V, grading_epsilon_W, sign_B, sign_A,
-                  epsilon1, grading_epsilon1, ext_epsilon, coeffs, grpelms, list_clW, stensor, dim_V2, dim_prime,
-                  dim_CG_B_prime, dim_D, sign, o_W, f, g, val;
-            
-            matrixgrading_A := infoA_j.matrixgrading;
-            matrixgrading_B := infoB_i.matrixgrading;
-
-            epsilon_V := GradingElement(clV);
-            epsilon_W := GradingElement(clW);
-            grading_epsilon_V := Sum(clV_which) mod 2;
-            grading_epsilon_W := Sum(clW_which) mod 2;
-            grading_epsilon1 := ( grading_epsilon_V + grading_epsilon_W ) mod 2;
-            # Grading element of CG of B
-            sign_B := (-1)^(grading_epsilon1);
-            sign_B := sign_B * (GradingElement(clV)*GradingElement(clW))^2;
-            sign_B := ExtRepOfObj(sign_B)[2];
-            epsilon1 := PhiInverse(rho_B, gradingelement(rho_B, matrixgrading_B, sign_B));
-            # Grading element of CG of A in B
-            sign_A := (-1)^(grading_epsilon_V);
-            sign_A := sign_A * GradingElement(clV)^2;
-            sign_A := ExtRepOfObj(sign_A)[2];
-            ext_epsilon := ExtRepOfObj( PhiInverse( rho_A, gradingelement(rho_A, matrixgrading_A, sign_A) ) );
-            # As elements in the CG of B
-            coeffs := List( [2,4..Length(ext_epsilon)], x -> ObjByExtRepNC( fam_CG_B, [[], ext_epsilon[x]] ) );
-            # As group elements in the group algebra acting on W
-            grpelms := List([1,3..Length(ext_epsilon)-1], x -> ObjByExtRepNC(fam_alg_W, [ext_epsilon[x], one_alg_W]));
-            list_clW := List( [1..Length(coeffs)],
-                k -> LiftGroupElementToCliffordAlgebra(W, grpelms[k])[1]
-            );
-            # As group elements in the CG of B
-            grpelms := List([1,3..Length(ext_epsilon)-1], x -> ObjByExtRepNC(fam_CG_B, [ext_epsilon[x], one_CG_B]));
-
-            # The dimension of the simple module V2 of A
-            stensor := SuperTensorProductInfo(clV_info.D, infoA_j.D)[1];
-            dim_V2 := clV_info.dim * infoA_j.dim * stensor.dim * Dimension(stensor.D);
-            # The dimension of matrix algebra of B
-            stensor := SuperTensorProductInfo(clVW_info.D, infoB_i.D)[1];
-            dim_prime := clVW_info.dim * infoB_i.dim * stensor.dim;
-            # The dimension of matrix algebra of CG of B
-            dim_CG_B_prime := infoB_i.dim;
-            # dim(D) of CG of B
-            dim_D := Dimension(infoB_i.D);
-
-            # o_W
-            o_W := function(a)
-                local g, f;
-                if ExtRepOfObj(a)[1] = [] then
-                    g := One(G);
-                else
-                    g := ExtRepOfObj(a)[1][1];
-                fi;
-                f := Determinant(W);
-                if f(g) = One(Range(f)) then
-                    return 0;
-                else
-                    return 1;
-                fi;
-            end;
-
-            val := Sum( [1..Length(grpelms)], k -> 
-                (-1)^(grading_epsilon1 * o_W(grpelms[k])) * TraceOfCliffordAlgebra(clW, epsilon_W * list_clW[k]) * TraceMat(rho_B( epsilon1 * coeffs[k] * grpelms[k])) 
-            );
-            val := 1/dim_V2 * 1/dim_prime * (-1)^(grading_epsilon_V * grading_epsilon_W + grading_epsilon_V * grading_epsilon1) * TraceOfCliffordAlgebra(clV, epsilon_V^2) * dim_CG_B_prime * dim_D * val;
-            val := ExtRepOfObj(val)[2];
-            return val;
-        end;
-
-        m := List([1..Length(Z2WAinfo_A)], x -> List([1..Length(Z2WAinfo_B)], y -> 0));
-        for i in [1..Length(Z2WAinfo_B)] do
-            for j in [1..Length(Z2WAinfo_A)] do
-                if ClassificationInfo(A)[j] = 1 or ClassificationInfo(B)[i] = 1 then
-                    m[j, i] := 0;
-                elif ClassificationInfo(A)[j] = 2 then
-                    rho_A := Z2WADecompOfUnderlyingTwistedGroupAlgebra(A)[j];
-                    rho_B := Z2WADecompOfUnderlyingTwistedGroupAlgebra(B)[i];
-                    m[j, i] := compute_m_Z2(rho_A, rho_B, Z2WAinfo_A[j], Z2WAinfo_B[i]) mod 2;
-                elif ClassificationInfo(A)[j] = 0 and ClassificationInfo(B)[i] = 2 then
-                    m[j, i] := 0;
-                elif ClassificationInfo(A)[j] = 0 and ClassificationInfo(B)[i] = 0 then
-                    rho_A := Z2WADecompOfUnderlyingTwistedGroupAlgebra(A)[j];
-                    rho_B := Z2WADecompOfUnderlyingTwistedGroupAlgebra(B)[i];
-                    m[j, i] := compute_m_Z(rho_A, rho_B, Z2WAinfo_A[j], Z2WAinfo_B[i]);
-                fi;
+        for i in [1..Length(sourceModuli)] do
+            if sourceModuli[i]=1 or (targetModuli[j]=0 and sourceModuli[i]=2) then continue; fi;
+            sourceEntry := S.components[i]; value := 0;
+            for term in terms do
+                if targetModuli[j]=0 then character := SG[i].characters[term.position];
+                else character := sourceEntry.characters[term.position]; fi;
+                value := value + term.real*character[1] + term.imag*character[2];
             od;
+            value := sourceEntry.traceScale/targetEntry.simpleDimension*value;
+            if not IsInt(value) then Error("classification: restriction multiplicity is not integral: ",value); fi;
+            if targetModuli[j]=2 then value := value mod 2; fi;
+            m[j][i] := value;
         od;
+    od;
+    return m;
+end);
 
-        clsA := Classification(A);
-        clsB := Classification(B);
-        induced_mapping := FGAbHomomorphism(clsB, clsA, m);
+# ClassificationOfSubgroupInfo( A, H )
+# Restrict the complete symmetry algebra to H while retaining all Clifford
+# directions. Return B, the K(A)->K(B) matrix/mapping and its kernel in K(A).
+InstallMethod(ClassificationOfSubgroupInfo, [IsTwistedGroupCliffordAlgebra,IsGroup], function(A,H)
+    local B,m,mapping;
+    B := SubalgebraBySubgroup(A,H);
+    m := FFSPTClassificationRestrictionMatrix(A,B,[1..Dimension(SymmetryInfo(A).V)]);
+    mapping := FGAbHomomorphism(Classification(A),Classification(B),m);
+    return rec(matrix:=m,B:=B,mapping:=mapping,kernel:=Kernel(mapping));
+end);
 
-        return rec(matrix := m, B := B, mapping := induced_mapping, images := Images(induced_mapping));
-    end 
-);
+# ClassificationOfMoreSphereInfo( A, W )
+# Build B from V plus W and forget the added Clifford directions. Return the
+# K(B)->K(A) matrix/mapping and its image in K(A); group elements are retained.
+InstallMethod(ClassificationOfMoreSphereInfo, [IsTwistedGroupCliffordAlgebra,IsLeftTwistedGroupAlgebraModule], function(A,W)
+    local V,B,p,q,indices,m,mapping;
+    V := SymmetryInfo(A).V;
+    B := TwistedGroupCliffordAlgebra(SymmetryInfo(A),[V,W]);
+    p := SignatureOfMetric(V)[1]; q := SignatureOfMetric(V)[2];
+    # Direct sums order negative generators before positive ones. Old positive
+    # V directions therefore move past the negative W directions.
+    indices := Concatenation([1..p],List([1..q],k->p+SignatureOfMetric(W)[1]+k));
+    m := FFSPTClassificationRestrictionMatrix(B,A,indices);
+    mapping := FGAbHomomorphism(Classification(B),Classification(A),m);
+    return rec(matrix:=m,B:=B,mapping:=mapping,images:=Images(mapping));
+end);
 
-InstallMethod( ClassificationOfMoreSphere, "for a TwistedGroupCliffordAlgebra and a LeftTwistedGroupAlgebraModule", [ IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule ], 
-    function(A, W)
-        return ClassificationOfMoreSphereInfo(A, W).images;
-    end 
-);
+# ClassificationOfSubgroup( A, H )
+# Return the kernel of the subgroup restriction as a subgroup of Classification(A).
+InstallMethod(ClassificationOfSubgroup, [IsTwistedGroupCliffordAlgebra,IsGroup],
+    function(A,H) return ClassificationOfSubgroupInfo(A,H).kernel; end);
+
+# InducedMappingOnClassification( A, H )
+# Return the subgroup restriction homomorphism itself.
+InstallMethod(InducedMappingOnClassification, [IsTwistedGroupCliffordAlgebra,IsGroup],
+    function(A,H) return ClassificationOfSubgroupInfo(A,H).mapping; end);
+
+# ClassificationOfMoreSphere( A, W )
+# Return the image of the Clifford-forgetting map inside Classification(A).
+InstallMethod(ClassificationOfMoreSphere, [IsTwistedGroupCliffordAlgebra,IsLeftTwistedGroupAlgebraModule],
+    function(A,W) return ClassificationOfMoreSphereInfo(A,W).images; end);

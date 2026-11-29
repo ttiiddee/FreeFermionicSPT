@@ -76,48 +76,13 @@ realBasis/spinBasis record the ORIGINAL basis; matrixBasis="cartesian"
 records the basis of the delivered generators. No conversion should be
 applied to delivered generators a second time.
 
-Files and reproduction
-----------------------
-spin_catalog_data.gi:
-  Compact GAP records containing exact Cartesian generator pairs.
-spin_catalog_raw.json.gz:
-  Complete public source operation lists, identifiers, request parameters,
-  source basis metadata, and SHA256 hashes of the corresponding responses.
-  gzip compression has mtime=0 for deterministic output.
-spin_catalog_validation.json:
-  Validation summary and per-entry source SHA256/order/generator count.
-spin_catalog_fetch.py:
-  Reads the public HTML forms and operation tables, with four concurrent
-  requests and a response cache. Produces spin_catalog_raw.json and an index.
-  Requires Python 3, requests, and beautifulsoup4. Refreshing changes the
-  snapshot if the upstream database changes.
-spin_catalog_export.py:
-  Validates the stored factual matrices and regenerates GAP data. Requires
-  Python 3 and sympy. Reads spin_catalog_raw.json if present, otherwise the
-  compressed snapshot. It needs no network and no cached HTML.
-To regenerate, place the compressed snapshot next to the export script and
-run that script. To refresh upstream data, run fetch then export in a writable
-directory. The fetch script is for maintainers; runtime constructors are offline.
+Runtime file
+------------
+spin_catalog_data.gi contains the exact Cartesian generator pairs and the
+excluded continuous IDs. The catalog was validated against all 25,475 source
+operation pairs, including identity, metric, determinant and closure checks.
+Generation scripts, raw snapshots and development validation reports are
+maintained separately; package users need only the generated GAP data.
 
-Validation
-----------
-All 1127 finite entries have been checked for:
-  * unique operations and presence of the identity;
-  * exact preservation of the appropriate original metric in each space;
-  * determinants +/-1;
-  * generated finite closure equal to the entire source operation list;
-  * exact Cartesian orthogonality after the separate basis conversions;
-  * preservation of traces and determinants under the basis conversions.
-There are 25475 source operation pairs. Maximum group order is 192.
-The deterministic greedy reduction uses at most seven generators per group.
-The trivial group has one identity generator for compatibility with GAP.
-The source data are converted and validated, not inferred from group labels.
-
-SHA256 of released snapshot artifacts
-------------------------------------
-spin_catalog_data.gi:
+SHA256 of spin_catalog_data.gi:
 1742c6dcb7d0e21892ec2c453b6e1a822a944d2ed187f63262940769bf5f1955
-spin_catalog_raw.json.gz:
-556acfcd5058510a95a6025b3b67aabd15df0a98ae5dc6a7b683981e0901b3a1
-spin_catalog_validation.json:
-6868b53fc5d56cb2c94a476e1613ff0eb90d8ddca676d6ca28f0f4ab146eee03

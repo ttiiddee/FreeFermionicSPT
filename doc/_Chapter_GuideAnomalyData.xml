@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_GuideAnomalyData">
+<Heading>Anomaly-pattern data</Heading>
+
+<P/>
+Open the <URL Text="anomaly-pattern data viewer">../data/anomaly_patterns_data.html</URL> in a browser. The complete JSON is
+embedded in the page, so viewing, searching and downloading require no server
+or network access. The adjacent JSON contains the same records. Importing a
+JSON file changes the displayed data for that browser session only.
+<P/>
+When hosted over HTTP(S), the page reads the adjacent JSON without caching;
+if that read fails it explicitly labels the bundled fallback snapshot. After
+adding results through GAP, refresh the offline snapshot with
+<C>python tools/update_anomaly_viewer.py</C>. This standard-library utility embeds
+the current JSON without changing any classification values.
+<P/>
+<Section Label="Chapter_Anomaly-pattern_data_Section_Group_names_in_the_viewer">
+<Heading>Group names in the viewer</Heading>
+
+<P/>
+Ordinary point-group labels show both Schoenflies and Hermann-Mauguin names, for example <C>C4v / 4mm</C>. Search and the group selector recognize both. Historical names such as <C>S2</C> and <C>C1v</C> remain searchable; their displayed standard names are <C>Ci / -1</C> and <C>Cs / m</C>. These display names do not alter the JSON input, its geometry family, or any classification result.
+<P/>
+Magnetic labels retain the full primed Hermann-Mauguin symbol. A spatial-parent label alone does not specify magnetic symmetry. When an imported spin-group record supplies parent names, they are labelled as spatial-parent information; the full spin-group ID remains the input identifier.
+<P/>
+</Section>
+
+<Section Label="Chapter_Anomaly-pattern_data_Section_Viewing_a_boundary_pattern">
+<Heading>Viewing a boundary pattern</Heading>
+
+<P/>
+Select the physical bulk dimension (1D, 2D or 3D), then a symmetry input and
+an <M>X_i</M>. The picture and subgroup table stay synchronized. Green marks
+the selected representative; unmarked points are not asserted to be gapless.
+The group selector keeps different dimensions and labelled embeddings separate,
+even when their printed point-group names agree.
+<P/>
+In 1D the picture shows the two boundary endpoints and highlights the selected
+orbit. In 2D it shows the complete circular point orbit, mirror endpoint
+orbit(s), or full circle. Gray endpoints and circles are orientation guides.
+Where a point representative is equivalent to a whole boundary under maps in
+both directions, the description states that equivalence; it does not draw an
+extra region or assign a new pattern number. The geometric labels and the subgroups attached to them are described in <Ref Func="AnomalyPatternData"/>.
+<P/>
+In 3D the picture uses the full boundary sphere. Back-facing parts are faded;
+gray great circles only guide orientation. The left/right controls rotate the
+sphere, up/down tilt it, and <C>Reset</C> restores its initial view. All twelve
+bundled three-dimensional geometry families are supported. Diagrams use the
+standard template coordinates and do not apply <C>geometry.frame</C> to the view.
+<P/>
+The generator list explains a small generating set of the spatial action.
+Axes and mirrors are faint by default. Hovering over or focusing a generator
+highlights only its corresponding annotation; tapping a generator also focuses
+it. Leaving the list restores the faint view once no generator is focused. Blue
+axes carry <M>C_n</M> rotation labels; amber lines or disks mark actual mirror
+symmetries, and <C>i</C> marks an inversion centre. A rotation-reflection
+<M>S_n</M> is labelled on its axis and explained as a combined operation;
+its reflection factor is not drawn as an independent mirror symmetry.
+The short legend identifies the directions and operations in the displayed
+canonical frame. Internal, spin and antiunitary parts are not represented by
+these spatial labels, including for magnetic-group inputs.
+<P/>
+While a generator is highlighted, a magenta point <M>p</M> and an open marker
+<M>gp</M> show, where available, one
+actual point of the selected representative and its image under the named
+generator. Their dashed arrow indicates correspondence, not an edge of the
+pattern or a continuous boundary path. Empty regions and full-circle or
+full-sphere representatives have no added example points. The existing view buttons turn the annotations
+with the picture and reset the highlight. No transformation animation is used.
+<P/>
+</Section>
+
+<Section Label="Chapter_Anomaly-pattern_data_Section_Input_coverage">
+<Heading>Input coverage</Heading>
+
+<P/>
+The retained three-dimensional table consists of:
+<P/>
+<List>
+<Item>640 ordinary point-group inputs: all 32 crystallographic point groups, both spin conventions, and all ten Altland–Zirnbauer classes. Pairing is trivial where applicable.</Item>
+<Item>Six additional class-D superconductors: S2, S4 and S6, each spinless and spinful, with the nontrivial sign pairing. Their physical characters are reconstructed as theta(g) = det R(g), independently of element enumeration.</Item>
+<Item>488 magnetic inputs: all 122 magnetic point groups, each spinless and spinful, with a charge-conserving TI input and a trivial-pairing BdG TSC input. Magnetic antiunitarity is retained; no independent time reversal is added. The 122-group catalog includes ordinary type-I groups. These records remain separate from the tenfold table because they specify a different input family.</Item>
+</List>
+<P/>
+These 1,134 previously calculated inputs have bulk dimension 3. The native
+low-dimensional addition uses the same base input convention:
+<P/>
+<List>
+<Item>1D: 2 ordinary groups times 2 lifts times 10 AZ classes, plus 5 magnetic groups times 2 lifts times TI/TSC, giving 60 inputs.</Item>
+<Item>2D: 10 ordinary groups times 2 lifts times 10 AZ classes, plus 31 magnetic groups times 2 lifts times TI/TSC, giving 324 inputs.</Item>
+</List>
+<P/>
+Thus the combined data has 1,518 inputs. Ordinary low-dimensional pairings
+are trivial where present; magnetic TSC uses trivial pairing with the original
+antiunitarity. The six historical 3D sign-pairing examples are not mechanically
+extended to unrelated low-dimensional groups. Spinful means the spin-1/2
+electron lift, not a separately enumerated spin magnetic group. Finite spin
+catalog embeddings remain available for individual <C>AnomalyPatternData</C>
+calls and import, but are not included in this native catalog batch.
+<P/>
+</Section>
+
+<Section Label="Chapter_Anomaly-pattern_data_Section_Reproducing_a_low-dimensional_calculation">
+<Heading>Reproducing a low-dimensional calculation</Heading>
+
+<P/>
+Use these functions to reproduce a catalog entry or to write a fresh table for the viewer. The <URL Text="C4v/AII example">../examples/anomaly_patterns/calculate_low_dimensional_anomaly_patterns.g</URL> shows the complete single-input calculation.
+<P/>
+<ManSection>
+  <Func Arg="dimension[, kind]" Name="LowDimensionalAnomalyInputs" />
+ <Returns>a list of symmetry-input records
+</Returns>
+ <Description>
+List the native catalog inputs in physical dimension 1 or 2. The optional <A>kind</A> is <C>"point"</C> for ordinary groups, <C>"magnetic-point"</C> for magnetic groups, or <C>"all"</C> (default) for both.
+ Each job contains the template <C>input</C>, group name <C>Gcry</C>, electron lift (<C>spin</C> is 0 for spinless and 1 for spin-half), and a unique <C>id</C>. Select an ordinary job by <C>azClass</C> or a magnetic job by <C>system</C> (<C>"TI"</C> or <C>"TSC"</C>).
+<#Include Label="anomaly_catalog_inputs_example">
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="job" Name="CalculateLowDimensionalAnomalyInput" />
+ <Returns>a result record suitable for the data viewer
+</Returns>
+ <Description>
+Supply one job from <Ref Func="LowDimensionalAnomalyInputs"/>. GAP computes the bulk classification and the pattern subgroups from the symmetry template in <C>job.input</C>.
+ Read <C>classification</C> for the bulk coordinate moduli. Each record in <C>anomalypatterns</C> names a region and carries <C>computed</C>. If true, <C>KGroup</C> contains subgroup generators in the bulk coordinates. If false, any available bounds are in <C>lowerBound</C> and <C>upperBound</C>. <C>complete</C> is true when every region has a computed subgroup.
+<#Include Label="anomaly_catalog_row_example">
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="d, kind, directory" Name="CalculateLowDimensionalAnomalyCatalog" />
+ <Returns>the number of exported inputs
+</Returns>
+ <Description>
+Calculate every catalog input in dimension <A>d</A> (1 or 2) for the selected <A>kind</A> (<C>"point"</C>, <C>"magnetic-point"</C> or <C>"all"</C>). Supply an existing directory as a path string or a GAP directory object. The function writes one file named <C>job.id</C> followed by <C>.json</C> per input, replacing existing files of the same name.
+<#Include Label="anomaly_catalog_batch_example">
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="value" Name="LowDimensionalAnomalyJSON" />
+ <Returns>a JSON string
+</Returns>
+ <Description>
+Serialize a result record from <Ref Func="CalculateLowDimensionalAnomalyInput"/> or a list of such records. Classification coordinates remain integers. Nonintegral exact geometry values are encoded as strings containing GAP expressions.
+<#Include Label="anomaly_catalog_json_example">
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Anomaly-pattern_data_Section_Reading_the_results">
+<Heading>Reading the results</Heading>
+
+<P/>
+Each row has the bulk classification and the subgroups K_X in that same bulk
+coordinate basis. In <C>classification</C>, 0 denotes an integer coordinate, 2 a
+Z/2 coordinate, and 1 a trivial coordinate. Trivial coordinates remain in
+every generator vector even when the displayed abstract group omits them.
+<P/>
+Where one diagonal sign change accounts for all patterns of an input,
+<C>legacyCoordinateSigns</C> records the transformation from the old saved
+coordinates to this calculation's coordinates. The viewer shows a note for
+these inputs. A change of coordinate generators is distinguished from a change of subgroup rank.
+<P/>
+The coordinates refer to the graded WA generators selected in that
+calculation. Independent WA evaluations can select different integer
+generator signs, as the comparison demonstrates. When comparing a separately
+constructed Hamiltonian with a saved row, identify its graded-module basis;
+the list of abstract coordinate moduli alone does not make that identification.
+<P/>
+The spinful D3d class-CII row has a substantive correction at X9. In the
+bulk coordinates (Z/2)^3, the old subgroup generated by (0,0,1) and (1,1,0)
+is replaced by the subgroup generated by (1,1,1). The two edge differences
+can only be adjusted diagonally; the old generators both have difference
+(0,1), which cannot be cancelled. An exact test of all eight bulk elements
+confirms this subgroup; the current dataset uses the corrected result.
+<P/>
+<C>KGroup: []</C> with <C>computed: true</C> is the zero subgroup. A missing <C>KGroup</C>
+or <C>computed: false</C> denotes an unresolved calculation, never zero. The
+viewer displays any supplied lower and upper bounds for unresolved patterns.
+The <C>complete</C> flag applies to the full input; each pattern has its own flag.
+<P/>
+The current Sn catalog has X0–X6 (seven representatives); Dnh, Td and Oh have
+X0–X29 (30 representatives). The empty pattern X0 is included. Old saved
+six-/27-pattern indices must not be used with this dataset. Ordinary inputs
+retain their original point-group-family conventions, including C1v. Magnetic
+inputs identify the geometry from their actual real-space action; <C>geometry</C>
+records the resulting family and coordinate frame.
+<P/>
+<C>covers</C> stores geometric arrows <C>[lower, upper]</C>; each must satisfy
+K_upper ⊆ K_lower. This containment is interpreted in the ambient bulk group, including its torsion relations.
+<P/>
+</Section>
+
+<Section Label="Chapter_Anomaly-pattern_data_Section_Data_and_provenance">
+<Heading>Data and provenance</Heading>
+
+<P/>
+The JSON keeps the original list-of-records format and fields <C>Gcry</C>, <C>spin</C>,
+<C>tenfold</C>, <C>thetaValues</C>, <C>classification</C> and <C>anomalypatterns</C> where applicable.
+Additional fields identify the input family, physical input, geometry,
+completion, calculation time and source. Magnetic inputs do not receive a
+fictitious tenfold tuple: their antiunitary operations can also act in space.
+<P/>
+All records are obtained by the GAP <C>AnomalyPatternData</C> calculation, including its closure, sphere and boundary-gap methods. The seven-/30-representative data are not inferred by relabelling earlier saved subgroups.
+<P/>
+The legacy <C>thetaValues</C> array uses conjugacy-class representatives from
+<C>CharacterTable(Gcry)</C>, not <C>Elements(Gcry)</C>. This convention is retained for
+compatibility with the package's tenfold exporter. Trivial pairings are
+reconstructed as the constant character; the six sign pairings use the
+determinant. The identity and multiplication law are verified before
+classification; separate element-bound values provide reproducible input.
+</Section>
+
+</Chapter>
+

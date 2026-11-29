@@ -1,0 +1,251 @@
+  
+  [1X8 [33X[0;0YFinite and real-space classification[133X[101X
+  
+  [33X[0;0YThese  functions  compute  the  class  of a Hamiltonian relative to a chosen
+  reference.   For   a   lattice   model   with   local  hopping  blocks,  use
+  [2XRSClassifyRealSpace[102X  ([14X8.1-1[114X) at a specified radius. For a finite matrix in a
+  known  representation,  use  [2XRSClassifyHamiltonian[102X  ([14X8.2-1[114X).  If that matrix
+  already  squares  to  the identity, [2XRSClassifyMass[102X ([14X8.2-2[114X) also offers exact
+  GAP   arithmetic.   [2XRSClassificationData[102X  ([14X8.3-1[114X)  gives  the  algebra  data
+  underlying these coordinates.[133X
+  
+  
+  [1X8.1 [33X[0;0YLattice Hamiltonians[133X[101X
+  
+  [1X8.1-1 RSClassifyRealSpace[101X
+  
+  [33X[1;0Y[29X[2XRSClassifyRealSpace[102X( [3XA[103X, [3Xmodel[103X, [3XR[103X[, [3Xoptions[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya  record  with the numerical status and, on success, the relative
+            class[133X
+  
+  [33X[0;0Y[10XRSClassifyRealSpace[110X  computes the class of the finite real-space Hamiltonian
+  [23Xm_R[123X  relative  to the reference induced by [10Xmodel.reference[110X. Supply a twisted
+  group  Clifford  algebra  [3XA[103X  or  a  complete  symmetry  record  returned  by
+  [2XBuildSymmetryInfo[102X  ([14X6.1-1[114X).  For  successive  radii you can construct [3XA[103X once
+  with  [2XTwistedGroupCliffordAlgebra[102X  ([14X2.1-3[114X)  and  reuse it. The spatial point
+  group  fixes  the  origin  and  acts  orthogonally.  All  retained  Clifford
+  generators have square [23X+1[123X.[133X
+  
+  [33X[0;0Y[3Xmodel[103X is a GAP record with the following fields. For [23Xq[123X orbitals at each site
+  use [23Xq\times q[123X matrices with cyclotomic or real floating-point entries.[133X
+  
+  [8X[10Xreference[110X[8X[108X
+        [33X[0;6YThe onsite reference [23X\varepsilon[123X, a self-adjoint involution satisfying
+        the symmetries.[133X
+  
+  [8X[10Xgenerators[110X[8X[108X
+        [33X[0;6YThe   onsite  matrices  in  the  order  of  [10XGeneratorsOfGroup(info.G)[110X,
+        including  any  listed identity. For an antiunitary generator [23XU\mathsf
+        K[123X, enter [23XU[123X.[133X
+  
+  [8X[10XsitesInBall(r)[110X[8X[108X
+        [33X[0;6YA  function  returning  the  complete finite list of sites [23X|x|\le r[123X as
+        Cartesian coordinate lists. [3XR[103X is a positive radius in the same units.[133X
+  
+  [8X[10Xneighbors(x)[110X[8X[108X
+        [33X[0;6YA  function  listing all neighbors with possible nonzero couplings, in
+        both hopping directions. The reader also queries the onsite block.[133X
+  
+  [8X[10Xblock(x,y)[110X[8X[108X
+        [33X[0;6YThe  matrix  [23XH_{x,y}[123X mapping the orbitals at [23Xy[123X to those at [23Xx[123X. Return a
+        zero matrix for an absent hopping and impose [23XH_{y,x}=H_{x,y}^*[123X.[133X
+  
+  [33X[0;0YThe   routine   forms   a  finite  zero-dimensional  Hamiltonian  using  the
+  upper-hemisphere  weights on sites [23X|x|<R[123X. The value at this radius describes
+  that  finite Hamiltonian. Comparing radii tests numerical stability over the
+  sizes used.[133X
+  
+  [33X[0;0YCheck  [10Xanswer.status[110X  first.  For  [10X"classified"[110X,  [10Xclassification[110X  is the GAP
+  group,  [10Xelement[110X its element, and [10Xcoordinates[110X the element's coordinates. Read
+  each  coordinate with its entry in [10Xmoduli[110X. A modulus of 0 denotes [23X\mathbb Z[123X,
+  1  the  trivial  factor,  and  2 denotes [23X\mathbb Z/2[123X. Numerical results have
+  [10Xfinite_only=true[110X  and  [10Xcertified=false[110X.  A  status  such as [10X"invalid_input"[110X,
+  [10X"near_zero"[110X  or  [10X"resource_limit"[110X  has  no  class  coordinates.  Inspect the
+  returned reason or diagnostics when available.[133X
+  
+  [33X[0;0YThis  example enters the Majorana chain of Sec. 4.1. The forward bond matrix
+  is  real here, so its transpose gives the reverse bond. The class-D symmetry
+  fixes sites and acts by [23X\sigma_x[123X followed by complex conjugation.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xinfo := BuildSymmetryInfo(rec(template := "point", group := "C1",[127X[104X
+    [4X[25X>[125X [27X    dimension := 1, lift := "spinless", azClass := "D"));;[127X[104X
+    [4X[25Xgap>[125X [27Xsx := [[0,1],[1,0]];; sz := DiagonalMat([1,-1]);;[127X[104X
+    [4X[25Xgap>[125X [27Xhop := [[1,1],[-1,-1]]/2;;[127X[104X
+    [4X[25Xgap>[125X [27Xaction := function(g)[127X[104X
+    [4X[25X>[125X [27X    if IsOne(g) then return IdentityMat(2); fi;[127X[104X
+    [4X[25Xgap>[125X [27X    return sx;[127X[104X
+    [4X[25Xgap>[125X [27Xend;;[127X[104X
+    [4X[25Xgap>[125X [27Xmodel := rec(reference := sz,[127X[104X
+    [4X[25X>[125X [27X    generators := List(GeneratorsOfGroup(info.G), action),[127X[104X
+    [4X[25X>[125X [27X    sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),[127X[104X
+    [4X[25X>[125X [27X    neighbors := x -> [x-[1], x, x+[1]],[127X[104X
+    [4X[25X>[125X [27X    block := function(x,y)[127X[104X
+    [4X[25X>[125X [27X        if y = x+[1] then return hop; fi;[127X[104X
+    [4X[25Xgap>[125X [27X        if y = x-[1] then return TransposedMat(hop); fi;[127X[104X
+    [4X[25Xgap>[125X [27X        return 0*sz;[127X[104X
+    [4X[25Xgap>[125X [27X    end);;[127X[104X
+    [4X[25Xgap>[125X [27Xanswer := RSClassifyRealSpace(info, model, 2);;[127X[104X
+    [4X[25Xgap>[125X [27X[answer.status, answer.moduli, answer.coordinates];[127X[104X
+    [4X[28X[ "classified", [ 2 ], [ 1 ] ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YAt  [23XR=2[123X  the  class is [23X1\in\mathbb Z/2[123X. For an editable model and its Python
+  equivalent see [14X1.3-3[114X.[133X
+  
+  [33X[0;0YThe  optional  fourth argument is a record. For example, [10Xrec(maxSites:=1000)[110X
+  caps  the  size  of  the  enumerated  ball.  Defaults  are  [10XmaxSites:=20000[110X,
+  [10XmaxNeighbors:=4096[110X    per    site,    [10XmaxQueries:=1000000[110X    local   blocks,
+  [10XmaxOrbitDimension:=2048[110X  for  an orbit decomposition, and [10XmaxDimension:=4096[110X
+  for  each  reduced  matrix.  [10Xrtol[110X  and  [10Xatol[110X  set  the relative and absolute
+  numerical  thresholds  (defaults  [23X10^{-8}[123X  and  [23X10^{-10}[123X). The option [10Xpython[110X
+  selects  an interpreter with the package's numerical dependencies. In Python
+  the  same  calculation  is  [10Xclassify_real_space(backend,  model,  R=...)[110X.  A
+  successful [10Xresult.label[110X has [10Xmoduli[110X and [10Xcoordinates[110X.[133X
+  
+  
+  [1X8.2 [33X[0;0YFinite Hamiltonians and flat masses[133X[101X
+  
+  [1X8.2-1 RSClassifyHamiltonian[101X
+  
+  [33X[1;0Y[29X[2XRSClassifyHamiltonian[102X( [3XA[103X, [3Xrep[103X, [3XH[103X[, [3Xoptions[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya numerical status record, with coordinates and a group element on
+            success[133X
+  
+  [33X[0;0YClassify  a  finite  self-adjoint  gapped  matrix  [3XH[103X  relative  to  [10Xrep.M[110X in
+  [10XClassification(A)[110X.  Supply  the  twisted  group  Clifford  algebra [3XA[103X and its
+  representation  on  the  same  finite  space as [3XH[103X. The input is one complete
+  matrix and requires no spatial radius.[133X
+  
+  [33X[0;0Y[3Xrep[103X  has the format of a record from [10XHamiltonians(A)[110X. Set [10XM[110X to the reference
+  self-adjoint  involution  [23Xe[123X.  Set  [10XgensCl[110X  to  the  positive-square Clifford
+  matrices in generator order. Set [10XgensG[110X to the list of [10X[U, anti][110X in the order
+  of  [10XGeneratorsOfGroup(UnderlyingGroup(A))[110X, using [10Xanti=0[110X for a unitary action
+  and  [10Xanti=1[110X  for  [23XU\mathsf  K[123X.  All  matrices  have the same size and accept
+  cyclotomic  or real floating-point entries. Both [23Xe[123X and [3XH[103X must obey the group
+  and  Clifford  constraints.  For  a nonorthonormal input basis the numerical
+  reader  seeks a common positive metric for the supplied matrices and reports
+  the basis change in its diagnostics.[133X
+  
+  [33X[0;0YA         successful         answer         has         [10Xstatus="classified"[110X,
+  [10Xclassification=Classification(A)[110X,   a   GAP   [10Xelement[110X   in  that  group  and
+  [10Xcoordinates[110X  in the order of [10XClassificationInfo(A)[110X. The reference itself has
+  zero  class.  Its  negative  gives the class of the reference graded module.
+  Numerical failures return a status without an element or coordinates.[133X
+  
+  [33X[0;0YFor  a  single  orbital  in  class  A,  take  [23Xe=(1)[123X and [23XH=(-2)[123X. The relative
+  coordinate  counts  a single reference flip. The second call illustrates the
+  status for a gapless input.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xinfo0 := BuildSymmetryInfo(rec(template := "point", group := "C1",[127X[104X
+    [4X[25X>[125X [27X    dimension := 0, lift := "spinless", azClass := "A"));;[127X[104X
+    [4X[25Xgap>[125X [27XA0 := TwistedGroupCliffordAlgebra(info0);;[127X[104X
+    [4X[25Xgap>[125X [27Xrep0 := Hamiltonians(A0)[1];;[127X[104X
+    [4X[25Xgap>[125X [27Xrep0.M;[127X[104X
+    [4X[28X[ [ 1 ] ][128X[104X
+    [4X[25Xgap>[125X [27Xanswer := RSClassifyHamiltonian(A0, rep0, [[-2]]);;[127X[104X
+    [4X[25Xgap>[125X [27X[answer.status, ClassificationInfo(A0), answer.coordinates];[127X[104X
+    [4X[28X[ "classified", [ 0 ], [ 1 ] ][128X[104X
+    [4X[25Xgap>[125X [27Xanswer := RSClassifyHamiltonian(A0, rep0, [[0]]);;[127X[104X
+    [4X[25Xgap>[125X [27X[answer.status, IsBound(answer.coordinates)];[127X[104X
+    [4X[28X[ "near_zero", false ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YThe  first  result  is  the  element  [23X+1\in\mathbb  Z[123X.  In the second result
+  [10Xnear_zero[110X means that the spectrum reaches the numerical zero threshold.[133X
+  
+  [33X[0;0YThe  optional record accepts [10Xflat:=true[110X to check [23XH^2=1[123X and use the flat-mass
+  reader.  [10XmaxInputDimension[110X  bounds  the  input  matrix order (default 1024).
+  [10XmaxDimension[110X  bounds  each reduced factor (4096). The near-zero threshold is
+  [10Xmax(atol,rtol*max(1,row_norm))[110X  with  defaults [10Xatol:=1.e-10[110X and [10Xrtol:=1.e-8[110X.
+  [10Xpython[110X  selects  the numerical interpreter. [10XgapEstimate[110X, when returned, is a
+  finite numerical gap estimate. Numerical results have [10Xcertified=false[110X.[133X
+  
+  [1X8.2-2 RSClassifyMass[101X
+  
+  [33X[1;0Y[29X[2XRSClassifyMass[102X( [3XA[103X, [3Xrep[103X, [3Xm[103X[, [3Xoptions[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya record containing the relative class of a finite flat mass[133X
+  
+  [33X[0;0YClassify a finite self-adjoint involution [3Xm[103X relative to a reference [23Xe[123X of the
+  same  size. Supply the twisted group Clifford algebra [3XA[103X and a representation
+  record  [3Xrep[103X,  for  example  an  entry  of [10XHamiltonians(A)[110X. Its field [10XM[110X is [23Xe[123X,
+  itself a self-adjoint involution. Its field [10XgensCl[110X lists the positive-square
+  Clifford  matrices  in  generator  order.  Its field [10XgensG[110X lists pairs [10X[U,0][110X
+  (unitary)     or     [10X[U,1][110X     (antiunitary)     in     the     order     of
+  [10XGeneratorsOfGroup(UnderlyingGroup(A))[110X.  Both  [23Xe[123X and [3Xm[103X must obey the symmetry
+  relations and anticommute with the Clifford matrices.[133X
+  
+  [33X[0;0YThe default GAP backend checks the relations using exact cyclotomic matrices
+  and   raises  a  GAP  error  on  invalid  input.  A  successful  answer  has
+  [10Xstatus="classified"[110X,  the GAP group [10Xclassification[110X, its [10Xelement[110X and the list
+  [10Xcoordinates[110X  in  [10XClassificationInfo(A)[110X  order.  A  modulus  of  0 denotes an
+  integer, 1 a trivial factor and 2 a residue modulo two. [10XflipDimension[110X is the
+  dimension of the exact kernel of [10Xm + rep.M[110X.[133X
+  
+  [33X[0;0YFor one class-A orbital, compare the reference with its negative.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xinfo0 := BuildSymmetryInfo(rec(template := "point", group := "C1",[127X[104X
+    [4X[25X>[125X [27X    dimension := 0, lift := "spinless", azClass := "A"));;[127X[104X
+    [4X[25Xgap>[125X [27XA0 := TwistedGroupCliffordAlgebra(info0);;[127X[104X
+    [4X[25Xgap>[125X [27Xrep0 := Hamiltonians(A0)[1];;[127X[104X
+    [4X[25Xgap>[125X [27XatRef := RSClassifyMass(A0, rep0, rep0.M);;[127X[104X
+    [4X[25Xgap>[125X [27Xflipped := RSClassifyMass(A0, rep0, -rep0.M);;[127X[104X
+    [4X[25Xgap>[125X [27X[atRef.coordinates, flipped.coordinates, flipped.flipDimension];[127X[104X
+    [4X[28X[ [ 0 ], [ 1 ], 1 ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YThe  first  mass  agrees  with  the  reference.  The second flips its single
+  orbital, so the relative class is the positive generator.[133X
+  
+  [33X[0;0YThe  optional  record  [10Xrec(backend:="python")[110X  selects  numerical checks for
+  floating-point input. [10Xrtol[110X and [10Xatol[110X set the relative and absolute tolerances
+  (defaults  [23X10^{-8}[123X  and  [23X10^{-10}[123X).  [10XmaxInputDimension[110X caps the input matrix
+  order  (default  1024),  [10XmaxDimension[110X  caps the order of each reduced matrix
+  (4096),   and  [10Xpython[110X  selects  an  interpreter.  This  backend  checks  the
+  involution  numerically  and  uses  the  full  comparison  window  with  the
+  reference   for   a   two-torsion   coordinate.   Numerical   results   have
+  [10Xcertified=false[110X.  On  failure  check  [10Xstatus[110X  and  the  available  [10Xreason[110X or
+  [10Xdiagnostics[110X.[133X
+  
+  
+  [1X8.3 [33X[0;0YExact data for the classification coordinates[133X[101X
+  
+  [1X8.3-1 RSClassificationData[101X
+  
+  [33X[1;0Y[29X[2XRSClassificationData[102X( [3XA[103X ) [32X attribute[133X
+  [6XReturns:[106X  [33X[0;10Ya  cached  record  of  exact data indexed by graded-simple algebra
+            factors[133X
+  
+  [33X[0;0YCall  this  attribute to inspect the algebra data used by the classification
+  functions.  Its  argument is a twisted group Clifford algebra whose retained
+  Clifford generators have square [23X+1[123X. Each list has one entry for every factor
+  of   [10XZ2WedderburnDecomposition(A)[110X,   including   the  factors  with  trivial
+  classification.[133X
+  
+  [33X[0;0Y[10Xmoduli[110X equals [10XClassificationInfo(A)[110X. [10XrealDimensions[110X gives the real dimension
+  of  each  standard  column  module  and  [10XmoduleDivisionDimensions[110X  the  real
+  dimension  of  its graded division algebra. [10XmoduleProjections[110X are orthogonal
+  algebra  idempotents  summing  to the identity. For an integer factor [10Xprobes[110X
+  contains  the  lift  of  its  standard  grading. For a two-torsion factor it
+  contains   the  component  identity.  [10XmoduleParityPairs[110X  flags  the  integer
+  factors, whose standard grading and its reverse give opposite classes.[133X
+  
+  [33X[0;0YInspect  the  classification  factor  and  its  standard column module for a
+  zero-dimensional system in class A.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xinfo0 := BuildSymmetryInfo(rec(template := "point", group := "C1",[127X[104X
+    [4X[25X>[125X [27X    dimension := 0, lift := "spinless", azClass := "A"));;[127X[104X
+    [4X[25Xgap>[125X [27XA0 := TwistedGroupCliffordAlgebra(info0);;[127X[104X
+    [4X[25Xgap>[125X [27Xdata := RSClassificationData(A0);;[127X[104X
+    [4X[25Xgap>[125X [27X[data.moduli, data.realDimensions, data.moduleDivisionDimensions];[127X[104X
+    [4X[28X[ [ 0 ], [ 2 ], [ 2 ] ][128X[104X
+    [4X[25Xgap>[125X [27XSum(data.moduleProjections) = One(A0);[127X[104X
+    [4X[28Xtrue[128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YThere is one integer coordinate. A standard column is one complex orbital of
+  real dimension two, and the single projection is the identity.[133X
+  

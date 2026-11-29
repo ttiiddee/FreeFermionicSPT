@@ -1,0 +1,274 @@
+  
+  [1X5 [33X[0;0YAnomaly-pattern data[133X[101X
+  
+  [33X[0;0YOpen the anomaly-pattern data viewer ([7X../data/anomaly_patterns_data.html[107X) in
+  a  browser. The complete JSON is embedded in the page, so viewing, searching
+  and  downloading  require  no  server  or  network access. The adjacent JSON
+  contains  the same records. Importing a JSON file changes the displayed data
+  for that browser session only.[133X
+  
+  [33X[0;0YWhen  hosted over HTTP(S), the page reads the adjacent JSON without caching;
+  if that read fails it explicitly labels the bundled fallback snapshot. After
+  adding  results  through  GAP,  refresh  the  offline  snapshot  with [10Xpython
+  tools/update_anomaly_viewer.py[110X.  This  standard-library  utility  embeds the
+  current JSON without changing any classification values.[133X
+  
+  
+  [1X5.1 [33X[0;0YGroup names in the viewer[133X[101X
+  
+  [33X[0;0YOrdinary point-group labels show both Schoenflies and Hermann-Mauguin names,
+  for  example  [10XC4v  /  4mm[110X.  Search  and  the  group selector recognize both.
+  Historical  names  such  as  [10XS2[110X  and  [10XC1v[110X remain searchable; their displayed
+  standard  names are [10XCi / -1[110X and [10XCs / m[110X. These display names do not alter the
+  JSON input, its geometry family, or any classification result.[133X
+  
+  [33X[0;0YMagnetic   labels   retain   the   full  primed  Hermann-Mauguin  symbol.  A
+  spatial-parent  label  alone  does  not  specify  magnetic symmetry. When an
+  imported  spin-group  record  supplies  parent  names,  they are labelled as
+  spatial-parent  information;  the  full  spin-group  ID  remains  the  input
+  identifier.[133X
+  
+  
+  [1X5.2 [33X[0;0YViewing a boundary pattern[133X[101X
+  
+  [33X[0;0YSelect the physical bulk dimension (1D, 2D or 3D), then a symmetry input and
+  an  [22XX_i[122X.  The  picture and subgroup table stay synchronized. Green marks the
+  selected representative; unmarked points are not asserted to be gapless. The
+  group  selector keeps different dimensions and labelled embeddings separate,
+  even when their printed point-group names agree.[133X
+  
+  [33X[0;0YIn  1D  the  picture  shows  the  two  boundary endpoints and highlights the
+  selected  orbit.  In  2D  it shows the complete circular point orbit, mirror
+  endpoint   orbit(s),   or  full  circle.  Gray  endpoints  and  circles  are
+  orientation  guides.  Where  a point representative is equivalent to a whole
+  boundary  under  maps  in  both  directions,  the  description  states  that
+  equivalence;  it  does  not  draw  an  extra  region or assign a new pattern
+  number.  The  geometric  labels  and  the  subgroups  attached  to  them are
+  described in [2XAnomalyPatternData[102X ([14X4.2-5[114X).[133X
+  
+  [33X[0;0YIn  3D  the  picture  uses  the  full boundary sphere. Back-facing parts are
+  faded;  gray  great  circles only guide orientation. The left/right controls
+  rotate the sphere, up/down tilt it, and [10XReset[110X restores its initial view. All
+  twelve  bundled  three-dimensional geometry families are supported. Diagrams
+  use the standard template coordinates and do not apply [10Xgeometry.frame[110X to the
+  view.[133X
+  
+  [33X[0;0YThe  generator  list  explains a small generating set of the spatial action.
+  Axes and mirrors are faint by default. Hovering over or focusing a generator
+  highlights  only  its  corresponding  annotation;  tapping  a generator also
+  focuses  it.  Leaving  the list restores the faint view once no generator is
+  focused.  Blue  axes  carry  [22XC_n[122X  rotation labels; amber lines or disks mark
+  actual   mirror   symmetries,   and   [10Xi[110X   marks   an   inversion  centre.  A
+  rotation-reflection  [22XS_n[122X is labelled on its axis and explained as a combined
+  operation;  its  reflection  factor  is  not  drawn as an independent mirror
+  symmetry.  The  short legend identifies the directions and operations in the
+  displayed  canonical  frame.  Internal,  spin  and antiunitary parts are not
+  represented by these spatial labels, including for magnetic-group inputs.[133X
+  
+  [33X[0;0YWhile  a  generator  is highlighted, a magenta point [22Xp[122X and an open marker [22Xgp[122X
+  show,  where  available, one actual point of the selected representative and
+  its   image   under  the  named  generator.  Their  dashed  arrow  indicates
+  correspondence,  not  an  edge of the pattern or a continuous boundary path.
+  Empty  regions  and full-circle or full-sphere representatives have no added
+  example  points.  The  existing  view  buttons turn the annotations with the
+  picture and reset the highlight. No transformation animation is used.[133X
+  
+  
+  [1X5.3 [33X[0;0YInput coverage[133X[101X
+  
+  [33X[0;0YThe retained three-dimensional table consists of:[133X
+  
+  [30X    [33X[0;6Y640 ordinary point-group inputs: all 32 crystallographic point groups,
+        both  spin conventions, and all ten Altland–Zirnbauer classes. Pairing
+        is trivial where applicable.[133X
+  
+  [30X    [33X[0;6YSix  additional  class-D superconductors: S2, S4 and S6, each spinless
+        and   spinful,  with  the  nontrivial  sign  pairing.  Their  physical
+        characters  are reconstructed as theta(g) = det R(g), independently of
+        element enumeration.[133X
+  
+  [30X    [33X[0;6Y488  magnetic inputs: all 122 magnetic point groups, each spinless and
+        spinful,  with  a charge-conserving TI input and a trivial-pairing BdG
+        TSC  input.  Magnetic  antiunitarity  is retained; no independent time
+        reversal  is  added.  The  122-group  catalog includes ordinary type-I
+        groups.  These  records remain separate from the tenfold table because
+        they specify a different input family.[133X
+  
+  [33X[0;0YThese  1,134  previously calculated inputs have bulk dimension 3. The native
+  low-dimensional addition uses the same base input convention:[133X
+  
+  [30X    [33X[0;6Y1D:  2  ordinary  groups  times  2  lifts  times 10 AZ classes, plus 5
+        magnetic groups times 2 lifts times TI/TSC, giving 60 inputs.[133X
+  
+  [30X    [33X[0;6Y2D:  10  ordinary  groups  times  2 lifts times 10 AZ classes, plus 31
+        magnetic groups times 2 lifts times TI/TSC, giving 324 inputs.[133X
+  
+  [33X[0;0YThus  the  combined data has 1,518 inputs. Ordinary low-dimensional pairings
+  are  trivial  where  present;  magnetic  TSC  uses  trivial pairing with the
+  original  antiunitarity. The six historical 3D sign-pairing examples are not
+  mechanically extended to unrelated low-dimensional groups. Spinful means the
+  spin-1/2  electron  lift,  not  a separately enumerated spin magnetic group.
+  Finite   spin   catalog   embeddings   remain   available   for   individual
+  [10XAnomalyPatternData[110X  calls  and  import,  but are not included in this native
+  catalog batch.[133X
+  
+  
+  [1X5.4 [33X[0;0YReproducing a low-dimensional calculation[133X[101X
+  
+  [33X[0;0YUse  these  functions to reproduce a catalog entry or to write a fresh table
+  for          the         viewer.         The         C4v/AII         example
+  ([7X../examples/anomaly_patterns/calculate_low_dimensional_anomaly_patterns.g[107X)
+  shows the complete single-input calculation.[133X
+  
+  [1X5.4-1 LowDimensionalAnomalyInputs[101X
+  
+  [33X[1;0Y[29X[2XLowDimensionalAnomalyInputs[102X( [3Xdimension[103X[, [3Xkind[103X] ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya list of symmetry-input records[133X
+  
+  [33X[0;0YList  the  native  catalog inputs in physical dimension 1 or 2. The optional
+  [3Xkind[103X  is  [10X"point"[110X for ordinary groups, [10X"magnetic-point"[110X for magnetic groups,
+  or  [10X"all"[110X  (default)  for  both. Each job contains the template [10Xinput[110X, group
+  name [10XGcry[110X, electron lift ([10Xspin[110X is 0 for spinless and 1 for spin-half), and a
+  unique  [10Xid[110X.  Select  an  ordinary job by [10XazClass[110X or a magnetic job by [10Xsystem[110X
+  ([10X"TI"[110X or [10X"TSC"[110X).[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xjobs := LowDimensionalAnomalyInputs(2, "point");;[127X[104X
+    [4X[25Xgap>[125X [27XLength(jobs);[127X[104X
+    [4X[28X200[128X[104X
+    [4X[25Xgap>[125X [27Xjob := First(jobs, j -> j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;[127X[104X
+    [4X[25Xgap>[125X [27Xjob.id;[127X[104X
+    [4X[28X"point-2d-C4v-spinful-AII"[128X[104X
+  [4X[32X[104X
+  
+  [1X5.4-2 CalculateLowDimensionalAnomalyInput[101X
+  
+  [33X[1;0Y[29X[2XCalculateLowDimensionalAnomalyInput[102X( [3Xjob[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya result record suitable for the data viewer[133X
+  
+  [33X[0;0YSupply  one  job  from [2XLowDimensionalAnomalyInputs[102X ([14X5.4-1[114X). GAP computes the
+  bulk  classification and the pattern subgroups from the symmetry template in
+  [10Xjob.input[110X.  Read  [10Xclassification[110X for the bulk coordinate moduli. Each record
+  in  [10Xanomalypatterns[110X  names  a  region  and carries [10Xcomputed[110X. If true, [10XKGroup[110X
+  contains  subgroup  generators  in  the  bulk  coordinates.  If  false,  any
+  available  bounds  are  in  [10XlowerBound[110X and [10XupperBound[110X. [10Xcomplete[110X is true when
+  every region has a computed subgroup.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xjobs := LowDimensionalAnomalyInputs(2, "point");;[127X[104X
+    [4X[25Xgap>[125X [27Xjob := First(jobs, j -> j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;[127X[104X
+    [4X[25Xgap>[125X [27Xrow := CalculateLowDimensionalAnomalyInput(job);;[127X[104X
+    [4X[25Xgap>[125X [27X[ row.complete, List(row.anomalypatterns, p -> p.name) ];[127X[104X
+    [4X[28X[ true, [ "X0", "X1", "X2", "X3", "X4", "X5" ] ][128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YAll   six   listed   regions   have   a   computed  subgroup.  For  example,
+  [10Xrow.anomalypatterns[1].KGroup[110X  contains  its  generators  for  [10XX0[110X, the empty
+  region.[133X
+  
+  [1X5.4-3 CalculateLowDimensionalAnomalyCatalog[101X
+  
+  [33X[1;0Y[29X[2XCalculateLowDimensionalAnomalyCatalog[102X( [3Xd[103X, [3Xkind[103X, [3Xdirectory[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ythe number of exported inputs[133X
+  
+  [33X[0;0YCalculate  every catalog input in dimension [3Xd[103X (1 or 2) for the selected [3Xkind[103X
+  ([10X"point"[110X, [10X"magnetic-point"[110X or [10X"all"[110X). Supply an existing directory as a path
+  string  or a GAP directory object. The function writes one file named [10Xjob.id[110X
+  followed by [10X.json[110X per input, replacing existing files of the same name.[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4Xdir := DirectoryTemporary();;[104X
+    [4Xn := CalculateLowDimensionalAnomalyCatalog(1, "magnetic-point", dir);;[104X
+  [4X[32X[104X
+  
+  [33X[0;0YHere  [10Xn[110X  is  20.  GAP reports one line per exported input and writes 20 JSON
+  files  in  [10Xdir[110X.  To  retain  the files, pass a directory you created for the
+  results.[133X
+  
+  [1X5.4-4 LowDimensionalAnomalyJSON[101X
+  
+  [33X[1;0Y[29X[2XLowDimensionalAnomalyJSON[102X( [3Xvalue[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ya JSON string[133X
+  
+  [33X[0;0YSerialize  a  result record from [2XCalculateLowDimensionalAnomalyInput[102X ([14X5.4-2[114X)
+  or  a  list  of  such  records.  Classification coordinates remain integers.
+  Nonintegral  exact  geometry  values  are  encoded as strings containing GAP
+  expressions.[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27Xjob := LowDimensionalAnomalyInputs(1, "point")[1];;[127X[104X
+    [4X[25Xgap>[125X [27Xrow := CalculateLowDimensionalAnomalyInput(job);;[127X[104X
+    [4X[25Xgap>[125X [27Xtext := LowDimensionalAnomalyJSON(row);;[127X[104X
+    [4X[25Xgap>[125X [27XIsString(text);[127X[104X
+    [4X[28Xtrue[128X[104X
+  [4X[32X[104X
+  
+  [33X[0;0YWrite  the  string  with  [10XFileString("my-anomaly-result.json",  text)[110X,  then
+  import the file in the viewer.[133X
+  
+  
+  [1X5.5 [33X[0;0YReading the results[133X[101X
+  
+  [33X[0;0YEach row has the bulk classification and the subgroups K_X in that same bulk
+  coordinate  basis.  In  [10Xclassification[110X, 0 denotes an integer coordinate, 2 a
+  Z/2  coordinate,  and  1 a trivial coordinate. Trivial coordinates remain in
+  every generator vector even when the displayed abstract group omits them.[133X
+  
+  [33X[0;0YWhere  one  diagonal  sign  change  accounts  for  all patterns of an input,
+  [10XlegacyCoordinateSigns[110X   records   the  transformation  from  the  old  saved
+  coordinates  to  this calculation's coordinates. The viewer shows a note for
+  these  inputs.  A  change  of  coordinate generators is distinguished from a
+  change of subgroup rank.[133X
+  
+  [33X[0;0YThe  coordinates  refer  to  the  graded  WA  generators  selected  in  that
+  calculation.   Independent  WA  evaluations  can  select  different  integer
+  generator signs, as the comparison demonstrates. When comparing a separately
+  constructed  Hamiltonian with a saved row, identify its graded-module basis;
+  the   list   of   abstract  coordinate  moduli  alone  does  not  make  that
+  identification.[133X
+  
+  [33X[0;0YThe  spinful  D3d  class-CII  row has a substantive correction at X9. In the
+  bulk  coordinates (Z/2)^3, the old subgroup generated by (0,0,1) and (1,1,0)
+  is  replaced  by the subgroup generated by (1,1,1). The two edge differences
+  can  only  be  adjusted  diagonally; the old generators both have difference
+  (0,1),  which  cannot be cancelled. An exact test of all eight bulk elements
+  confirms this subgroup; the current dataset uses the corrected result.[133X
+  
+  [33X[0;0Y[10XKGroup:  [][110X  with  [10Xcomputed:  true[110X is the zero subgroup. A missing [10XKGroup[110X or
+  [10Xcomputed:  false[110X  denotes  an unresolved calculation, never zero. The viewer
+  displays  any  supplied  lower and upper bounds for unresolved patterns. The
+  [10Xcomplete[110X flag applies to the full input; each pattern has its own flag.[133X
+  
+  [33X[0;0YThe  current  Sn  catalog  has X0–X6 (seven representatives); Dnh, Td and Oh
+  have  X0–X29  (30  representatives).  The  empty pattern X0 is included. Old
+  saved  six-/27-pattern  indices must not be used with this dataset. Ordinary
+  inputs  retain their original point-group-family conventions, including C1v.
+  Magnetic  inputs  identify the geometry from their actual real-space action;
+  [10Xgeometry[110X records the resulting family and coordinate frame.[133X
+  
+  [33X[0;0Y[10Xcovers[110X  stores  geometric arrows [10X[lower, upper][110X; each must satisfy K_upper ⊆
+  K_lower.  This  containment  is  interpreted  in  the  ambient  bulk  group,
+  including its torsion relations.[133X
+  
+  
+  [1X5.6 [33X[0;0YData and provenance[133X[101X
+  
+  [33X[0;0YThe  JSON  keeps  the original list-of-records format and fields [10XGcry[110X, [10Xspin[110X,
+  [10Xtenfold[110X,  [10XthetaValues[110X,  [10Xclassification[110X and [10Xanomalypatterns[110X where applicable.
+  Additional  fields  identify  the  input  family,  physical input, geometry,
+  completion,  calculation  time  and source. Magnetic inputs do not receive a
+  fictitious  tenfold  tuple:  their  antiunitary  operations  can also act in
+  space.[133X
+  
+  [33X[0;0YAll   records  are  obtained  by  the  GAP  [10XAnomalyPatternData[110X  calculation,
+  including    its    closure,    sphere   and   boundary-gap   methods.   The
+  seven-/30-representative  data are not inferred by relabelling earlier saved
+  subgroups.[133X
+  
+  [33X[0;0YThe  legacy  [10XthetaValues[110X  array  uses  conjugacy-class  representatives from
+  [10XCharacterTable(Gcry)[110X,  not  [10XElements(Gcry)[110X.  This convention is retained for
+  compatibility  with  the  package's  tenfold  exporter. Trivial pairings are
+  reconstructed  as  the  constant  character;  the  six sign pairings use the
+  determinant.  The  identity  and  multiplication  law  are  verified  before
+  classification; separate element-bound values provide reproducible input.[133X
+  

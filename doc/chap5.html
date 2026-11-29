@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<title>GAP (freefermionicSPT) - Chapter 5: Anomaly-pattern data</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap5"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chap5.html">5</a>  <a href="chap6.html">6</a>  <a href="chap7.html">7</a>  <a href="chap8.html">8</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap4.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap6.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap5_mj.html">[MathJax on]</a></p>
+<p><a id="X7B4D25ED8756BCA7" name="X7B4D25ED8756BCA7"></a></p>
+<div class="ChapSects"><a href="chap5.html#X7B4D25ED8756BCA7">5 <span class="Heading">Anomaly-pattern data</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap5.html#X876878AB7FA1C571">5.1 <span class="Heading">Group names in the viewer</span></a>
+</span>
+</div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap5.html#X8573FE9378262E46">5.2 <span class="Heading">Viewing a boundary pattern</span></a>
+</span>
+</div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap5.html#X7A16A672834B7B6A">5.3 <span class="Heading">Input coverage</span></a>
+</span>
+</div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap5.html#X7A26684B797F9725">5.4 <span class="Heading">Reproducing a low-dimensional calculation</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap5.html#X80237A1378FA2391">5.4-1 LowDimensionalAnomalyInputs</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap5.html#X84D928E47904E4FF">5.4-2 CalculateLowDimensionalAnomalyInput</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap5.html#X78D0F05B832D3BDD">5.4-3 CalculateLowDimensionalAnomalyCatalog</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap5.html#X8769CF337BD15E24">5.4-4 LowDimensionalAnomalyJSON</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap5.html#X7AF059F38438B046">5.5 <span class="Heading">Reading the results</span></a>
+</span>
+</div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap5.html#X868ED4C4863EBCF7">5.6 <span class="Heading">Data and provenance</span></a>
+</span>
+</div>
+</div>
+
+<h3>5 <span class="Heading">Anomaly-pattern data</span></h3>
+
+<p>Open the <span class="URL"><a href="../data/anomaly_patterns_data.html">anomaly-pattern data viewer</a></span> in a browser. The complete JSON is embedded in the page, so viewing, searching and downloading require no server or network access. The adjacent JSON contains the same records. Importing a JSON file changes the displayed data for that browser session only.</p>
+
+<p>When hosted over HTTP(S), the page reads the adjacent JSON without caching; if that read fails it explicitly labels the bundled fallback snapshot. After adding results through GAP, refresh the offline snapshot with <code class="code">python tools/update_anomaly_viewer.py</code>. This standard-library utility embeds the current JSON without changing any classification values.</p>
+
+<p><a id="X876878AB7FA1C571" name="X876878AB7FA1C571"></a></p>
+
+<h4>5.1 <span class="Heading">Group names in the viewer</span></h4>
+
+<p>Ordinary point-group labels show both Schoenflies and Hermann-Mauguin names, for example <code class="code">C4v / 4mm</code>. Search and the group selector recognize both. Historical names such as <code class="code">S2</code> and <code class="code">C1v</code> remain searchable; their displayed standard names are <code class="code">Ci / -1</code> and <code class="code">Cs / m</code>. These display names do not alter the JSON input, its geometry family, or any classification result.</p>
+
+<p>Magnetic labels retain the full primed Hermann-Mauguin symbol. A spatial-parent label alone does not specify magnetic symmetry. When an imported spin-group record supplies parent names, they are labelled as spatial-parent information; the full spin-group ID remains the input identifier.</p>
+
+<p><a id="X8573FE9378262E46" name="X8573FE9378262E46"></a></p>
+
+<h4>5.2 <span class="Heading">Viewing a boundary pattern</span></h4>
+
+<p>Select the physical bulk dimension (1D, 2D or 3D), then a symmetry input and an <span class="SimpleMath">X_i</span>. The picture and subgroup table stay synchronized. Green marks the selected representative; unmarked points are not asserted to be gapless. The group selector keeps different dimensions and labelled embeddings separate, even when their printed point-group names agree.</p>
+
+<p>In 1D the picture shows the two boundary endpoints and highlights the selected orbit. In 2D it shows the complete circular point orbit, mirror endpoint orbit(s), or full circle. Gray endpoints and circles are orientation guides. Where a point representative is equivalent to a whole boundary under maps in both directions, the description states that equivalence; it does not draw an extra region or assign a new pattern number. The geometric labels and the subgroups attached to them are described in <code class="func">AnomalyPatternData</code> (<a href="chap4.html#X785EFF648280F457"><span class="RefLink">4.2-5</span></a>).</p>
+
+<p>In 3D the picture uses the full boundary sphere. Back-facing parts are faded; gray great circles only guide orientation. The left/right controls rotate the sphere, up/down tilt it, and <code class="code">Reset</code> restores its initial view. All twelve bundled three-dimensional geometry families are supported. Diagrams use the standard template coordinates and do not apply <code class="code">geometry.frame</code> to the view.</p>
+
+<p>The generator list explains a small generating set of the spatial action. Axes and mirrors are faint by default. Hovering over or focusing a generator highlights only its corresponding annotation; tapping a generator also focuses it. Leaving the list restores the faint view once no generator is focused. Blue axes carry <span class="SimpleMath">C_n</span> rotation labels; amber lines or disks mark actual mirror symmetries, and <code class="code">i</code> marks an inversion centre. A rotation-reflection <span class="SimpleMath">S_n</span> is labelled on its axis and explained as a combined operation; its reflection factor is not drawn as an independent mirror symmetry. The short legend identifies the directions and operations in the displayed canonical frame. Internal, spin and antiunitary parts are not represented by these spatial labels, including for magnetic-group inputs.</p>
+
+<p>While a generator is highlighted, a magenta point <span class="SimpleMath">p</span> and an open marker <span class="SimpleMath">gp</span> show, where available, one actual point of the selected representative and its image under the named generator. Their dashed arrow indicates correspondence, not an edge of the pattern or a continuous boundary path. Empty regions and full-circle or full-sphere representatives have no added example points. The existing view buttons turn the annotations with the picture and reset the highlight. No transformation animation is used.</p>
+
+<p><a id="X7A16A672834B7B6A" name="X7A16A672834B7B6A"></a></p>
+
+<h4>5.3 <span class="Heading">Input coverage</span></h4>
+
+<p>The retained three-dimensional table consists of:</p>
+
+
+<ul>
+<li><p>640 ordinary point-group inputs: all 32 crystallographic point groups, both spin conventions, and all ten Altland–Zirnbauer classes. Pairing is trivial where applicable.</p>
+
+</li>
+<li><p>Six additional class-D superconductors: S2, S4 and S6, each spinless and spinful, with the nontrivial sign pairing. Their physical characters are reconstructed as theta(g) = det R(g), independently of element enumeration.</p>
+
+</li>
+<li><p>488 magnetic inputs: all 122 magnetic point groups, each spinless and spinful, with a charge-conserving TI input and a trivial-pairing BdG TSC input. Magnetic antiunitarity is retained; no independent time reversal is added. The 122-group catalog includes ordinary type-I groups. These records remain separate from the tenfold table because they specify a different input family.</p>
+
+</li>
+</ul>
+<p>These 1,134 previously calculated inputs have bulk dimension 3. The native low-dimensional addition uses the same base input convention:</p>
+
+
+<ul>
+<li><p>1D: 2 ordinary groups times 2 lifts times 10 AZ classes, plus 5 magnetic groups times 2 lifts times TI/TSC, giving 60 inputs.</p>
+
+</li>
+<li><p>2D: 10 ordinary groups times 2 lifts times 10 AZ classes, plus 31 magnetic groups times 2 lifts times TI/TSC, giving 324 inputs.</p>
+
+</li>
+</ul>
+<p>Thus the combined data has 1,518 inputs. Ordinary low-dimensional pairings are trivial where present; magnetic TSC uses trivial pairing with the original antiunitarity. The six historical 3D sign-pairing examples are not mechanically extended to unrelated low-dimensional groups. Spinful means the spin-1/2 electron lift, not a separately enumerated spin magnetic group. Finite spin catalog embeddings remain available for individual <code class="code">AnomalyPatternData</code> calls and import, but are not included in this native catalog batch.</p>
+
+<p><a id="X7A26684B797F9725" name="X7A26684B797F9725"></a></p>
+
+<h4>5.4 <span class="Heading">Reproducing a low-dimensional calculation</span></h4>
+
+<p>Use these functions to reproduce a catalog entry or to write a fresh table for the viewer. The <span class="URL"><a href="../examples/anomaly_patterns/calculate_low_dimensional_anomaly_patterns.g">C4v/AII example</a></span> shows the complete single-input calculation.</p>
+
+<p><a id="X80237A1378FA2391" name="X80237A1378FA2391"></a></p>
+
+<h5>5.4-1 LowDimensionalAnomalyInputs</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; LowDimensionalAnomalyInputs</code>( <var class="Arg">dimension</var>[, <var class="Arg">kind</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a list of symmetry-input records</p>
+
+<p>List the native catalog inputs in physical dimension 1 or 2. The optional <var class="Arg">kind</var> is <code class="code">"point"</code> for ordinary groups, <code class="code">"magnetic-point"</code> for magnetic groups, or <code class="code">"all"</code> (default) for both. Each job contains the template <code class="code">input</code>, group name <code class="code">Gcry</code>, electron lift (<code class="code">spin</code> is 0 for spinless and 1 for spin-half), and a unique <code class="code">id</code>. Select an ordinary job by <code class="code">azClass</code> or a magnetic job by <code class="code">system</code> (<code class="code">"TI"</code> or <code class="code">"TSC"</code>).</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">jobs := LowDimensionalAnomalyInputs(2, "point");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">Length(jobs);</span>
+200
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">job := First(jobs, j -&gt; j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">job.id;</span>
+"point-2d-C4v-spinful-AII"
+</pre></div>
+
+<p><a id="X84D928E47904E4FF" name="X84D928E47904E4FF"></a></p>
+
+<h5>5.4-2 CalculateLowDimensionalAnomalyInput</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; CalculateLowDimensionalAnomalyInput</code>( <var class="Arg">job</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a result record suitable for the data viewer</p>
+
+<p>Supply one job from <code class="func">LowDimensionalAnomalyInputs</code> (<a href="chap5.html#X80237A1378FA2391"><span class="RefLink">5.4-1</span></a>). GAP computes the bulk classification and the pattern subgroups from the symmetry template in <code class="code">job.input</code>. Read <code class="code">classification</code> for the bulk coordinate moduli. Each record in <code class="code">anomalypatterns</code> names a region and carries <code class="code">computed</code>. If true, <code class="code">KGroup</code> contains subgroup generators in the bulk coordinates. If false, any available bounds are in <code class="code">lowerBound</code> and <code class="code">upperBound</code>. <code class="code">complete</code> is true when every region has a computed subgroup.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">jobs := LowDimensionalAnomalyInputs(2, "point");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">job := First(jobs, j -&gt; j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">row := CalculateLowDimensionalAnomalyInput(job);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[ row.complete, List(row.anomalypatterns, p -&gt; p.name) ];</span>
+[ true, [ "X0", "X1", "X2", "X3", "X4", "X5" ] ]
+</pre></div>
+
+<p>All six listed regions have a computed subgroup. For example, <code class="code">row.anomalypatterns[1].KGroup</code> contains its generators for <code class="code">X0</code>, the empty region.</p>
+
+<p><a id="X78D0F05B832D3BDD" name="X78D0F05B832D3BDD"></a></p>
+
+<h5>5.4-3 CalculateLowDimensionalAnomalyCatalog</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; CalculateLowDimensionalAnomalyCatalog</code>( <var class="Arg">d</var>, <var class="Arg">kind</var>, <var class="Arg">directory</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: the number of exported inputs</p>
+
+<p>Calculate every catalog input in dimension <var class="Arg">d</var> (1 or 2) for the selected <var class="Arg">kind</var> (<code class="code">"point"</code>, <code class="code">"magnetic-point"</code> or <code class="code">"all"</code>). Supply an existing directory as a path string or a GAP directory object. The function writes one file named <code class="code">job.id</code> followed by <code class="code">.json</code> per input, replacing existing files of the same name.</p>
+
+
+<div class="example"><pre>
+dir := DirectoryTemporary();;
+n := CalculateLowDimensionalAnomalyCatalog(1, "magnetic-point", dir);;
+</pre></div>
+
+<p>Here <code class="code">n</code> is 20. GAP reports one line per exported input and writes 20 JSON files in <code class="code">dir</code>. To retain the files, pass a directory you created for the results.</p>
+
+<p><a id="X8769CF337BD15E24" name="X8769CF337BD15E24"></a></p>
+
+<h5>5.4-4 LowDimensionalAnomalyJSON</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; LowDimensionalAnomalyJSON</code>( <var class="Arg">value</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a JSON string</p>
+
+<p>Serialize a result record from <code class="func">CalculateLowDimensionalAnomalyInput</code> (<a href="chap5.html#X84D928E47904E4FF"><span class="RefLink">5.4-2</span></a>) or a list of such records. Classification coordinates remain integers. Nonintegral exact geometry values are encoded as strings containing GAP expressions.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">job := LowDimensionalAnomalyInputs(1, "point")[1];;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">row := CalculateLowDimensionalAnomalyInput(job);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">text := LowDimensionalAnomalyJSON(row);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">IsString(text);</span>
+true
+</pre></div>
+
+<p>Write the string with <code class="code">FileString("my-anomaly-result.json", text)</code>, then import the file in the viewer.</p>
+
+<p><a id="X7AF059F38438B046" name="X7AF059F38438B046"></a></p>
+
+<h4>5.5 <span class="Heading">Reading the results</span></h4>
+
+<p>Each row has the bulk classification and the subgroups K_X in that same bulk coordinate basis. In <code class="code">classification</code>, 0 denotes an integer coordinate, 2 a Z/2 coordinate, and 1 a trivial coordinate. Trivial coordinates remain in every generator vector even when the displayed abstract group omits them.</p>
+
+<p>Where one diagonal sign change accounts for all patterns of an input, <code class="code">legacyCoordinateSigns</code> records the transformation from the old saved coordinates to this calculation's coordinates. The viewer shows a note for these inputs. A change of coordinate generators is distinguished from a change of subgroup rank.</p>
+
+<p>The coordinates refer to the graded WA generators selected in that calculation. Independent WA evaluations can select different integer generator signs, as the comparison demonstrates. When comparing a separately constructed Hamiltonian with a saved row, identify its graded-module basis; the list of abstract coordinate moduli alone does not make that identification.</p>
+
+<p>The spinful D3d class-CII row has a substantive correction at X9. In the bulk coordinates (Z/2)^3, the old subgroup generated by (0,0,1) and (1,1,0) is replaced by the subgroup generated by (1,1,1). The two edge differences can only be adjusted diagonally; the old generators both have difference (0,1), which cannot be cancelled. An exact test of all eight bulk elements confirms this subgroup; the current dataset uses the corrected result.</p>
+
+<p><code class="code">KGroup: []</code> with <code class="code">computed: true</code> is the zero subgroup. A missing <code class="code">KGroup</code> or <code class="code">computed: false</code> denotes an unresolved calculation, never zero. The viewer displays any supplied lower and upper bounds for unresolved patterns. The <code class="code">complete</code> flag applies to the full input; each pattern has its own flag.</p>
+
+<p>The current Sn catalog has X0–X6 (seven representatives); Dnh, Td and Oh have X0–X29 (30 representatives). The empty pattern X0 is included. Old saved six-/27-pattern indices must not be used with this dataset. Ordinary inputs retain their original point-group-family conventions, including C1v. Magnetic inputs identify the geometry from their actual real-space action; <code class="code">geometry</code> records the resulting family and coordinate frame.</p>
+
+<p><code class="code">covers</code> stores geometric arrows <code class="code">[lower, upper]</code>; each must satisfy K_upper ⊆ K_lower. This containment is interpreted in the ambient bulk group, including its torsion relations.</p>
+
+<p><a id="X868ED4C4863EBCF7" name="X868ED4C4863EBCF7"></a></p>
+
+<h4>5.6 <span class="Heading">Data and provenance</span></h4>
+
+<p>The JSON keeps the original list-of-records format and fields <code class="code">Gcry</code>, <code class="code">spin</code>, <code class="code">tenfold</code>, <code class="code">thetaValues</code>, <code class="code">classification</code> and <code class="code">anomalypatterns</code> where applicable. Additional fields identify the input family, physical input, geometry, completion, calculation time and source. Magnetic inputs do not receive a fictitious tenfold tuple: their antiunitary operations can also act in space.</p>
+
+<p>All records are obtained by the GAP <code class="code">AnomalyPatternData</code> calculation, including its closure, sphere and boundary-gap methods. The seven-/30-representative data are not inferred by relabelling earlier saved subgroups.</p>
+
+<p>The legacy <code class="code">thetaValues</code> array uses conjugacy-class representatives from <code class="code">CharacterTable(Gcry)</code>, not <code class="code">Elements(Gcry)</code>. This convention is retained for compatibility with the package's tenfold exporter. Trivial pairings are reconstructed as the constant character; the six sign pairings use the determinant. The identity and multiplication law are verified before classification; separate element-bound values provide reproducible input.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap4.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap6.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chap5.html">5</a>  <a href="chap6.html">6</a>  <a href="chap7.html">7</a>  <a href="chap8.html">8</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>

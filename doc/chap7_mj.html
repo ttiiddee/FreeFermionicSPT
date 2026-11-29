@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<script type="text/javascript"
+  src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+</script>
+<title>GAP (freefermionicSPT) - Chapter 7: Symmetry catalogs</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap7"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chap5_mj.html">5</a>  <a href="chap6_mj.html">6</a>  <a href="chap7_mj.html">7</a>  <a href="chap8_mj.html">8</a>  <a href="chapInd_mj.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0_mj.html">[Top of Book]</a>&nbsp;  <a href="chap0_mj.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap6_mj.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap8_mj.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap7.html">[MathJax off]</a></p>
+<p><a id="X7E4B300D7F10AC0D" name="X7E4B300D7F10AC0D"></a></p>
+<div class="ChapSects"><a href="chap7_mj.html#X7E4B300D7F10AC0D">7 <span class="Heading">Symmetry catalogs</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap7_mj.html#X818AF68087DE05F0">7.1 <span class="Heading">Ordinary point groups</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap7_mj.html#X78ED2C727DF576B0">7.1-1 PointGroupNames</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap7_mj.html#X79FF85187A0F4F70">7.1-2 PointGroupData</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap7_mj.html#X7F69B2B87C1F9BEB">7.2 <span class="Heading">Magnetic point groups</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap7_mj.html#X82C328B7845BFCC2">7.2-1 MagneticPointGroupNames</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap7_mj.html#X818C573A7DE72D17">7.2-2 MagneticPointGroupData</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap7_mj.html#X7B32965987172ECD">7.3 <span class="Heading">Finite spin point groups</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap7_mj.html#X7B2920147A62B457">7.3-1 FiniteSpinPointGroupCatalog</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap7_mj.html#X83C57AD8831CAF6D">7.3-2 FiniteSpinPointGroupData</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap7_mj.html#X831C567A7DB0DFFA">7.4 <span class="Heading">Catalog conventions and sources</span></a>
+</span>
+</div>
+</div>
+
+<h3>7 <span class="Heading">Symmetry catalogs</span></h3>
+
+<p>Use these functions to look up a finite point group and inspect its action before choosing an electron lift, AZ class or superconducting pairing. Start with the list of names or IDs for the desired spatial dimension, then pass one of them to the corresponding data function. The matrices act on column vectors in orthonormal Cartesian coordinates. <code class="func">BuildSymmetryInfo</code> (<a href="chap6_mj.html#X801E40507BF0BEB4"><span class="RefLink">6.1-1</span></a>) performs the same lookup when given a catalog name or ID.</p>
+
+<p><a id="X818AF68087DE05F0" name="X818AF68087DE05F0"></a></p>
+
+<h4>7.1 <span class="Heading">Ordinary point groups</span></h4>
+
+<p><a id="X78ED2C727DF576B0" name="X78ED2C727DF576B0"></a></p>
+
+<h5>7.1-1 PointGroupNames</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; PointGroupNames</code>( [<var class="Arg">dimension</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a list of ordinary crystallographic point-group names</p>
+
+<p>List the catalog keys in the chosen spatial dimension. <var class="Arg">dimension</var> is 1, 2 or 3 and defaults to 3. The lists have 2, 10 and 32 entries respectively. By default, dimensions 1 and 2 use Hermann–Mauguin names, and dimension 3 uses Schoenflies names. Set the GAP option <code class="code">notation := "Hermann-Mauguin"</code> or <code class="code">notation := "Schoenflies"</code> to select the naming system. Either list supplies keys for <code class="func">PointGroupData</code> (<a href="chap7_mj.html#X79FF85187A0F4F70"><span class="RefLink">7.1-2</span></a>).</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">PointGroupNames(1);</span>
+[ "1", "m" ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">"C4v" in PointGroupNames(2 : notation := "Schoenflies");</span>
+true
+</pre></div>
+
+<p><a id="X79FF85187A0F4F70" name="X79FF85187A0F4F70"></a></p>
+
+<h5>7.1-2 PointGroupData</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; PointGroupData</code>( <var class="Arg">name</var>[, <var class="Arg">dimension</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record with the group, exact spatial action and catalog entry</p>
+
+<p>Look up the ordinary point group specified by <var class="Arg">name</var>. Give a Hermann–Mauguin or Schoenflies name, or a one-based integer index in the selected catalog. <var class="Arg">dimension</var> defaults to 3. In the planar catalog, <code class="code">"4mm"</code> and <code class="code">"C4v"</code> select the same two-dimensional action. The planar Schoenflies convention embeds a reflection with a fixed normal direction. The aliases <code class="code">D1</code>, <code class="code">D2</code>, <code class="code">D3</code>, <code class="code">D4</code> and <code class="code">D6</code> remain valid in dimension 2. The spatial action associated with a name can change when the dimension changes.</p>
+
+<p>For the returned record <code class="code">p</code>, <code class="code">p.group</code> is the matrix group, <code class="code">p.realSpace(g)</code> gives the exact spatial matrix of an element and <code class="code">p.antiunitary(g)</code> returns 0. <code class="code">p.sourceGenerators</code> gives the source generators and <code class="code">p.catalog</code> contains both names. In the example the group has eight elements and the displayed generator rotates the plane by a quarter turn.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">p := PointGroupData("4mm", 2);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[ Size(p.group), p.catalog.schoenflies ];</span>
+[ 8, "C4v" ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">r := First(GeneratorsOfGroup(p.group), g -&gt; Order(g) = 4);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">p.realSpace(r);</span>
+[ [ 0, -1 ], [ 1, 0 ] ]
+</pre></div>
+
+<p><a id="X7F69B2B87C1F9BEB" name="X7F69B2B87C1F9BEB"></a></p>
+
+<h4>7.2 <span class="Heading">Magnetic point groups</span></h4>
+
+<p><a id="X82C328B7845BFCC2" name="X82C328B7845BFCC2"></a></p>
+
+<h5>7.2-1 MagneticPointGroupNames</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; MagneticPointGroupNames</code>( [<var class="Arg">dimension</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a list of magnetic Hermann–Mauguin names</p>
+
+<p>List the conventional magnetic point-group symbols for the chosen spatial dimension. <var class="Arg">dimension</var> is 1, 2 or 3 and defaults to 3. The corresponding catalogs contain 5, 31 and 122 magnetic point groups, including the gray groups. Use the full Hermann–Mauguin symbol, including the prime marks, as input to <code class="func">MagneticPointGroupData</code> (<a href="chap7_mj.html#X818C573A7DE72D17"><span class="RefLink">7.2-2</span></a>). For example, <code class="code">"m'"</code> below has a single antiunitary reflection as its nonidentity element.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">MagneticPointGroupNames(1);</span>
+[ "1", "1'", "m", "m1'", "m'" ]
+</pre></div>
+
+<p><a id="X818C573A7DE72D17" name="X818C573A7DE72D17"></a></p>
+
+<h5>7.2-2 MagneticPointGroupData</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; MagneticPointGroupData</code>( <var class="Arg">name</var>[, <var class="Arg">dimension</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record with the group, spatial action, antiunitary grading and catalog entry</p>
+
+<p>Look up the magnetic point group specified by <var class="Arg">name</var>. Supply a magnetic Hermann–Mauguin symbol or an integer index local to the selected dimension (default 3). The three-dimensional catalog also accepts the upstream three-part magnetic point-group identifier as a string, recorded in <code class="code">catalog.bns</code>. Obtain valid symbols from <code class="func">MagneticPointGroupNames</code> (<a href="chap7_mj.html#X82C328B7845BFCC2"><span class="RefLink">7.2-1</span></a>).</p>
+
+<p>In the returned record <code class="code">m</code>, <code class="code">m.group</code> is a permutation group on the full operations, <code class="code">m.realSpace(g)</code> is the spatial matrix, and <code class="code">m.antiunitary(g)</code> is 0 for a unitary or 1 for an antiunitary operation. Elements that share a spatial matrix can have distinct antiunitary flags. <code class="code">m.catalog</code> gives the entry metadata and <code class="code">m.sourceGenerators</code> the original generators. For the magnetic line group below, the returned one-by-one matrix reverses the spatial coordinate and the flag 1 specifies complex conjugation.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">m := MagneticPointGroupData("m'", 1);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">g := First(Elements(m.group), g -&gt; m.antiunitary(g) = 1);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[ m.realSpace(g), m.antiunitary(g) ];</span>
+[ [ [ -1 ] ], 1 ]
+</pre></div>
+
+<p><a id="X7B32965987172ECD" name="X7B32965987172ECD"></a></p>
+
+<h4>7.3 <span class="Heading">Finite spin point groups</span></h4>
+
+<p><a id="X7B2920147A62B457" name="X7B2920147A62B457"></a></p>
+
+<h5>7.3-1 FiniteSpinPointGroupCatalog</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; FiniteSpinPointGroupCatalog</code>( [<var class="Arg">dimension</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a list of spin point-group metadata records</p>
+
+<p>Find finite spin point groups by their identifiers or their spatial parents. With no argument or with <var class="Arg">dimension</var> equal to 3, the function lists the 1127 finite entries in the bundled SPGENPOS catalog. Each record includes the full <code class="code">id</code>, the <code class="code">order</code> of the spin point group, and <code class="code">spatialParent</code> with both ordinary point-group names for the spatial image. Use the full ID to retrieve the group and actions with <code class="func">FiniteSpinPointGroupData</code> (<a href="chap7_mj.html#X83C57AD8831CAF6D"><span class="RefLink">7.3-2</span></a>). For the entry below the group has order eight and its spatial parent is <span class="SimpleMath">\(D_{2h}\)</span>.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">entries := FiniteSpinPointGroupCatalog();;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">Length(entries);</span>
+1127
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">entry := First(entries, e -&gt; e.id = "8.87");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[ entry.id, entry.order, entry.spatialParent.schoenflies ];</span>
+[ "8.87", 8, "D2h" ]
+</pre></div>
+
+<p>With <var class="Arg">dimension</var> equal to 1 or 2, the function lists invariant Cartesian axes (<code class="code">x</code>, <code class="code">y</code>, <code class="code">z</code>) or planes (<code class="code">xy</code>, <code class="code">xz</code>, <code class="code">yz</code>) of the finite three-dimensional parents. Each ID appends <code class="code">@</code> and its embedding, such as <code class="code">"1.1.1.P@xy"</code>. Use <code class="code">parentId</code> and <code class="code">spatialBasis</code> to identify the parent and its chosen subspace. Several parent groups can give equivalent actions on a subspace.</p>
+
+<p><a id="X83C57AD8831CAF6D" name="X83C57AD8831CAF6D"></a></p>
+
+<h5>7.3-2 FiniteSpinPointGroupData</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; FiniteSpinPointGroupData</code>( <var class="Arg">id</var>[, <var class="Arg">dimension</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record with the group, spatial and spin actions, antiunitary grading and catalog entry</p>
+
+<p>Construct the finite spin point group for <var class="Arg">id</var>. Supply a full SPGENPOS string ID, including any suffix for a coplanar group or added time reversal. An integer selects a noncoplanar reference entry by Litvin number. To select a line or plane, use an ID with the embedding tag returned by <code class="func">FiniteSpinPointGroupCatalog</code> (<a href="chap7_mj.html#X7B2920147A62B457"><span class="RefLink">7.3-1</span></a>). A tagged ID determines the spatial dimension. An optional <var class="Arg">dimension</var> argument must agree with it. Untagged IDs select a three-dimensional entry.</p>
+
+<p>The result <code class="code">p</code> contains the full <code class="code">group</code>, <code class="code">catalog</code> and <code class="code">sourceGenerators</code>. For a group element <code class="code">g</code>, <code class="code">p.realSpace(g)</code> acts on position and <code class="code">p.spinSpace(g)</code> is a three-by-three orthogonal matrix acting on magnetic moments. <code class="code">p.antiunitary(g)</code> is 1 when the spin matrix has determinant <span class="SimpleMath">\(-1\)</span>, and 0 otherwise. A restricted entry also carries the original <code class="code">ambientRealSpace</code> action and the row basis <code class="code">spatialBasis</code>. In the following group the antiunitary element fixes the entire spatial plane and reverses the third spin component.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">p := FiniteSpinPointGroupData("1.1.1.P@xy", 2);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">g := First(Elements(p.group), g -&gt; p.antiunitary(g) = 1);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">p.realSpace(g);</span>
+[ [ 1, 0 ], [ 0, 1 ] ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">p.spinSpace(g);</span>
+[ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, -1 ] ]
+</pre></div>
+
+<p><a id="X831C567A7DB0DFFA" name="X831C567A7DB0DFFA"></a></p>
+
+<h4>7.4 <span class="Heading">Catalog conventions and sources</span></h4>
+
+<p>An ordinary or magnetic lookup in dimension 1 or 2 uses the native crystallographic tables. The native planar generators use counterclockwise rotations and a mirror fixing the x axis. The source tables and checks are the <span class="URL"><a href="https://onlinelibrary.wiley.com/iucr/itc/Ac/ch3o6v0001/table3o6o2o1/">International Tables for Crystallography</a></span>, Litvin's <span class="URL"><a href="https://www.iucr.org/what-we-do/publications/books/Magnetic-Group-Tables">Magnetic Group Tables</a></span>, the <span class="URL"><a href="https://cryst.ehu.eus/plane/get_point_genpos.html">Bilbao planar operations</a></span> and <span class="URL"><a href="https://escholarship.org/content/qt5kk7611p/qt5kk7611p.pdf">Xu's Table 4.1</a></span>.</p>
+
+<p>The three-dimensional magnetic catalog uses exact Cartesian matrices from PythMPG 1.1.0. Coordinate settings, the upstream revision and license are recorded with the data. <span class="URL"><a href="../data/symmetry/magnetic_catalog_PROVENANCE.md">Magnetic catalog provenance</a></span>, <span class="URL"><a href="../data/symmetry/PythMPG-LICENSE">PythMPG license</a></span>.</p>
+
+<p>The finite three-dimensional spin catalog covers 598 noncoplanar and 253 coplanar entries, plus 162 and 114 respective entries with added time reversal. Collinear entries with continuous spin-only factors lie outside its scope. For operations given in a hexagonal basis, the catalog converts the spatial and spin matrices separately to orthonormal Cartesian coordinates. The data snapshot records the source and the two basis conventions. <span class="URL"><a href="https://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos.pl">Bilbao SPGENPOS</a></span>, <span class="URL"><a href="https://arxiv.org/abs/2606.19254v1">Elcoro et al.</a></span>, <span class="URL"><a href="../data/symmetry/spin_catalog_provenance.txt">spin catalog provenance</a></span>.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0_mj.html">[Top of Book]</a>&nbsp;  <a href="chap0_mj.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap6_mj.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap8_mj.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chap5_mj.html">5</a>  <a href="chap6_mj.html">6</a>  <a href="chap7_mj.html">7</a>  <a href="chap8_mj.html">8</a>  <a href="chapInd_mj.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>

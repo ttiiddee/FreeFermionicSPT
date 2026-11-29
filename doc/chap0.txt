@@ -26,7 +26,13 @@
   
   1 [33X[0;0YIntroduction[133X
     1.1 [33X[0;0YStart Up[133X
-    1.2 [33X[0;0YA Short Tutorial[133X
+    1.2 [33X[0;0YSymmetry algebras and classification groups[133X
+      1.2-1 [33X[0;0YEntering the symmetry data explicitly[133X
+    1.3 [33X[0;0YComputing a real-space topological class[133X
+      1.3-1 [33X[0;0YRun the SSH chain in GAP or Python[133X
+      1.3-2 [33X[0;0YReproduce the examples in Section 4[133X
+      1.3-3 [33X[0;0YSupply your own Hamiltonian[133X
+    1.4 [33X[0;0YBoundary anomaly patterns[133X
   2 [33X[0;0YAlgebras in Free Fermionic Syetems[133X
     2.1 [33X[0;0Y[10XTwistedGroupCliffordAlgebra[110X[133X
       2.1-1 IsTwistedGroupCliffordAlgebra
@@ -70,7 +76,8 @@
     3.1 [33X[0;0YClassifications[133X
       3.1-1 ClassificationInfo
       3.1-2 ClassificationOfSubgroupInfo
-      3.1-3 ClassificationOfMoreSphereInfo
+      3.1-3 InducedMappingOnClassification
+      3.1-4 ClassificationOfMoreSphereInfo
     3.2 [33X[0;0Y[23X\mathbb{Z} 2[123X-graded Wedderburn-Artin Decompositions[133X
       3.2-1 Z2WedderburnDecomposition
       3.2-2 Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo
@@ -85,13 +92,56 @@
       4.2-1 IsAnomalyPatterns
       4.2-2 AnomalyPatterns
       4.2-3 GetAnomalyPatternByName
-      4.2-4 AnomalyPatternsCn
+      4.2-4 IdentifyAnomalyGeometry
+      4.2-5 AnomalyPatternData
+      4.2-6 RefineAnomalyPatternsByMasses
+      4.2-7 AnomalyPatternMassTest
+      4.2-8 AnomalyPatternsCn
     4.3 [33X[0;0YComputation[133X
       4.3-1 KGroup
       4.3-2 UpperBoundKGroup
       4.3-3 LowerBoundKGroup
       4.3-4 CalculationOfAnomalyPatterns
       4.3-5 ClosureOfAnomalyPatterns
+    4.4 [33X[0;0YLow-dimensional constructors[133X
+      4.4-1 AnomalyPatternsLine
+      4.4-2 AnomalyPatternsPlanarCn
+      4.4-3 AnomalyPatternsPlanarDn
+  5 [33X[0;0YAnomaly-pattern data[133X
+    5.1 [33X[0;0YGroup names in the viewer[133X
+    5.2 [33X[0;0YViewing a boundary pattern[133X
+    5.3 [33X[0;0YInput coverage[133X
+    5.4 [33X[0;0YReproducing a low-dimensional calculation[133X
+      5.4-1 LowDimensionalAnomalyInputs
+      5.4-2 CalculateLowDimensionalAnomalyInput
+      5.4-3 CalculateLowDimensionalAnomalyCatalog
+      5.4-4 LowDimensionalAnomalyJSON
+    5.5 [33X[0;0YReading the results[133X
+    5.6 [33X[0;0YData and provenance[133X
+  6 [33X[0;0YUsing symmetry templates[133X
+    6.1 [33X[0;0YConstructing symmetry data[133X
+      6.1-1 BuildSymmetryInfo
+    6.2 [33X[0;0YChecking symmetry data[133X
+      6.2-1 ValidateSymmetryInfo
+  7 [33X[0;0YSymmetry catalogs[133X
+    7.1 [33X[0;0YOrdinary point groups[133X
+      7.1-1 PointGroupNames
+      7.1-2 PointGroupData
+    7.2 [33X[0;0YMagnetic point groups[133X
+      7.2-1 MagneticPointGroupNames
+      7.2-2 MagneticPointGroupData
+    7.3 [33X[0;0YFinite spin point groups[133X
+      7.3-1 FiniteSpinPointGroupCatalog
+      7.3-2 FiniteSpinPointGroupData
+    7.4 [33X[0;0YCatalog conventions and sources[133X
+  8 [33X[0;0YFinite and real-space classification[133X
+    8.1 [33X[0;0YLattice Hamiltonians[133X
+      8.1-1 RSClassifyRealSpace
+    8.2 [33X[0;0YFinite Hamiltonians and flat masses[133X
+      8.2-1 RSClassifyHamiltonian
+      8.2-2 RSClassifyMass
+    8.3 [33X[0;0YExact data for the classification coordinates[133X
+      8.3-1 RSClassificationData
   
   
   [32X

@@ -4,6 +4,10 @@
   
   [1X3.1 [33X[0;0YClassifications[133X[101X
   
+  [33X[0;0YTo   determine  the  class  of  a  given  Hamiltonian  in  this  group,  see
+  [2XRSClassifyHamiltonian[102X  ([14X8.2-1[114X)  for  a  finite matrix or [2XRSClassifyRealSpace[102X
+  ([14X8.1-1[114X) for a lattice model.[133X
+  
   [1X3.1-1 ClassificationInfo[101X
   
   [33X[1;0Y[29X[2XClassificationInfo[102X( [3XA[103X ) [32X attribute[133X
@@ -12,7 +16,11 @@
   
   [33X[0;0Y[10XClassificationInfo(A)[110X  returns  a  list  [10X[a1,  a2,...][110X.  When  [10Xai  =  0[110X,  it
   corresponds  [23X\mathbb{Z}[123X.  When  [10Xai  =  n[110X,  it  corresponds  to [23X\mathbb{Z}_n[123X.
-  [23X\mathbb{Z}_1[123X    is   actually   0.   [10XClassification(A)[110X   returns   a   [10XFGAb[110X.
+  [23X\mathbb{Z}_1[123X   is   actually  0.  [10XClassification(A)[110X  returns  a  [10XFGAb[110X.  Each
+  nontrivial  coordinate  is the class of the standard graded column module in
+  the   corresponding   complete  [10XZ2WedderburnDecomposition(A)[110X  component.  In
+  particular,  [10XHamiltonians(A)[i].M[110X  is its grading, with +1 on the even part.
+  Integer  coordinates  in  all  classification maps use this same convention.
   [10XClassificationSymmetryClass(A)[110X  returns a list of [10X["real", n][110X or [10X["complex",
   m][110X. [10Xn[110X takes valuesin [23X0\dots 7[123X and [10Xm[110X takes values in 0 or 1, which correspond
   to 8 real classes and 2 complex classes.[133X
@@ -22,19 +30,34 @@
   [33X[1;0Y[29X[2XClassificationOfSubgroupInfo[102X( [3XA[103X, [3XH[103X ) [32X operation[133X
   [33X[1;0Y[29X[2XClassificationOfSubgroup[102X( [3XA[103X, [3XH[103X ) [32X operation[133X
   
-  [33X[0;0Y[10XClassificationOfSubgroupInfo(A, H)[110X returns a record [10Xrec(matrix := m, B := B,
+  [33X[0;0YThe  algebra  inclusion  from  the  subgroup  algebra  B  into A induces the
+  restriction  K(A)  to  K(B).  Rows  are  B  coordinates  and  columns  are A
+  coordinates,      in      the     standard     graded-column     convention.
+  [10XClassificationOfSubgroupInfo(A, H)[110X returns a record [10Xrec(matrix := m, B := B,
   mapping    :=    induced_mapping,    kernel   :=   Kernel(induced_mapping))[110X.
   [10XClassificationOfSubgroup(A, H)[110X returns the [10XSubFGAb[110X of [10XClassification(A)[110X that
   is  trivial as an element in [10XClassification(B)[110X, where [10XB[110X is the subalgebra of
   [10XA[110X determined by the subgroup [10XH[110X.[133X
   
-  [1X3.1-3 ClassificationOfMoreSphereInfo[101X
+  [1X3.1-3 InducedMappingOnClassification[101X
+  
+  [33X[1;0Y[29X[2XInducedMappingOnClassification[102X( [3XA[103X, [3XH[103X ) [32X operation[133X
+  [6XReturns:[106X  [33X[0;10Ya homomorphism from [10XClassification(A)[110X to [10XClassification(B)[110X[133X
+  
+  [33X[0;0YReturn  the  mapping  field of [10XClassificationOfSubgroupInfo(A,H)[110X, where B is
+  the  subgroup  algebra.  Columns  use the source generators and rows use the
+  target generators in the same complete-WA grading convention.[133X
+  
+  [1X3.1-4 ClassificationOfMoreSphereInfo[101X
   
   [33X[1;0Y[29X[2XClassificationOfMoreSphereInfo[102X( [3XA[103X, [3XW[103X ) [32X operation[133X
   [33X[1;0Y[29X[2XClassificationOfMoreSphere[102X( [3XA[103X, [3XW[103X ) [32X operation[133X
   
-  [33X[0;0Y[10XClassificationOfMoreSphereInfo(A,  W)[110X returns a record [10Xrec(matrix := m, B :=
-  B,   mapping   :=   induced_mapping,   images  :=  Images(induced_mapping))[110X.
+  [33X[0;0YWith B constructed from V plus W, forgetting the added W Clifford generators
+  induces  K(B) to K(A). Rows are A coordinates and columns are B coordinates.
+  The  implementation  includes  the  relative Pin lifts of the two separation
+  maps. [10XClassificationOfMoreSphereInfo(A, W)[110X returns a record [10Xrec(matrix := m,
+  B  :=  B,  mapping  :=  induced_mapping, images := Images(induced_mapping))[110X.
   [10XClassificationOfMoreSphere(A,  W)[110X  returns  the [10XSubFGAb[110X of [10XClassification(A)[110X
   that  is  the  image  of  [10XClassification(B)[110X,  where [10XB[110X is an extended algebra
   defined by [23XV\oplus W[123X.[133X

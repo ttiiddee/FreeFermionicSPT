@@ -3,7 +3,13 @@
 \makelabel{freefermionicspt:Table of Contents}{}{X8537FEB07AF2BEC8}
 \makelabel{freefermionicspt:Introduction}{1}{X7DFB63A97E67C0A1}
 \makelabel{freefermionicspt:Start Up}{1.1}{X81E645747A9F9AFA}
-\makelabel{freefermionicspt:A Short Tutorial}{1.2}{X799B7E607E96D15F}
+\makelabel{freefermionicspt:Symmetry algebras and classification groups}{1.2}{X7B3F7FC9847721F3}
+\makelabel{freefermionicspt:Entering the symmetry data explicitly}{1.2.1}{X858E15757ADB018E}
+\makelabel{freefermionicspt:Computing a real-space topological class}{1.3}{X87413BAF7FC2A4BF}
+\makelabel{freefermionicspt:Run the SSH chain in GAP or Python}{1.3.1}{X87B62E8282386617}
+\makelabel{freefermionicspt:Reproduce the examples in Section 4}{1.3.2}{X7CC5DA7886DAB638}
+\makelabel{freefermionicspt:Supply your own Hamiltonian}{1.3.3}{X8436C06978DACE80}
+\makelabel{freefermionicspt:Boundary anomaly patterns}{1.4}{X8307A8307DA9479D}
 \makelabel{freefermionicspt:Algebras in Free Fermionic Syetems}{2}{X7DDC78CB7F8263BB}
 \makelabel{freefermionicspt:TwistedGroupCliffordAlgebra}{2.1}{X851B134D82D2EE7A}
 \makelabel{freefermionicspt:RealZ2NDivisionAlgebra}{2.2}{X85D9E1407F2555A0}
@@ -16,6 +22,26 @@
 \makelabel{freefermionicspt:AnomalyPattern}{4.1}{X7BC1011E8037A8D3}
 \makelabel{freefermionicspt:AnomalyPatterns}{4.2}{X8600C9EC7B4486A9}
 \makelabel{freefermionicspt:Computation}{4.3}{X8348BA867D692703}
+\makelabel{freefermionicspt:Low-dimensional constructors}{4.4}{X79334F0C7AE951BC}
+\makelabel{freefermionicspt:Anomaly-pattern data}{5}{X7B4D25ED8756BCA7}
+\makelabel{freefermionicspt:Group names in the viewer}{5.1}{X876878AB7FA1C571}
+\makelabel{freefermionicspt:Viewing a boundary pattern}{5.2}{X8573FE9378262E46}
+\makelabel{freefermionicspt:Input coverage}{5.3}{X7A16A672834B7B6A}
+\makelabel{freefermionicspt:Reproducing a low-dimensional calculation}{5.4}{X7A26684B797F9725}
+\makelabel{freefermionicspt:Reading the results}{5.5}{X7AF059F38438B046}
+\makelabel{freefermionicspt:Data and provenance}{5.6}{X868ED4C4863EBCF7}
+\makelabel{freefermionicspt:Using symmetry templates}{6}{X794137AC81971311}
+\makelabel{freefermionicspt:Constructing symmetry data}{6.1}{X80D991C879286DFF}
+\makelabel{freefermionicspt:Checking symmetry data}{6.2}{X8194BF057D086667}
+\makelabel{freefermionicspt:Symmetry catalogs}{7}{X7E4B300D7F10AC0D}
+\makelabel{freefermionicspt:Ordinary point groups}{7.1}{X818AF68087DE05F0}
+\makelabel{freefermionicspt:Magnetic point groups}{7.2}{X7F69B2B87C1F9BEB}
+\makelabel{freefermionicspt:Finite spin point groups}{7.3}{X7B32965987172ECD}
+\makelabel{freefermionicspt:Catalog conventions and sources}{7.4}{X831C567A7DB0DFFA}
+\makelabel{freefermionicspt:Finite and real-space classification}{8}{X81432E728449DDC3}
+\makelabel{freefermionicspt:Lattice Hamiltonians}{8.1}{X7A5A1B15785D8D6E}
+\makelabel{freefermionicspt:Finite Hamiltonians and flat masses}{8.2}{X7BBC6F3F85A39254}
+\makelabel{freefermionicspt:Exact data for the classification coordinates}{8.3}{X79DE0D0D7AFF0183}
 \makelabel{freefermionicspt:Index}{Ind}{X83A0356F839C696F}
 \makelabel{freefermionicspt:IsTwistedGroupCliffordAlgebra for IsAlgebraWithOne}{2.1.1}{X8524318B803B15D2}
 \makelabel{freefermionicspt:TwistedGroupAlgebraElement for IsTwistedGroupCliffordAlgebra, IsMultiplicativeElementWithInverse and IsMultiplicativeElementWithOne}{2.1.2}{X7F0E60AD81CE48A1}
@@ -81,8 +107,9 @@
 \makelabel{freefermionicspt:ClassificationSymmetryClass for IsTwistedGroupCliffordAlgebra}{3.1.1}{X82E9DA34872A3196}
 \makelabel{freefermionicspt:ClassificationOfSubgroupInfo for IsTwistedGroupCliffordAlgebra, IsGroup}{3.1.2}{X7837845A7EE1BAAA}
 \makelabel{freefermionicspt:ClassificationOfSubgroup for IsTwistedGroupCliffordAlgebra, IsGroup}{3.1.2}{X7837845A7EE1BAAA}
-\makelabel{freefermionicspt:ClassificationOfMoreSphereInfo for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}{3.1.3}{X8392A8BF83ADBF44}
-\makelabel{freefermionicspt:ClassificationOfMoreSphere for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}{3.1.3}{X8392A8BF83ADBF44}
+\makelabel{freefermionicspt:InducedMappingOnClassification for IsTwistedGroupCliffordAlgebra, IsGroup}{3.1.3}{X8433C9D1871691E9}
+\makelabel{freefermionicspt:ClassificationOfMoreSphereInfo for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}{3.1.4}{X8392A8BF83ADBF44}
+\makelabel{freefermionicspt:ClassificationOfMoreSphere for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}{3.1.4}{X8392A8BF83ADBF44}
 \makelabel{freefermionicspt:Z2WedderburnDecomposition for IsAlgebra}{3.2.1}{X791B723A7C4E2D3A}
 \makelabel{freefermionicspt:Z2WADecompOfUnderlyingTwistedGroupAlgebraInfo for IsTwistedGroupCliffordAlgebra}{3.2.2}{X829CB08D835EB145}
 \makelabel{freefermionicspt:Z2WADecompOfUnderlyingTwistedGroupAlgebra for IsTwistedGroupCliffordAlgebra}{3.2.2}{X829CB08D835EB145}
@@ -93,21 +120,46 @@
 \makelabel{freefermionicspt:AnomalyPattern for IsFamily, IsString}{4.1.3}{X80AE017B86BFC6F1}
 \makelabel{freefermionicspt:IsAnomalyPatterns for IsPoset}{4.2.1}{X7A7B10DD81AD4DFB}
 \makelabel{freefermionicspt:AnomalyPatterns for IsList, IsList}{4.2.2}{X83C2BCE37956375D}
+\makelabel{freefermionicspt:AnomalyPatterns for IsTwistedGroupCliffordAlgebra}{4.2.2}{X83C2BCE37956375D}
+\makelabel{freefermionicspt:AnomalyPatterns for IsRecord}{4.2.2}{X83C2BCE37956375D}
 \makelabel{freefermionicspt:GetAnomalyPatternByName for IsAnomalyPatterns, IsString}{4.2.3}{X7EC7472685830915}
-\makelabel{freefermionicspt:AnomalyPatternsCn for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsSn for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsCnh for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsCnv for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsDn for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsDnh for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsDnd for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsT for IsTwistedGroupCliffordAlgebra}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsTh for IsTwistedGroupCliffordAlgebra}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsTd for IsTwistedGroupCliffordAlgebra}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsO for IsTwistedGroupCliffordAlgebra}{4.2.4}{X85AC2C7C7F28E713}
-\makelabel{freefermionicspt:AnomalyPatternsOh for IsTwistedGroupCliffordAlgebra}{4.2.4}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:IdentifyAnomalyGeometry}{4.2.4}{X824BCC907B784987}
+\makelabel{freefermionicspt:AnomalyPatternData}{4.2.5}{X785EFF648280F457}
+\makelabel{freefermionicspt:RefineAnomalyPatternsByMasses}{4.2.6}{X805DC45783EDF08A}
+\makelabel{freefermionicspt:AnomalyPatternMassTest}{4.2.7}{X86FE7F688164FF91}
+\makelabel{freefermionicspt:AnomalyPatternsCn for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsSn for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsCnh for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsCnv for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsDn for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsDnh for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsDnd for IsTwistedGroupCliffordAlgebra, IsInt}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsT for IsTwistedGroupCliffordAlgebra}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsTh for IsTwistedGroupCliffordAlgebra}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsTd for IsTwistedGroupCliffordAlgebra}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsO for IsTwistedGroupCliffordAlgebra}{4.2.8}{X85AC2C7C7F28E713}
+\makelabel{freefermionicspt:AnomalyPatternsOh for IsTwistedGroupCliffordAlgebra}{4.2.8}{X85AC2C7C7F28E713}
 \makelabel{freefermionicspt:KGroup for IsAnomalyPattern}{4.3.1}{X83C933D57ACE8661}
 \makelabel{freefermionicspt:UpperBoundKGroup for IsAnomalyPattern}{4.3.2}{X878F0E2479888FD2}
 \makelabel{freefermionicspt:LowerBoundKGroup for IsAnomalyPattern}{4.3.3}{X78882993834F64DF}
 \makelabel{freefermionicspt:CalculationOfAnomalyPatterns for IsAnomalyPatterns}{4.3.4}{X7F242F5D87D1987E}
 \makelabel{freefermionicspt:ClosureOfAnomalyPatterns for IsAnomalyPatterns}{4.3.5}{X817340CE7D470552}
+\makelabel{freefermionicspt:AnomalyPatternsLine for IsTwistedGroupCliffordAlgebra}{4.4.1}{X80246F4E7B872FC8}
+\makelabel{freefermionicspt:AnomalyPatternsPlanarCn for IsTwistedGroupCliffordAlgebra,IsInt}{4.4.2}{X7E1453A77EE53807}
+\makelabel{freefermionicspt:AnomalyPatternsPlanarDn for IsTwistedGroupCliffordAlgebra,IsInt}{4.4.3}{X8300BA8778B8ABE3}
+\makelabel{freefermionicspt:LowDimensionalAnomalyInputs}{5.4.1}{X80237A1378FA2391}
+\makelabel{freefermionicspt:CalculateLowDimensionalAnomalyInput}{5.4.2}{X84D928E47904E4FF}
+\makelabel{freefermionicspt:CalculateLowDimensionalAnomalyCatalog}{5.4.3}{X78D0F05B832D3BDD}
+\makelabel{freefermionicspt:LowDimensionalAnomalyJSON}{5.4.4}{X8769CF337BD15E24}
+\makelabel{freefermionicspt:BuildSymmetryInfo}{6.1.1}{X801E40507BF0BEB4}
+\makelabel{freefermionicspt:ValidateSymmetryInfo}{6.2.1}{X845AC93A82C9344F}
+\makelabel{freefermionicspt:PointGroupNames}{7.1.1}{X78ED2C727DF576B0}
+\makelabel{freefermionicspt:PointGroupData}{7.1.2}{X79FF85187A0F4F70}
+\makelabel{freefermionicspt:MagneticPointGroupNames}{7.2.1}{X82C328B7845BFCC2}
+\makelabel{freefermionicspt:MagneticPointGroupData}{7.2.2}{X818C573A7DE72D17}
+\makelabel{freefermionicspt:FiniteSpinPointGroupCatalog}{7.3.1}{X7B2920147A62B457}
+\makelabel{freefermionicspt:FiniteSpinPointGroupData}{7.3.2}{X83C57AD8831CAF6D}
+\makelabel{freefermionicspt:RSClassifyRealSpace}{8.1.1}{X7C70240685860CA1}
+\makelabel{freefermionicspt:RSClassifyHamiltonian}{8.2.1}{X82FAD9DE80E850BF}
+\makelabel{freefermionicspt:RSClassifyMass}{8.2.2}{X834030D97B7F6490}
+\makelabel{freefermionicspt:RSClassificationData for IsTwistedGroupCliffordAlgebra}{8.3.1}{X78CE84038385BCB4}

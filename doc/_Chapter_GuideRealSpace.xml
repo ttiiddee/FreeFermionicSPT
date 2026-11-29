@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_GuideRealSpace">
+<Heading>Finite and real-space classification</Heading>
+
+<P/>
+These functions compute the class of a Hamiltonian relative to a chosen reference. For a lattice model with local hopping blocks, use <Ref Func="RSClassifyRealSpace"/> at a specified radius. For a finite matrix in a known representation, use <Ref Func="RSClassifyHamiltonian"/>. If that matrix already squares to the identity, <Ref Func="RSClassifyMass"/> also offers exact GAP arithmetic. <Ref Attr="RSClassificationData" Label="for IsTwistedGroupCliffordAlgebra"/> gives the algebra data underlying these coordinates.
+<P/>
+<Section Label="Chapter_Finite_and_real-space_classification_Section_Lattice_Hamiltonians">
+<Heading>Lattice Hamiltonians</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="A, model, R[, options]" Name="RSClassifyRealSpace" />
+ <Returns>a record with the numerical status and, on success, the relative class
+</Returns>
+ <Description>
+ <C>RSClassifyRealSpace</C> computes the class of the finite real-space Hamiltonian <Math>m_R</Math> relative to the reference induced by <C>model.reference</C>. Supply a twisted group Clifford algebra <A>A</A> or a complete symmetry record returned by <Ref Func="BuildSymmetryInfo"/>. For successive radii you can construct <A>A</A> once with <Ref Oper="TwistedGroupCliffordAlgebra" Label="for IsRecord"/> and reuse it. The spatial point group fixes the origin and acts orthogonally. All retained Clifford generators have square <Math>+1</Math>.
+ <P/>
+ <A>model</A> is a GAP record with the following fields. For <Math>q</Math> orbitals at each site use <Math>q\times q</Math> matrices with cyclotomic or real floating-point entries.
+ <List>
+ <Mark><C>reference</C></Mark><Item>The onsite reference <Math>\varepsilon</Math>, a self-adjoint involution satisfying the symmetries.</Item>
+ <Mark><C>generators</C></Mark><Item>The onsite matrices in the order of <C>GeneratorsOfGroup(info.G)</C>, including any listed identity. For an antiunitary generator <Math>U\mathsf K</Math>, enter <Math>U</Math>.</Item>
+ <Mark><C>sitesInBall(r)</C></Mark><Item>A function returning the complete finite list of sites <Math>|x|\le r</Math> as Cartesian coordinate lists. <A>R</A> is a positive radius in the same units.</Item>
+ <Mark><C>neighbors(x)</C></Mark><Item>A function listing all neighbors with possible nonzero couplings, in both hopping directions. The reader also queries the onsite block.</Item>
+ <Mark><C>block(x,y)</C></Mark><Item>The matrix <Math>H_{x,y}</Math> mapping the orbitals at <Math>y</Math> to those at <Math>x</Math>. Return a zero matrix for an absent hopping and impose <Math>H_{y,x}=H_{x,y}^*</Math>.</Item>
+ </List>
+ The routine forms a finite zero-dimensional Hamiltonian using the upper-hemisphere weights on sites <Math>|x|&lt;R</Math>. The value at this radius describes that finite Hamiltonian. Comparing radii tests numerical stability over the sizes used.
+ <P/>
+ Check <C>answer.status</C> first. For <C>"classified"</C>, <C>classification</C> is the GAP group, <C>element</C> its element, and <C>coordinates</C> the element's coordinates. Read each coordinate with its entry in <C>moduli</C>. A modulus of 0 denotes <Math>\mathbb Z</Math>, 1 the trivial factor, and 2 denotes <Math>\mathbb Z/2</Math>. Numerical results have <C>finite_only=true</C> and <C>certified=false</C>. A status such as <C>"invalid_input"</C>, <C>"near_zero"</C> or <C>"resource_limit"</C> has no class coordinates. Inspect the returned reason or diagnostics when available.
+<#Include Label="RS_lattice_example">
+ <P/>
+ The optional fourth argument is a record. For example, <C>rec(maxSites:=1000)</C> caps the size of the enumerated ball. Defaults are <C>maxSites:=20000</C>, <C>maxNeighbors:=4096</C> per site, <C>maxQueries:=1000000</C> local blocks, <C>maxOrbitDimension:=2048</C> for an orbit decomposition, and <C>maxDimension:=4096</C> for each reduced matrix. <C>rtol</C> and <C>atol</C> set the relative and absolute numerical thresholds (defaults <Math>10^{-8}</Math> and <Math>10^{-10}</Math>). The option <C>python</C> selects an interpreter with the package's numerical dependencies. In Python the same calculation is <C>classify_real_space(backend, model, R=...)</C>. A successful <C>result.label</C> has <C>moduli</C> and <C>coordinates</C>.
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Finite_and_real-space_classification_Section_Finite_Hamiltonians_and_flat_masses">
+<Heading>Finite Hamiltonians and flat masses</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="A, rep, H[, options]" Name="RSClassifyHamiltonian" />
+ <Returns>a numerical status record, with coordinates and a group element on success
+</Returns>
+ <Description>
+ Classify a finite self-adjoint gapped matrix <A>H</A> relative to <C>rep.M</C> in <C>Classification(A)</C>. Supply the twisted group Clifford algebra <A>A</A> and its representation on the same finite space as <A>H</A>. The input is one complete matrix and requires no spatial radius.
+ <P/>
+ <A>rep</A> has the format of a record from <C>Hamiltonians(A)</C>. Set <C>M</C> to the reference self-adjoint involution <Math>e</Math>. Set <C>gensCl</C> to the positive-square Clifford matrices in generator order. Set <C>gensG</C> to the list of <C>[U, anti]</C> in the order of <C>GeneratorsOfGroup(UnderlyingGroup(A))</C>, using <C>anti=0</C> for a unitary action and <C>anti=1</C> for <Math>U\mathsf K</Math>. All matrices have the same size and accept cyclotomic or real floating-point entries. Both <Math>e</Math> and <A>H</A> must obey the group and Clifford constraints. For a nonorthonormal input basis the numerical reader seeks a common positive metric for the supplied matrices and reports the basis change in its diagnostics.
+ <P/>
+ A successful answer has <C>status="classified"</C>, <C>classification=Classification(A)</C>, a GAP <C>element</C> in that group and <C>coordinates</C> in the order of <C>ClassificationInfo(A)</C>. The reference itself has zero class. Its negative gives the class of the reference graded module. Numerical failures return a status without an element or coordinates.
+<#Include Label="RS_Hamiltonian_example">
+ <P/>
+ The optional record accepts <C>flat:=true</C> to check <Math>H^2=1</Math> and use the flat-mass reader. <C>maxInputDimension</C> bounds the input matrix order (default 1024). <C>maxDimension</C> bounds each reduced factor (4096). The near-zero threshold is <C>max(atol,rtol*max(1,row_norm))</C> with defaults <C>atol:=1.e-10</C> and <C>rtol:=1.e-8</C>. <C>python</C> selects the numerical interpreter. <C>gapEstimate</C>, when returned, is a finite numerical gap estimate. Numerical results have <C>certified=false</C>.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="A, rep, m[, options]" Name="RSClassifyMass" />
+ <Returns>a record containing the relative class of a finite flat mass
+</Returns>
+ <Description>
+ Classify a finite self-adjoint involution <A>m</A> relative to a reference <Math>e</Math> of the same size. Supply the twisted group Clifford algebra <A>A</A> and a representation record <A>rep</A>, for example an entry of <C>Hamiltonians(A)</C>. Its field <C>M</C> is <Math>e</Math>, itself a self-adjoint involution. Its field <C>gensCl</C> lists the positive-square Clifford matrices in generator order. Its field <C>gensG</C> lists pairs <C>[U,0]</C> (unitary) or <C>[U,1]</C> (antiunitary) in the order of <C>GeneratorsOfGroup(UnderlyingGroup(A))</C>. Both <Math>e</Math> and <A>m</A> must obey the symmetry relations and anticommute with the Clifford matrices.
+ <P/>
+ The default GAP backend checks the relations using exact cyclotomic matrices and raises a GAP error on invalid input. A successful answer has <C>status="classified"</C>, the GAP group <C>classification</C>, its <C>element</C> and the list <C>coordinates</C> in <C>ClassificationInfo(A)</C> order. A modulus of 0 denotes an integer, 1 a trivial factor and 2 a residue modulo two. <C>flipDimension</C> is the dimension of the exact kernel of <C>m + rep.M</C>.
+<#Include Label="RS_mass_example">
+ <P/>
+ The optional record <C>rec(backend:="python")</C> selects numerical checks for floating-point input. <C>rtol</C> and <C>atol</C> set the relative and absolute tolerances (defaults <Math>10^{-8}</Math> and <Math>10^{-10}</Math>). <C>maxInputDimension</C> caps the input matrix order (default 1024), <C>maxDimension</C> caps the order of each reduced matrix (4096), and <C>python</C> selects an interpreter. This backend checks the involution numerically and uses the full comparison window with the reference for a two-torsion coordinate. Numerical results have <C>certified=false</C>. On failure check <C>status</C> and the available <C>reason</C> or <C>diagnostics</C>.
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Finite_and_real-space_classification_Section_Exact_data_for_the_classification_coordinates">
+<Heading>Exact data for the classification coordinates</Heading>
+
+<P/>
+<ManSection>
+  <Attr Arg="A" Name="RSClassificationData" Label="for IsTwistedGroupCliffordAlgebra"/>
+ <Returns>a cached record of exact data indexed by graded-simple algebra factors
+</Returns>
+ <Description>
+ Call this attribute to inspect the algebra data used by the classification functions. Its argument is a twisted group Clifford algebra whose retained Clifford generators have square <Math>+1</Math>. Each list has one entry for every factor of <C>Z2WedderburnDecomposition(A)</C>, including the factors with trivial classification.
+ <P/>
+ <C>moduli</C> equals <C>ClassificationInfo(A)</C>. <C>realDimensions</C> gives the real dimension of each standard column module and <C>moduleDivisionDimensions</C> the real dimension of its graded division algebra. <C>moduleProjections</C> are orthogonal algebra idempotents summing to the identity. For an integer factor <C>probes</C> contains the lift of its standard grading. For a two-torsion factor it contains the component identity. <C>moduleParityPairs</C> flags the integer factors, whose standard grading and its reverse give opposite classes.
+<#Include Label="RS_data_example">
+ </Description>
+</ManSection>
+
+</Section>
+
+</Chapter>
+

@@ -26,3 +26,5 @@ DeclareOperation( "CalculationOfAnomalyPatternsTenfoldAgain", [ IsCrystallinePoi
 DeclareOperation( "CalculationOfAnomalyPatternsTenfoldAgain", [ IsCrystallinePointGroup, IsList ] );
 
 DeclareOperation( "CalculateAllAgain", [] );
+# Internal schema ordering and legacy cache helpers.
+DeclareGlobalFunction("CalculationOfAnomalyPatternsTenfoldHelperFunctions");

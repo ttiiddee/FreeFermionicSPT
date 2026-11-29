@@ -1,3 +1,21 @@
+<#GAPDoc Label="Paper_algebra_template">
+<Listing Type="Code"><![CDATA[
+info := BuildSymmetryInfo(rec(template := "point", group := "D3d",
+    lift := "spin-half", azClass := "CII"));;
+A := TwistedGroupCliffordAlgebra(info);;
+ClassificationInfo(A);  # [ 2, 2, 2 ]
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Main_Example_Simplified">
+<Listing Type="Code"><![CDATA[
+Gcry := CrystallinePointGroupDnd(3);;
+# [-1, -1, 1] means T^2 = C^2 = -1
+symmetryinfo := TenfoldSymmetryInfo(Gcry, [-1, -1, 1]);;
+A := TwistedGroupCliffordAlgebra(symmetryinfo);;
+]]></Listing>
+
+<#/GAPDoc>
 <#GAPDoc Label="Main_Example">
 <Listing Type="Code"><![CDATA[
 # D3d \times Z2^C \times Z2^T with T^2 = C^2 = -1 Spin-1/2
@@ -55,12 +73,467 @@ A := TwistedGroupCliffordAlgebra(symmetryinfo);;
 ]]></Listing>
 
 <#/GAPDoc>
-<#GAPDoc Label="Main_Example_Simplified">
+<#GAPDoc Label="paper_run_GAP">
 <Listing Type="Code"><![CDATA[
-Gcry := CrystallinePointGroupDnd(3);;
-# [-1, -1, 1] means T^2 = C^2 = -1
-symmetryinfo := TenfoldSymmetryInfo(Gcry, [-1, -1, 1]);;
-A := TwistedGroupCliffordAlgebra(symmetryinfo);;
+LoadPackage("freefermionicSPT");;
+ReadPackage("freefermionicSPT",
+            "examples/real_space_computation/ssh_and_majorana_chains.g");;
 ]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="paper_run_Python">
+<Listing Type="Code"><![CDATA[
+python python/real_space/examples/ssh_and_majorana_chains.py
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_GAP_blocks">
+<Listing Type="Code"><![CDATA[
+LoadPackage("freefermionicSPT");;
+sx := [[0,1],[1,0]];;
+sz := [[1,0],[0,-1]];;
+hop := [[1,1],[-1,-1]]/2;;
+
+onsite := function(n)
+    if n = 0 then return sz/4; fi;
+    return 0*sz;
+end;;
+
+block := function(x,y)
+    local n, m;
+    n := x[1]; m := y[1];
+    if m = n then return onsite(n); fi;
+    if m = n+1 then return hop; fi;
+    if m = n-1 then return TransposedMat(ComplexConjugate(hop)); fi;
+    return 0*sz;
+end;;
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_GAP_symmetry">
+<Listing Type="Code"><![CDATA[
+# S fixes the site, is linear (s=0), reverses H (h=1) and squares to +I.
+info := BuildSymmetryInfo(rec(template := "point", group := "C1",
+    dimension := 1, lift := "spinless", azClass := "AIII"));;
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_GAP_model">
+<Listing Type="Code"><![CDATA[
+action := function(g)
+    if IsOne(g) then return IdentityMat(2); fi;
+    return sx;
+end;;
+model := rec(
+    reference := sz,
+    generators := List(GeneratorsOfGroup(info.G), action),
+    sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),
+    neighbors := x -> [x-[1], x, x+[1]],
+    block := block
+);;
+ans := RSClassifyRealSpace(info, model, 2);;
+Print(ans.status, "\n");
+if ans.status = "classified" then
+    Print(ans.coordinates, " in group with moduli ", ans.moduli, "\n");
+fi;
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_GAP_run">
+<Listing Type="Code"><![CDATA[
+Read("my_chain.g");
+model.block([0],[0]);
+model.block([1],[1]);
+model.block([0],[1]);
+model.block([1],[0]);
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_Python_blocks">
+<Listing Type="Code"><![CDATA[
+import numpy as np
+from real_space import Backend, classify_real_space
+from real_space import LatticeModel, integer_lattice
+
+sx = np.array([[0, 1], [1, 0]])
+sz = np.diag([1, -1])
+hop = np.array([[1, 1], [-1, -1]]) / 2
+
+def onsite(n):
+    if n == 0:
+        return sz / 4
+    return np.zeros_like(sz)
+
+def block(x, y):
+    n, m = x[0], y[0]
+    if m == n:
+        return onsite(n)
+    if m == n + 1:
+        return hop
+    if m == n - 1:
+        return hop.conj().T
+    return np.zeros_like(sz)
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_Python_model">
+<Listing Type="Code"><![CDATA[
+def build_model(backend):
+    sites, neighbors = integer_lattice(1, [(-1,), (0,), (1,)])
+    generators = [np.eye(2) if g == backend.identity else sx
+                  for g in backend.generators]
+    return LatticeModel(reference=sz, generators=generators,
+                        sites_in_ball=sites, neighbors=neighbors, block=block)
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_Python_classify">
+<Listing Type="Code"><![CDATA[
+def chiral_symmetry(*, gap=None):
+    return Backend.from_template(template="point", group="C1", dimension=1,
+                                 lift="spinless", azClass="AIII", gap=gap)
+
+if __name__ == "__main__":
+    symmetry = chiral_symmetry()
+    result = classify_real_space(symmetry, build_model(symmetry), R=2)
+    if result.status != "classified":
+        raise SystemExit(f"{result.status}: {result.diagnostics}")
+    print(result.status, result.label["coordinates"],
+          "moduli", result.label["moduli"])
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="Own_H_Python_inspect">
+<Listing Type="Code"><![CDATA[
+from my_chain import block
+print(block((0,), (0,)), block((1,), (1,)))
+print(block((0,), (1,)), block((1,), (0,)))
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="anomaly_catalog_inputs_example">
+<Example><![CDATA[
+gap> jobs := LowDimensionalAnomalyInputs(2, "point");;
+gap> Length(jobs);
+200
+gap> job := First(jobs, j -> j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;
+gap> job.id;
+"point-2d-C4v-spinful-AII"
+]]></Example>
+
+
+<#/GAPDoc>
+<#GAPDoc Label="anomaly_catalog_row_example">
+<Example><![CDATA[
+gap> jobs := LowDimensionalAnomalyInputs(2, "point");;
+gap> job := First(jobs, j -> j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;
+gap> row := CalculateLowDimensionalAnomalyInput(job);;
+gap> [ row.complete, List(row.anomalypatterns, p -> p.name) ];
+[ true, [ "X0", "X1", "X2", "X3", "X4", "X5" ] ]
+]]></Example>
+
+All six listed regions have a computed subgroup. For example, <C>row.anomalypatterns[1].KGroup</C> contains its generators for <C>X0</C>, the empty region.
+
+<#/GAPDoc>
+<#GAPDoc Label="anomaly_catalog_batch_example">
+<#Include Label="anomaly_native_batch_example">
+Here <C>n</C> is 20. GAP reports one line per exported input and writes 20 JSON files in <C>dir</C>. To retain the files, pass a directory you created for the results.
+
+<#/GAPDoc>
+<#GAPDoc Label="anomaly_native_batch_example">
+<Listing Type="Code"><![CDATA[
+dir := DirectoryTemporary();;
+n := CalculateLowDimensionalAnomalyCatalog(1, "magnetic-point", dir);;
+]]></Listing>
+
+<#/GAPDoc>
+<#GAPDoc Label="anomaly_catalog_json_example">
+<Example><![CDATA[
+gap> job := LowDimensionalAnomalyInputs(1, "point")[1];;
+gap> row := CalculateLowDimensionalAnomalyInput(job);;
+gap> text := LowDimensionalAnomalyJSON(row);;
+gap> IsString(text);
+true
+]]></Example>
+
+Write the string with <C>FileString("my-anomaly-result.json", text)</C>, then import the file in the viewer.
+
+<#/GAPDoc>
+<#GAPDoc Label="Template_builder_reference">
+<P/>
+Pass a GAP record <A>spec</A> describing a finite symmetry group. For example, a two-dimensional spin-half system in class AII with point group <Math>C_{4v}</Math> uses the following input.
+<P/>
+<Example><![CDATA[
+gap> info := BuildSymmetryInfo(rec(template := "point", group := "4mm",
+>     catalogDimension := 2, lift := "spin-half", azClass := "AII"));;
+gap> [Size(info.G), Dimension(info.V)];
+[ 16, 2 ]
+gap> t := info.construction.normalTimeReversal;;
+gap> [IsOne(Image(info.s,t)), IsOne(Image(info.h,t))];
+[ false, true ]
+]]></Example>
+
+<P/>
+The planar point group has eight operations. Time reversal doubles the group order to 16. The last line says that <Math>T</Math> is antiunitary (its image under <C>s</C> is nonidentity) and commutes with the Hamiltonian (its image under <C>h</C> is the identity).
+<P/>
+<P/><Emph>Choosing a template.</Emph> Set <C>spec.template</C> to one of the following strings.
+<List>
+<Mark><C>"point"</C></Mark>
+<Item>Supply <C>group</C> as a crystallographic point-group object or a catalog name such as <C>"4mm"</C> or <C>"C4v"</C>. Its action supplies the spatial matrices. The optional <C>azClass</C> field selects a tenfold-way class by name. For example, <C>"AII"</C> adds time reversal with square <Math>-1</Math>.</Item>
+<Mark><C>"magnetic-point"</C></Mark>
+<Item>Use a magnetic catalog name, including any primes, or supply a finite GAP <C>group</C>, its orthogonal <C>realSpace</C> action and an <C>antiunitary</C> grading. For a list of generator images, <C>0</C> and <C>false</C> denote unitary operations, <C>1</C> and <C>true</C> antiunitary ones. Include any independent time reversal in the group itself.</Item>
+<Mark><C>"spin-point"</C></Mark>
+<Item>Use a finite spin catalog ID or supply a finite <C>group</C> and its two actions <C>realSpace</C> and <C>spinSpace</C>. The latter acts on the three real components of the magnetic moment. An element with determinant <Math>-1</Math> on <C>spinSpace</C> is antiunitary. Keep pure-spin elements of the group even when their real-space matrices are the identity.</Item>
+<Mark><C>"custom"</C></Mark>
+<Item>Supply <C>data</C> as an existing complete <C>rec(G,s,h,omega,V)</C>. This template checks a copy of the record and puts the multiplier over finite cyclic coefficients. Its only input fields are <C>template</C> and <C>data</C>.</Item>
+</List>
+For explicit actions, pass a group homomorphism, a function of group elements, or a list in the order of <C>GeneratorsOfGroup(spec.group)</C>. Use exact real orthogonal matrices for the spatial and magnetic-moment actions. Named entries supply their own actions. For example, the following group has one combined antiunitary twofold rotation; its unitary subgroup has order one.
+<P/>
+<Example><![CDATA[
+gap> mag := BuildSymmetryInfo(rec(template := "magnetic-point",
+>     group := Group((1,2)), realSpace := [DiagonalMat([-1,-1,1])],
+>     antiunitary := [1], lift := "spin-half"));;
+gap> [Size(mag.G), Size(Kernel(mag.s))];
+[ 2, 1 ]
+]]></Example>
+
+<P/>
+<P/><Emph>Electron lift and spatial dimension.</Emph> The optional <C>lift</C> selects <C>"spin-half"</C> (default), <C>"spinless"</C> or <C>"custom"</C>. A spin-half lift uses the ambient action before spatial restriction; for a spin point group it uses the independent magnetic-moment action. A spinless lift gives the trivial electron multiplier on the input point group. With a custom lift, supply <C>omega</C> as an additive degree-two <C>StandardGCochain</C> on the input group with its antiunitary grading and coefficients in <C>ZmodnZ</C> or <C>QmodZ</C>. For an electron double group, supply its quotient by central fermion parity and the extension cocycle.
+<P/>
+<List>
+<Mark><C>catalogDimension</C></Mark>
+<Item>Select the named one-, two- or three-dimensional catalog; ordinary and magnetic names default to the three-dimensional catalog. A spin ID such as <C>"1.1.1.P@xy"</C> specifies its catalog embedding and basis.</Item>
+<Mark><C>dimension</C>, <C>spatialBasis</C></Mark>
+<Item>Restrict the chosen ambient action to an invariant subspace. Supply the dimension <Math>d</Math> (including <Math>0</Math>), or give <Math>d</Math> exact orthonormal row vectors in the ambient coordinates. With <C>dimension</C> alone the first <Math>d</Math> coordinate vectors form the basis; with neither field the full ambient space is used. Restriction preserves the full group, including operations acting trivially on the subspace.</Item>
+</List>
+For example, <C>catalogDimension := 2</C> selects a planar mirror from the planar catalog. For the three-dimensional ordinary <C>"Cs"</C> constructor, <C>spatialBasis := [[0,0,1]]</C> restricts its mirror to the normal line; <C>dimension := 2</C> restricts it to the fixed <Math>xy</Math> plane. A tagged spin ID retains the parent's three-dimensional spin action:
+<P/>
+<Example><![CDATA[
+gap> spin := BuildSymmetryInfo(rec(template := "spin-point",
+>     group := "1.1.1.P@xy", lift := "spin-half"));;
+gap> [Size(spin.G), Dimension(spin.V)];
+[ 2, 2 ]
+]]></Example>
+
+<P/>
+<P/><Emph>Normal systems and superconducting pairing.</Emph> <C>system</C> defaults to <C>"normal"</C>. For an ordinary point group, <C>timeReversalSquare := 1</C> or <C>-1</C> adds normal-state time reversal, with <C>0</C> denoting its absence. Ordinary tenfold-way presets also work with <C>azClass</C> alone, including the superconducting classes with their implicit trivial pairing. To specify a pairing explicitly, set <C>system := "bdg"</C> and pass a <C>pairing</C> record:
+<List>
+<Mark><C>rec(kind := "trivial")</C></Mark>
+<Item>Keep the full normal-state group with trivial pairing phase.</Item>
+<Mark><C>rec(kind := "character", representation := D)</C></Mark>
+<Item>Supply exact phases or one-by-one matrices for the one-dimensional pairing representation, for example <C>[E(3)]</C> on a single generator of order three.</Item>
+<Mark><C>rec(kind := "order-parameter", representation := D, vector := eta)</C></Mark>
+<Item>Supply the pairing matrices and a nonzero condensate vector. The constructor retains the subgroup preserving the complex line through <C>eta</C>. It applies complex conjugation for antiunitary elements; give just the matrix part of the action.</Item>
+</List>
+Pairing lists follow the generators of the <Emph>normal-state</Emph> group, including any added time reversal. For an electron multiplier with phase <Math>\alpha</Math>, the semilinear pairing representation has multiplier <Math>\alpha^2</Math>. An explicit BdG <C>azClass</C> requires pairing to preserve the time reversal specified by that class. The default <C>particleHoleSquare</C> is <Math>+1</Math>; use <Math>-1</Math> for an effective BdG convention with that square.
+<P/>
+<Example><![CDATA[
+gap> bdg := BuildSymmetryInfo(rec(template := "point", group := "C4v",
+>     dimension := 2, lift := "spinless", system := "bdg",
+>     pairing := rec(kind := "order-parameter",
+>         representation := g -> List([1,2], i -> g[i]{[1,2]}),
+>         vector := [1,E(4)])));;
+gap> c := bdg.construction;;
+gap> [Size(c.normalGroup), Size(c.residualGroup), Size(bdg.G)];
+[ 8, 4, 8 ]
+gap> [Length(c.brokenElements), c.particleHoleSquare];
+[ 4, 1 ]
+]]></Example>
+
+<P/>
+The four rotations preserve the line through <Math>(1,i)</Math>; the four reflections break it. Adding intrinsic particle-hole symmetry to the four retained rotations gives the final group of order eight.
+<P/>
+<P/><Emph>Reading the result.</Emph> Pass <C>info</C> directly to <C>TwistedGroupCliffordAlgebra(info)</C>. Its five algebra input fields have the following meanings:
+<List>
+<Mark><C>G</C></Mark><Item>The full finite group, including any added AZ or particle-hole operations.</Item>
+<Mark><C>s</C> and <C>h</C></Mark><Item>Group homomorphisms giving the antiunitary grading and the Hamiltonian-anticommuting grading. Test <C>IsOne(Image(info.s,g))</C> or <C>IsOne(Image(info.h,g))</C> for a trivial grading on <Math>g</Math>.</Item>
+<Mark><C>omega</C></Mark><Item>The normalized <Math>s</Math>-twisted projective multiplier in additive cyclic coefficients. Its phase encodes the multiplication law of the lifted symmetry operators.</Item>
+<Mark><C>V</C></Mark><Item>The orthogonal module used by the Clifford algebra. For the physical templates its action on <Math>g</Math> is <Math>(-1)^{s(g)}R_g</Math>, where <Math>R_g</Math> is the chosen physical real-space action restricted to the requested subspace.</Item>
+</List>
+For the three physical templates, <C>info.construction</C> also records the dimension, ambient dimension, selected row basis and, for named inputs, catalog metadata. For explicit BdG input it gives <C>normalGroup</C>, <C>residualGroup</C>, their <C>residualEmbedding</C>, the inclusion <C>physicalEmbedding</C> into <C>G</C>, and <C>particleHole</C>. <C>brokenElements</C> lists the removed operations. <C>pairingPhase(g)</C> gives the normalized phase on a residual element; <C>inputPairingPhase(g)</C> retains the phase in the input condensate convention. The two can differ by a common antiunitary gauge. In the normalized convention <Math>U_g C=\chi(g) C U_g</Math>. The constructor raises a GAP error for inconsistent specifications, such as a noninvariant spatial subspace or an incompatible AZ square.
+<P/>
+
+<#/GAPDoc>
+<#GAPDoc Label="Template_validator_reference">
+<P/>
+Pass a complete symmetry record <A>info</A> containing <C>G</C>, <C>s</C>, <C>h</C>, <C>omega</C> and <C>V</C>. The function checks finiteness, the two grading homomorphisms, normalization and the twisted cocycle identity, and the representation and metric on the orthogonal module. A valid record has <C>valid = true</C> and an empty <C>errors</C> list. On a failed check read <C>report.errors</C> for the diagnostic strings. For example:
+<P/>
+<Example><![CDATA[
+gap> info := BuildSymmetryInfo(rec(template := "point", group := "C1",
+>     dimension := 0, lift := "spinless", azClass := "D"));;
+gap> report := ValidateSymmetryInfo(info);;
+gap> [report.valid, report.errors];
+[ true, [  ] ]
+gap> bad := ShallowCopy(info);;
+gap> Unbind(bad.V);
+gap> report := ValidateSymmetryInfo(bad);;
+gap> [report.valid, report.errors];
+[ false, [ "missing field V" ] ]
+]]></Example>
+
+<P/>
+The second report identifies the missing orthogonal module. Validation concerns the algebraic symmetry record; a Hamiltonian and its spectral gap are inputs to separate calculations.
+<P/>
+
+<#/GAPDoc>
+<#GAPDoc Label="catalog_point_names_usage">
+<A>dimension</A> is 1, 2 or 3 and defaults to 3. The lists have 2, 10 and 32 entries respectively. By default, dimensions 1 and 2 use Hermann–Mauguin names, and dimension 3 uses Schoenflies names. Set the GAP option <C>notation := "Hermann-Mauguin"</C> or <C>notation := "Schoenflies"</C> to select the naming system. Either list supplies keys for <Ref Func="PointGroupData"/>.
+<Example><![CDATA[
+gap> PointGroupNames(1);
+[ "1", "m" ]
+gap> "C4v" in PointGroupNames(2 : notation := "Schoenflies");
+true
+]]></Example>
+
+
+<#/GAPDoc>
+<#GAPDoc Label="catalog_point_data_usage">
+Give a Hermann–Mauguin or Schoenflies name, or a one-based integer index in the selected catalog. <A>dimension</A> defaults to 3. In the planar catalog, <C>"4mm"</C> and <C>"C4v"</C> select the same two-dimensional action. The planar Schoenflies convention embeds a reflection with a fixed normal direction. The aliases <C>D1</C>, <C>D2</C>, <C>D3</C>, <C>D4</C> and <C>D6</C> remain valid in dimension 2. The spatial action associated with a name can change when the dimension changes.
+<P/>
+For the returned record <C>p</C>, <C>p.group</C> is the matrix group, <C>p.realSpace(g)</C> gives the exact spatial matrix of an element and <C>p.antiunitary(g)</C> returns 0. <C>p.sourceGenerators</C> gives the source generators and <C>p.catalog</C> contains both names. In the example the group has eight elements and the displayed generator rotates the plane by a quarter turn.
+<Example><![CDATA[
+gap> p := PointGroupData("4mm", 2);;
+gap> [ Size(p.group), p.catalog.schoenflies ];
+[ 8, "C4v" ]
+gap> r := First(GeneratorsOfGroup(p.group), g -> Order(g) = 4);;
+gap> p.realSpace(r);
+[ [ 0, -1 ], [ 1, 0 ] ]
+]]></Example>
+
+
+<#/GAPDoc>
+<#GAPDoc Label="catalog_magnetic_names_usage">
+<A>dimension</A> is 1, 2 or 3 and defaults to 3. The corresponding catalogs contain 5, 31 and 122 magnetic point groups, including the gray groups. Use the full Hermann–Mauguin symbol, including the prime marks, as input to <Ref Func="MagneticPointGroupData"/>. For example, <C>"m'"</C> below has a single antiunitary reflection as its nonidentity element.
+<Example><![CDATA[
+gap> MagneticPointGroupNames(1);
+[ "1", "1'", "m", "m1'", "m'" ]
+]]></Example>
+
+
+<#/GAPDoc>
+<#GAPDoc Label="catalog_magnetic_data_usage">
+Supply a magnetic Hermann–Mauguin symbol or an integer index local to the selected dimension (default 3). The three-dimensional catalog also accepts the upstream three-part magnetic point-group identifier as a string, recorded in <C>catalog.bns</C>. Obtain valid symbols from <Ref Func="MagneticPointGroupNames"/>.
+<P/>
+In the returned record <C>m</C>, <C>m.group</C> is a permutation group on the full operations, <C>m.realSpace(g)</C> is the spatial matrix, and <C>m.antiunitary(g)</C> is 0 for a unitary or 1 for an antiunitary operation. Elements that share a spatial matrix can have distinct antiunitary flags. <C>m.catalog</C> gives the entry metadata and <C>m.sourceGenerators</C> the original generators. For the magnetic line group below, the returned one-by-one matrix reverses the spatial coordinate and the flag 1 specifies complex conjugation.
+<Example><![CDATA[
+gap> m := MagneticPointGroupData("m'", 1);;
+gap> g := First(Elements(m.group), g -> m.antiunitary(g) = 1);;
+gap> [ m.realSpace(g), m.antiunitary(g) ];
+[ [ [ -1 ] ], 1 ]
+]]></Example>
+
+
+<#/GAPDoc>
+<#GAPDoc Label="catalog_spin_list_usage">
+With no argument or with <A>dimension</A> equal to 3, the function lists the 1127 finite entries in the bundled SPGENPOS catalog. Each record includes the full <C>id</C>, the <C>order</C> of the spin point group, and <C>spatialParent</C> with both ordinary point-group names for the spatial image. Use the full ID to retrieve the group and actions with <Ref Func="FiniteSpinPointGroupData"/>. For the entry below the group has order eight and its spatial parent is <Math>D_{2h}</Math>.
+<Example><![CDATA[
+gap> entries := FiniteSpinPointGroupCatalog();;
+gap> Length(entries);
+1127
+gap> entry := First(entries, e -> e.id = "8.87");;
+gap> [ entry.id, entry.order, entry.spatialParent.schoenflies ];
+[ "8.87", 8, "D2h" ]
+]]></Example>
+
+With <A>dimension</A> equal to 1 or 2, the function lists invariant Cartesian axes (<C>x</C>, <C>y</C>, <C>z</C>) or planes (<C>xy</C>, <C>xz</C>, <C>yz</C>) of the finite three-dimensional parents. Each ID appends <C>@</C> and its embedding, such as <C>"1.1.1.P@xy"</C>. Use <C>parentId</C> and <C>spatialBasis</C> to identify the parent and its chosen subspace. Several parent groups can give equivalent actions on a subspace.
+
+<#/GAPDoc>
+<#GAPDoc Label="catalog_spin_data_usage">
+Supply a full SPGENPOS string ID, including any suffix for a coplanar group or added time reversal. An integer selects a noncoplanar reference entry by Litvin number. To select a line or plane, use an ID with the embedding tag returned by <Ref Func="FiniteSpinPointGroupCatalog"/>. A tagged ID determines the spatial dimension. An optional <A>dimension</A> argument must agree with it. Untagged IDs select a three-dimensional entry.
+<P/>
+The result <C>p</C> contains the full <C>group</C>, <C>catalog</C> and <C>sourceGenerators</C>. For a group element <C>g</C>, <C>p.realSpace(g)</C> acts on position and <C>p.spinSpace(g)</C> is a three-by-three orthogonal matrix acting on magnetic moments. <C>p.antiunitary(g)</C> is 1 when the spin matrix has determinant <Math>-1</Math>, and 0 otherwise. A restricted entry also carries the original <C>ambientRealSpace</C> action and the row basis <C>spatialBasis</C>. In the following group the antiunitary element fixes the entire spatial plane and reverses the third spin component.
+<Example><![CDATA[
+gap> p := FiniteSpinPointGroupData("1.1.1.P@xy", 2);;
+gap> g := First(Elements(p.group), g -> p.antiunitary(g) = 1);;
+gap> p.realSpace(g);
+[ [ 1, 0 ], [ 0, 1 ] ]
+gap> p.spinSpace(g);
+[ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, -1 ] ]
+]]></Example>
+
+
+<#/GAPDoc>
+<#GAPDoc Label="RS_lattice_example">
+<P/>
+This example enters the Majorana chain of Sec. 4.1. The forward bond matrix is real here, so its transpose gives the reverse bond. The class-D symmetry fixes sites and acts by <Math>\sigma_x</Math> followed by complex conjugation.
+<Example><![CDATA[
+gap> info := BuildSymmetryInfo(rec(template := "point", group := "C1",
+>     dimension := 1, lift := "spinless", azClass := "D"));;
+gap> sx := [[0,1],[1,0]];; sz := DiagonalMat([1,-1]);;
+gap> hop := [[1,1],[-1,-1]]/2;;
+gap> action := function(g)
+>     if IsOne(g) then return IdentityMat(2); fi;
+gap>     return sx;
+gap> end;;
+gap> model := rec(reference := sz,
+>     generators := List(GeneratorsOfGroup(info.G), action),
+>     sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),
+>     neighbors := x -> [x-[1], x, x+[1]],
+>     block := function(x,y)
+>         if y = x+[1] then return hop; fi;
+gap>         if y = x-[1] then return TransposedMat(hop); fi;
+gap>         return 0*sz;
+gap>     end);;
+gap> answer := RSClassifyRealSpace(info, model, 2);;
+gap> [answer.status, answer.moduli, answer.coordinates];
+[ "classified", [ 2 ], [ 1 ] ]
+]]></Example>
+
+At <Math>R=2</Math> the class is <Math>1\in\mathbb Z/2</Math>. For an editable model and its Python equivalent see <Ref Subsect="Chapter_Introduction_Section_Computing_a_real-space_topological_class_Subsection_Supply_your_own_Hamiltonian"/>.
+
+<#/GAPDoc>
+<#GAPDoc Label="RS_Hamiltonian_example">
+<P/>
+For a single orbital in class A, take <Math>e=(1)</Math> and <Math>H=(-2)</Math>. The relative coordinate counts a single reference flip. The second call illustrates the status for a gapless input.
+<Example><![CDATA[
+gap> info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",
+>     dimension := 0, lift := "spinless", azClass := "A"));;
+gap> A0 := TwistedGroupCliffordAlgebra(info0);;
+gap> rep0 := Hamiltonians(A0)[1];;
+gap> rep0.M;
+[ [ 1 ] ]
+gap> answer := RSClassifyHamiltonian(A0, rep0, [[-2]]);;
+gap> [answer.status, ClassificationInfo(A0), answer.coordinates];
+[ "classified", [ 0 ], [ 1 ] ]
+gap> answer := RSClassifyHamiltonian(A0, rep0, [[0]]);;
+gap> [answer.status, IsBound(answer.coordinates)];
+[ "near_zero", false ]
+]]></Example>
+
+The first result is the element <Math>+1\in\mathbb Z</Math>. In the second result <C>near_zero</C> means that the spectrum reaches the numerical zero threshold.
+
+<#/GAPDoc>
+<#GAPDoc Label="RS_mass_example">
+<P/>
+For one class-A orbital, compare the reference with its negative.
+<Example><![CDATA[
+gap> info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",
+>     dimension := 0, lift := "spinless", azClass := "A"));;
+gap> A0 := TwistedGroupCliffordAlgebra(info0);;
+gap> rep0 := Hamiltonians(A0)[1];;
+gap> atRef := RSClassifyMass(A0, rep0, rep0.M);;
+gap> flipped := RSClassifyMass(A0, rep0, -rep0.M);;
+gap> [atRef.coordinates, flipped.coordinates, flipped.flipDimension];
+[ [ 0 ], [ 1 ], 1 ]
+]]></Example>
+
+The first mass agrees with the reference. The second flips its single orbital, so the relative class is the positive generator.
+
+<#/GAPDoc>
+<#GAPDoc Label="RS_data_example">
+<P/>
+Inspect the classification factor and its standard column module for a zero-dimensional system in class A.
+<Example><![CDATA[
+gap> info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",
+>     dimension := 0, lift := "spinless", azClass := "A"));;
+gap> A0 := TwistedGroupCliffordAlgebra(info0);;
+gap> data := RSClassificationData(A0);;
+gap> [data.moduli, data.realDimensions, data.moduleDivisionDimensions];
+[ [ 0 ], [ 2 ], [ 2 ] ]
+gap> Sum(data.moduleProjections) = One(A0);
+true
+]]></Example>
+
+There is one integer coordinate. A standard column is one complex orbital of real dimension two, and the single projection is the identity.
 
 <#/GAPDoc>

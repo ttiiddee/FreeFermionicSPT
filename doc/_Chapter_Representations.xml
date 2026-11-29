@@ -9,13 +9,15 @@
 <Heading>Classifications</Heading>
 
 <P/>
+To determine the class of a given Hamiltonian in this group, see <Ref Func="RSClassifyHamiltonian"/> for a finite matrix or <Ref Func="RSClassifyRealSpace"/> for a lattice model.
+<P/>
 <ManSection Label="`Classification`">
   <Attr Arg="A" Name="ClassificationInfo" Label="for IsTwistedGroupCliffordAlgebra"/>
   <Attr Arg="A" Name="Classification" Label="for IsTwistedGroupCliffordAlgebra"/>
   <Attr Arg="A" Name="ClassificationSymmetryClass" Label="for IsTwistedGroupCliffordAlgebra"/>
  <Description>
 <Code>ClassificationInfo(A)</Code> returns a list <Code>[a1, a2,...]</Code>. When <Code>ai = 0</Code>, it corresponds <Math>\mathbb{Z}</Math>. When <Code>ai = n</Code>, it corresponds to <Math>\mathbb{Z}_n</Math>. <Math>\mathbb{Z}_1</Math> is actually 0.
-<Code>Classification(A)</Code> returns a <Code>FGAb</Code>.
+<Code>Classification(A)</Code> returns a <Code>FGAb</Code>. Each nontrivial coordinate is the class of the standard graded column module in the corresponding complete <Code>Z2WedderburnDecomposition(A)</Code> component. In particular, <Code>Hamiltonians(A)[i].M</Code> is its grading, with +1 on the even part. Integer coordinates in all classification maps use this same convention.
 <Code>ClassificationSymmetryClass(A)</Code> returns a list of <Code>[&quot;real&quot;, n]</Code> or <Code>[&quot;complex&quot;, m]</Code>. <Code>n</Code> takes valuesin <Math>0\dots 7</Math> and <Code>m</Code> takes values in 0 or 1, which correspond to 8 real classes and 2 complex classes.
  </Description>
 </ManSection>
@@ -24,8 +26,19 @@
   <Oper Arg="A, H" Name="ClassificationOfSubgroupInfo" Label="for IsTwistedGroupCliffordAlgebra, IsGroup"/>
   <Oper Arg="A, H" Name="ClassificationOfSubgroup" Label="for IsTwistedGroupCliffordAlgebra, IsGroup"/>
  <Description>
-<Code>ClassificationOfSubgroupInfo(A, H)</Code> returns a record <Code>rec(matrix := m, B := B, mapping := induced_mapping, kernel := Kernel(induced_mapping))</Code>.
+The algebra inclusion from the subgroup algebra B into A induces the restriction K(A) to K(B). Rows are B coordinates and columns are A coordinates, in the standard graded-column convention. <Code>ClassificationOfSubgroupInfo(A, H)</Code> returns a record <Code>rec(matrix := m, B := B, mapping := induced_mapping, kernel := Kernel(induced_mapping))</Code>.
 <Code>ClassificationOfSubgroup(A, H)</Code> returns the <Code>SubFGAb</Code> of <Code>Classification(A)</Code> that is trivial as an element in <Code>Classification(B)</Code>, where <Code>B</Code> is the subalgebra of <Code>A</Code> determined by the subgroup <Code>H</Code>.
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Oper Arg="A, H" Name="InducedMappingOnClassification" Label="for IsTwistedGroupCliffordAlgebra, IsGroup"/>
+ <Returns>a homomorphism from <Code>Classification(A)</Code> to <Code>Classification(B)</Code>
+</Returns>
+ <Description>
+Return the mapping field of <Code>ClassificationOfSubgroupInfo(A,H)</Code>,
+ where B is the subgroup algebra. Columns use the source generators and rows
+ use the target generators in the same complete-WA grading convention.
  </Description>
 </ManSection>
 
@@ -33,7 +46,7 @@
   <Oper Arg="A, W" Name="ClassificationOfMoreSphereInfo" Label="for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule"/>
   <Oper Arg="A, W" Name="ClassificationOfMoreSphere" Label="for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule"/>
  <Description>
-<Code>ClassificationOfMoreSphereInfo(A, W)</Code> returns a record <Code>rec(matrix := m, B := B, mapping := induced_mapping, images := Images(induced_mapping))</Code>.
+With B constructed from V plus W, forgetting the added W Clifford generators induces K(B) to K(A). Rows are A coordinates and columns are B coordinates. The implementation includes the relative Pin lifts of the two separation maps. <Code>ClassificationOfMoreSphereInfo(A, W)</Code> returns a record <Code>rec(matrix := m, B := B, mapping := induced_mapping, images := Images(induced_mapping))</Code>.
 <Code>ClassificationOfMoreSphere(A, W)</Code> returns the <Code>SubFGAb</Code> of <Code>Classification(A)</Code> that is the image of <Code>Classification(B)</Code>, where <Code>B</Code> is an extended algebra defined by <Math>V\oplus W</Math>.
  </Description>
 </ManSection>

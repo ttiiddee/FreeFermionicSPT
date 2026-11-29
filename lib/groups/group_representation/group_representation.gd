@@ -77,6 +77,14 @@ DeclareAttribute( "SimpleModules", IsAlgebra );
 #! @Description This is the $\mathbb{Z}_2$-graded Wedderburn-Artin decomposition of $A_{\mathrm{sym}}^{(V,Q)}$.
 DeclareAttribute( "Z2WedderburnDecomposition", IsAlgebra );
 
+# Internal factorization of the complete WA map, before the Pin separation map.
+# FFSPTSeparatedWedderburnDecomposition( A )
+# Cache populated by Z2WedderburnDecomposition(A), not an independently built
+# decomposition. Entry i has domain Range(SeperationOfVariable(A)); composing
+# it with that separation map gives complete WA entry i. The cache lets integer
+# trace normalization compare actual gradings without expanding an inverse map.
+DeclareAttribute("FFSPTSeparatedWedderburnDecomposition", IsTwistedGroupCliffordAlgebra);
+
 ############################################################
 # for twisted group algebra
 

@@ -1,6 +1,21 @@
 #############################################################################
 # RealCyclotomics
 
+# This is copied from cyclotom.g.
+BindGlobal( "RealCyclotomics", Objectify( NewType(
+    CollectionsFamily( CyclotomicsFamily ),
+    IsRealCyclotomics and IsAttributeStoringRep ),
+    rec() ) );
+SetName( RealCyclotomics, "RealCyclotomics" );
+SetLeftActingDomain( RealCyclotomics, Rationals );
+SetIsFiniteDimensional( RealCyclotomics, false );
+SetIsFinite( RealCyclotomics, false );
+# This is not ture.
+SetIsWholeFamily( RealCyclotomics, false );
+SetDegreeOverPrimeField( RealCyclotomics, infinity );
+SetDimension( RealCyclotomics, infinity );
+SetRepresentative(RealCyclotomics, 0);
+
 InstallMethod( IsRealCyclotomic, [ IsCyclotomic ], x -> ComplexConjugate(x) = x );
 
 # With this, we can also use IsSubset, so when construct a vectorspace, it will set the space to be IsGaussianRowSpace. Then we can use basis.

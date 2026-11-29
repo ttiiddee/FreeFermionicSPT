@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "snapshotDate": "2026-11-07",
+  "assembledAt": "2026-11-06T18:18:25.871084+00:00",
+  "inputs": 1518,
+  "pointInputs": 886,
+  "magneticInputs": 632,
+  "completeInputs": 1518,
+  "patterns": 17682,
+  "containmentChecks": 24754,
+  "dimensions": {
+    "1": {
+      "inputs": 60,
+      "pointInputs": 40,
+      "magneticInputs": 20,
+      "completeInputs": 60,
+      "patterns": 120,
+      "computedDate": "2026-11-07"
+    },
+    "2": {
+      "inputs": 324,
+      "pointInputs": 200,
+      "magneticInputs": 124,
+      "completeInputs": 324,
+      "patterns": 1300,
+      "computedDate": "2026-11-07"
+    },
+    "3": {
+      "inputs": 1134,
+      "pointInputs": 646,
+      "magneticInputs": 488,
+      "completeInputs": 1134,
+      "patterns": 16262,
+      "computedDate": "2026-11-04"
+    }
+  },
+  "lowDimensionalCatalog": {
+    "version": "lowdim-v1",
+    "equivalence": "mutual-equivariant-maps",
+    "regionScope": "finite-invariant-subcomplexes",
+    "inputs": 384,
+    "patterns": 1420,
+    "containmentChecks": 1144,
+    "crossFamilyControls": {
+      "completedInputControls": 96,
+      "patternsCompared": 344,
+      "controlsByType": {
+        "I": 48,
+        "II": 48
+      },
+      "pendingControls": 0,
+      "bulkMismatches": 0,
+      "patternMismatches": 0
+    },
+    "magneticTSC": "Trivial pairing; original magnetic antiunitarity retained.",
+    "spinCatalog": "Finite spin-group embeddings remain available on demand; not enumerated in this batch."
+  },
+  "preserved3D": {
+    "computedDate": "2026-11-04",
+    "inputs": 1134,
+    "pointInputs": 646,
+    "magneticInputs": 488,
+    "completeInputs": 1134,
+    "patterns": 16262,
+    "containmentChecks": 23610,
+    "catalog": {
+      "Sn": 7,
+      "Dnh": 30,
+      "Td": 30,
+      "Oh": 30
+    },
+    "oldPointPatterns": 8316,
+    "currentPointPatterns": 8742,
+    "addedPointPatterns": 426,
+    "correctedOldPatterns": 1,
+    "coordinateChangeInputs": 7,
+    "crossFamilyControls": {
+      "completedInputControls": 256,
+      "bulkInvariantMatches": 256,
+      "inputsWithMatchingPatternCatalogs": 248,
+      "patternsCompared": 3432,
+      "geometrySkipped": 8,
+      "pendingControls": 0,
+      "bulkMismatches": 0,
+      "patternMismatches": 0
+    },
+    "sha256": "6fc0cdc90a195a1fb182bf50053e347a90fb1059d67e1ce889d5aee83e6a5de6",
+    "magneticTSC": "Trivial pairing; original magnetic antiunitarity retained."
+  },
+  "sha256": "23580d784417e30668585c0fa0197f463bd50bd562922455d0e9207f4663b833"
+}

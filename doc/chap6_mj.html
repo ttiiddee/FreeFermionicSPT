@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<script type="text/javascript"
+  src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+</script>
+<title>GAP (freefermionicSPT) - Chapter 6: Using symmetry templates</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap6"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chap5_mj.html">5</a>  <a href="chap6_mj.html">6</a>  <a href="chap7_mj.html">7</a>  <a href="chap8_mj.html">8</a>  <a href="chapInd_mj.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0_mj.html">[Top of Book]</a>&nbsp;  <a href="chap0_mj.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap5_mj.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap7_mj.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap6.html">[MathJax off]</a></p>
+<p><a id="X794137AC81971311" name="X794137AC81971311"></a></p>
+<div class="ChapSects"><a href="chap6_mj.html#X794137AC81971311">6 <span class="Heading">Using symmetry templates</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap6_mj.html#X80D991C879286DFF">6.1 <span class="Heading">Constructing symmetry data</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap6_mj.html#X801E40507BF0BEB4">6.1-1 BuildSymmetryInfo</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap6_mj.html#X8194BF057D086667">6.2 <span class="Heading">Checking symmetry data</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap6_mj.html#X845AC93A82C9344F">6.2-1 ValidateSymmetryInfo</a></span>
+</div></div>
+</div>
+
+<h3>6 <span class="Heading">Using symmetry templates</span></h3>
+
+<p>Use <code class="func">BuildSymmetryInfo</code> (<a href="chap6_mj.html#X801E40507BF0BEB4"><span class="RefLink">6.1-1</span></a>) to turn a physical symmetry specification into the record accepted by <code class="func">TwistedGroupCliffordAlgebra</code> (<a href="chap2_mj.html#X873582768216AB0C"><span class="RefLink">2.1-3</span></a>). Use <code class="func">ValidateSymmetryInfo</code> (<a href="chap6_mj.html#X845AC93A82C9344F"><span class="RefLink">6.2-1</span></a>) to check a record you have constructed yourself. Chapter <a href="chap7_mj.html#X7E4B300D7F10AC0D"><span class="RefLink">7</span></a> lists the point groups you can select by name.</p>
+
+<p><a id="X80D991C879286DFF" name="X80D991C879286DFF"></a></p>
+
+<h4>6.1 <span class="Heading">Constructing symmetry data</span></h4>
+
+<p><a id="X801E40507BF0BEB4" name="X801E40507BF0BEB4"></a></p>
+
+<h5>6.1-1 BuildSymmetryInfo</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; BuildSymmetryInfo</code>( <var class="Arg">spec</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a symmetry record with fields <code class="code">G</code>, <code class="code">s</code>, <code class="code">h</code>, <code class="code">omega</code> and <code class="code">V</code></p>
+
+<p>Construct the group, gradings, multiplier and Clifford module from a finite physical symmetry specification.</p>
+
+<p>Pass a GAP record <var class="Arg">spec</var> describing a finite symmetry group. For example, a two-dimensional spin-half system in class AII with point group <span class="SimpleMath">\(C_{4v}\)</span> uses the following input.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">info := BuildSymmetryInfo(rec(template := "point", group := "4mm",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    catalogDimension := 2, lift := "spin-half", azClass := "AII"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[Size(info.G), Dimension(info.V)];</span>
+[ 16, 2 ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">t := info.construction.normalTimeReversal;;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[IsOne(Image(info.s,t)), IsOne(Image(info.h,t))];</span>
+[ false, true ]
+</pre></div>
+
+<p>The planar point group has eight operations. Time reversal doubles the group order to 16. The last line says that <span class="SimpleMath">\(T\)</span> is antiunitary (its image under <code class="code">s</code> is nonidentity) and commutes with the Hamiltonian (its image under <code class="code">h</code> is the identity).</p>
+
+<p><em>Choosing a template.</em> Set <code class="code">spec.template</code> to one of the following strings.</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">"point"</code></strong></dt>
+<dd><p>Supply <code class="code">group</code> as a crystallographic point-group object or a catalog name such as <code class="code">"4mm"</code> or <code class="code">"C4v"</code>. Its action supplies the spatial matrices. The optional <code class="code">azClass</code> field selects a tenfold-way class by name. For example, <code class="code">"AII"</code> adds time reversal with square <span class="SimpleMath">\(-1\)</span>.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">"magnetic-point"</code></strong></dt>
+<dd><p>Use a magnetic catalog name, including any primes, or supply a finite GAP <code class="code">group</code>, its orthogonal <code class="code">realSpace</code> action and an <code class="code">antiunitary</code> grading. For a list of generator images, <code class="code">0</code> and <code class="code">false</code> denote unitary operations, <code class="code">1</code> and <code class="code">true</code> antiunitary ones. Include any independent time reversal in the group itself.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">"spin-point"</code></strong></dt>
+<dd><p>Use a finite spin catalog ID or supply a finite <code class="code">group</code> and its two actions <code class="code">realSpace</code> and <code class="code">spinSpace</code>. The latter acts on the three real components of the magnetic moment. An element with determinant <span class="SimpleMath">\(-1\)</span> on <code class="code">spinSpace</code> is antiunitary. Keep pure-spin elements of the group even when their real-space matrices are the identity.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">"custom"</code></strong></dt>
+<dd><p>Supply <code class="code">data</code> as an existing complete <code class="code">rec(G,s,h,omega,V)</code>. This template checks a copy of the record and puts the multiplier over finite cyclic coefficients. Its only input fields are <code class="code">template</code> and <code class="code">data</code>.</p>
+
+</dd>
+</dl>
+<p>For explicit actions, pass a group homomorphism, a function of group elements, or a list in the order of <code class="code">GeneratorsOfGroup(spec.group)</code>. Use exact real orthogonal matrices for the spatial and magnetic-moment actions. Named entries supply their own actions. For example, the following group has one combined antiunitary twofold rotation; its unitary subgroup has order one.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">mag := BuildSymmetryInfo(rec(template := "magnetic-point",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    group := Group((1,2)), realSpace := [DiagonalMat([-1,-1,1])],</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    antiunitary := [1], lift := "spin-half"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[Size(mag.G), Size(Kernel(mag.s))];</span>
+[ 2, 1 ]
+</pre></div>
+
+<p><em>Electron lift and spatial dimension.</em> The optional <code class="code">lift</code> selects <code class="code">"spin-half"</code> (default), <code class="code">"spinless"</code> or <code class="code">"custom"</code>. A spin-half lift uses the ambient action before spatial restriction; for a spin point group it uses the independent magnetic-moment action. A spinless lift gives the trivial electron multiplier on the input point group. With a custom lift, supply <code class="code">omega</code> as an additive degree-two <code class="code">StandardGCochain</code> on the input group with its antiunitary grading and coefficients in <code class="code">ZmodnZ</code> or <code class="code">QmodZ</code>. For an electron double group, supply its quotient by central fermion parity and the extension cocycle.</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">catalogDimension</code></strong></dt>
+<dd><p>Select the named one-, two- or three-dimensional catalog; ordinary and magnetic names default to the three-dimensional catalog. A spin ID such as <code class="code">"1.1.1.P@xy"</code> specifies its catalog embedding and basis.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">dimension</code>, <code class="code">spatialBasis</code></strong></dt>
+<dd><p>Restrict the chosen ambient action to an invariant subspace. Supply the dimension <span class="SimpleMath">\(d\)</span> (including <span class="SimpleMath">\(0\)</span>), or give <span class="SimpleMath">\(d\)</span> exact orthonormal row vectors in the ambient coordinates. With <code class="code">dimension</code> alone the first <span class="SimpleMath">\(d\)</span> coordinate vectors form the basis; with neither field the full ambient space is used. Restriction preserves the full group, including operations acting trivially on the subspace.</p>
+
+</dd>
+</dl>
+<p>For example, <code class="code">catalogDimension := 2</code> selects a planar mirror from the planar catalog. For the three-dimensional ordinary <code class="code">"Cs"</code> constructor, <code class="code">spatialBasis := [[0,0,1]]</code> restricts its mirror to the normal line; <code class="code">dimension := 2</code> restricts it to the fixed <span class="SimpleMath">\(xy\)</span> plane. A tagged spin ID retains the parent's three-dimensional spin action:</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">spin := BuildSymmetryInfo(rec(template := "spin-point",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    group := "1.1.1.P@xy", lift := "spin-half"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[Size(spin.G), Dimension(spin.V)];</span>
+[ 2, 2 ]
+</pre></div>
+
+<p><em>Normal systems and superconducting pairing.</em> <code class="code">system</code> defaults to <code class="code">"normal"</code>. For an ordinary point group, <code class="code">timeReversalSquare := 1</code> or <code class="code">-1</code> adds normal-state time reversal, with <code class="code">0</code> denoting its absence. Ordinary tenfold-way presets also work with <code class="code">azClass</code> alone, including the superconducting classes with their implicit trivial pairing. To specify a pairing explicitly, set <code class="code">system := "bdg"</code> and pass a <code class="code">pairing</code> record:</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">rec(kind := "trivial")</code></strong></dt>
+<dd><p>Keep the full normal-state group with trivial pairing phase.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">rec(kind := "character", representation := D)</code></strong></dt>
+<dd><p>Supply exact phases or one-by-one matrices for the one-dimensional pairing representation, for example <code class="code">[E(3)]</code> on a single generator of order three.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">rec(kind := "order-parameter", representation := D, vector := eta)</code></strong></dt>
+<dd><p>Supply the pairing matrices and a nonzero condensate vector. The constructor retains the subgroup preserving the complex line through <code class="code">eta</code>. It applies complex conjugation for antiunitary elements; give just the matrix part of the action.</p>
+
+</dd>
+</dl>
+<p>Pairing lists follow the generators of the <em>normal-state</em> group, including any added time reversal. For an electron multiplier with phase <span class="SimpleMath">\(\alpha\)</span>, the semilinear pairing representation has multiplier <span class="SimpleMath">\(\alpha^2\)</span>. An explicit BdG <code class="code">azClass</code> requires pairing to preserve the time reversal specified by that class. The default <code class="code">particleHoleSquare</code> is <span class="SimpleMath">\(+1\)</span>; use <span class="SimpleMath">\(-1\)</span> for an effective BdG convention with that square.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">bdg := BuildSymmetryInfo(rec(template := "point", group := "C4v",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    dimension := 2, lift := "spinless", system := "bdg",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    pairing := rec(kind := "order-parameter",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">        representation := g -&gt; List([1,2], i -&gt; g[i]{[1,2]}),</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">        vector := [1,E(4)])));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">c := bdg.construction;;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[Size(c.normalGroup), Size(c.residualGroup), Size(bdg.G)];</span>
+[ 8, 4, 8 ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[Length(c.brokenElements), c.particleHoleSquare];</span>
+[ 4, 1 ]
+</pre></div>
+
+<p>The four rotations preserve the line through <span class="SimpleMath">\((1,i)\)</span>; the four reflections break it. Adding intrinsic particle-hole symmetry to the four retained rotations gives the final group of order eight.</p>
+
+<p><em>Reading the result.</em> Pass <code class="code">info</code> directly to <code class="code">TwistedGroupCliffordAlgebra(info)</code>. Its five algebra input fields have the following meanings:</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">G</code></strong></dt>
+<dd><p>The full finite group, including any added AZ or particle-hole operations.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">s</code> and <code class="code">h</code></strong></dt>
+<dd><p>Group homomorphisms giving the antiunitary grading and the Hamiltonian-anticommuting grading. Test <code class="code">IsOne(Image(info.s,g))</code> or <code class="code">IsOne(Image(info.h,g))</code> for a trivial grading on <span class="SimpleMath">\(g\)</span>.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">omega</code></strong></dt>
+<dd><p>The normalized <span class="SimpleMath">\(s\)</span>-twisted projective multiplier in additive cyclic coefficients. Its phase encodes the multiplication law of the lifted symmetry operators.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">V</code></strong></dt>
+<dd><p>The orthogonal module used by the Clifford algebra. For the physical templates its action on <span class="SimpleMath">\(g\)</span> is <span class="SimpleMath">\((-1)^{s(g)}R_g\)</span>, where <span class="SimpleMath">\(R_g\)</span> is the chosen physical real-space action restricted to the requested subspace.</p>
+
+</dd>
+</dl>
+<p>For the three physical templates, <code class="code">info.construction</code> also records the dimension, ambient dimension, selected row basis and, for named inputs, catalog metadata. For explicit BdG input it gives <code class="code">normalGroup</code>, <code class="code">residualGroup</code>, their <code class="code">residualEmbedding</code>, the inclusion <code class="code">physicalEmbedding</code> into <code class="code">G</code>, and <code class="code">particleHole</code>. <code class="code">brokenElements</code> lists the removed operations. <code class="code">pairingPhase(g)</code> gives the normalized phase on a residual element; <code class="code">inputPairingPhase(g)</code> retains the phase in the input condensate convention. The two can differ by a common antiunitary gauge. In the normalized convention <span class="SimpleMath">\(U_g C=\chi(g) C U_g\)</span>. The constructor raises a GAP error for inconsistent specifications, such as a noninvariant spatial subspace or an incompatible AZ square.</p>
+
+<p><a id="X8194BF057D086667" name="X8194BF057D086667"></a></p>
+
+<h4>6.2 <span class="Heading">Checking symmetry data</span></h4>
+
+<p><a id="X845AC93A82C9344F" name="X845AC93A82C9344F"></a></p>
+
+<h5>6.2-1 ValidateSymmetryInfo</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; ValidateSymmetryInfo</code>( <var class="Arg">info</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record with a Boolean <code class="code">valid</code> and a list of strings <code class="code">errors</code></p>
+
+<p>Check whether a record supplies consistent finite symmetry data to the algebra routines.</p>
+
+<p>Pass a complete symmetry record <var class="Arg">info</var> containing <code class="code">G</code>, <code class="code">s</code>, <code class="code">h</code>, <code class="code">omega</code> and <code class="code">V</code>. The function checks finiteness, the two grading homomorphisms, normalization and the twisted cocycle identity, and the representation and metric on the orthogonal module. A valid record has <code class="code">valid = true</code> and an empty <code class="code">errors</code> list. On a failed check read <code class="code">report.errors</code> for the diagnostic strings. For example:</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">info := BuildSymmetryInfo(rec(template := "point", group := "C1",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    dimension := 0, lift := "spinless", azClass := "D"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">report := ValidateSymmetryInfo(info);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[report.valid, report.errors];</span>
+[ true, [  ] ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">bad := ShallowCopy(info);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">Unbind(bad.V);</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">report := ValidateSymmetryInfo(bad);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[report.valid, report.errors];</span>
+[ false, [ "missing field V" ] ]
+</pre></div>
+
+<p>The second report identifies the missing orthogonal module. Validation concerns the algebraic symmetry record; a Hamiltonian and its spectral gap are inputs to separate calculations.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0_mj.html">[Top of Book]</a>&nbsp;  <a href="chap0_mj.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap5_mj.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap7_mj.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0_mj.html">Top</a>  <a href="chap1_mj.html">1</a>  <a href="chap2_mj.html">2</a>  <a href="chap3_mj.html">3</a>  <a href="chap4_mj.html">4</a>  <a href="chap5_mj.html">5</a>  <a href="chap6_mj.html">6</a>  <a href="chap7_mj.html">7</a>  <a href="chap8_mj.html">8</a>  <a href="chapInd_mj.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>

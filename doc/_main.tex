@@ -74,7 +74,8 @@
 %% depth of toc
 \setcounter{tocdepth}{1}
 
-
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true}
 
 
 
@@ -125,6 +126,22 @@
 {
   
 
+ This package implements computations from three papers on free fermions.
+Choose the question that matches your calculation. 
+
+ 
+\begin{itemize}
+\item \emph{Algebra of free fermions: Classifying spaces, Hamiltonians, and computation} (Tian Yuan and Yang Qi, \href{https://doi.org/10.1103/llyv-nn5q} {Phys. Rev. B 114, 165101}). Given the symmetries, compute the classification group and construct Dirac
+Hamiltonians for its generators. Start with the symmetry template in Section \ref{Chapter_Introduction_Section_Symmetry_algebras_and_classification_groups}.
+\item \emph{Computing free\texttt{\symbol{45}}fermion topology in real space}. Given a lattice Hamiltonian, its symmetries and a reference, compute its
+relative topological indices at a chosen radius. Section \ref{Chapter_Introduction_Section_Computing_a_real-space_topological_class} starts with the SSH chain from Sec. 4.1 of the paper.
+\item \emph{Anomaly Patterns and Higher\texttt{\symbol{45}}Order boundary Anomalies of
+Topological Crystalline States}. This paper asks which bulk classes admit a gapped boundary on a given
+symmetry\texttt{\symbol{45}}invariant region. Section \ref{Chapter_Introduction_Section_Boundary_anomaly_patterns} tests the rotation\texttt{\symbol{45}}protected bulk phase in the paper's
+fourfold\texttt{\symbol{45}}rotation example.
+\end{itemize}
+ 
+
  
 \section{\textcolor{Chapter }{Start Up}}\label{Chapter_Introduction_Section_Start_Up}
 \logpage{[ 1, 1, 0 ]}
@@ -132,29 +149,57 @@
 {
   
 
- This package is based on our papers $\color{red}{\textrm{(add this later)}}$. 
+ The algebra examples require GAP. The real\texttt{\symbol{45}}space examples
+use GAP for the symmetry algebra and Python 3.10 or later with the numerical
+libraries. From the package root, install those libraries once with \texttt{python \texttt{\symbol{45}}m pip install \texttt{\symbol{45}}r
+python/real{\textunderscore}space/requirements.txt}. 
 
- The functions related to anomaly patterns need unofficial packages \texttt{FGAb} and \texttt{poset}. \texttt{FGAb} is a package for finitely generated abelian groups developed by myself, see
-the \href{https://github.com/ttiiddee/FGAb} {homepage}. \texttt{poset} is a package for poset, see their \href{https://github.com/isadofschi/posets} {homepage}. \texttt{FGAb} is used to 
+ Install the package under \texttt{pkg/freefermionicSPT} in a GAP root. The dependencies listed in \texttt{PackageInfo.g} include \href{https://github.com/ttiiddee/FGAb} {FGAb} and \href{https://github.com/isadofschi/posets} {posets}. The exact algebra routines use PARI/GP through Alnuth, so make the \texttt{gp} executable available on \texttt{PATH}. For a separate local GAP root, call \texttt{ExtendRootDirectories(["/path/to/root"])} first. Then start the package in GAP. 
 
- You first need to \texttt{LoadPackage}. 
+ 
 \begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
-  !gapprompt@gap>| !gapinput@LoadPackage("freefermionicspt");|
+  !gapprompt@gap>| !gapinput@LoadPackage("freefermionicSPT");|
+  true
 \end{Verbatim}
- Make sure that in your root directory, there is a directory \texttt{\texttt{\symbol{92}}pkg}, and the package should in \texttt{\texttt{\symbol{92}}pkg\texttt{\symbol{92}}freefermionicSPT}. If you don't want to install the package to your gap system, you can use \texttt{ExtendRootDirectories(["."])} to add your workspace to the \texttt{RootDirectories}. 
+ 
 
  }
 
  
-\section{\textcolor{Chapter }{A Short Tutorial}}\label{Chapter_Introduction_Section_A_Short_Tutorial}
+\section{\textcolor{Chapter }{Symmetry algebras and classification groups}}\label{Chapter_Introduction_Section_Symmetry_algebras_and_classification_groups}
 \logpage{[ 1, 2, 0 ]}
-\hyperdef{L}{X799B7E607E96D15F}{}
+\hyperdef{L}{X7B3F7FC9847721F3}{}
 {
   
 
- The main object we studying is the $\mathbb{Z}_2$\texttt{\symbol{45}}graded algebra $A_{\mathrm{sym}}^V$. To construct $A_{\mathrm{sym}}^V$, we need to input data a group $G$, a 2\texttt{\symbol{45}}cocycle $\omega$, a group homomorphism $s$ of antilinear symmetries, a group homomorphism $h$ of antisymmetries, and a orthogonal $G$\texttt{\symbol{45}}representation $V$. 
+ The published algebra paper starts from a group $G$, a projective multiplier $\omega$, the antilinear and antisymmetry gradings $s,h$, and an orthogonal representation $V$. A symmetry template constructs these data from the physical symmetry
+specification. For a three\texttt{\symbol{45}}dimensional
+spin\texttt{\symbol{45}}half system with point group $D_{3d}$ in class CII, time reversal and particle\texttt{\symbol{45}}hole symmetry both
+square to $-1$. Run the following in GAP after loading the package. 
 
- You can simply use the following codes to get $A_{\mathrm{sym}}^V$ with $G = D_{3d} \times \mathbb{Z}_2^{\hat{C}} \times \mathbb{Z}_2^{\hat{T}}$, $\hat{T}^2 = \hat{C}^2 = -1$ and Spin\texttt{\symbol{45}}1/2. 
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  info := BuildSymmetryInfo(rec(template := "point", group := "D3d",
+      lift := "spin-half", azClass := "CII"));;
+  A := TwistedGroupCliffordAlgebra(info);;
+  ClassificationInfo(A);  # [ 2, 2, 2 ]
+\end{Verbatim}
+ 
+
+ The three entries give the group $(\mathbb Z/2)^3$. \texttt{Z2WedderburnDecomposition(A)} gives the simple graded factors, and \texttt{Hamiltonians(A)} constructs their generator representations with explicit symmetry and mass
+matrices. For the two spin\texttt{\symbol{45}}half $S_2$ pairing examples from Sec. IV E of the paper, run \texttt{ReadPackage("freefermionicSPT",
+"examples/algebra{\textunderscore}of{\textunderscore}free{\textunderscore}fermions/algebra{\textunderscore}pairing.g");} in GAP. See Chapter \ref{Chapter_GuideSymmetryTemplates} for ordinary, magnetic, and finite spin point groups and superconducting
+pairing. 
+
+ 
+\subsection{\textcolor{Chapter }{Entering the symmetry data explicitly}}\label{Chapter_Introduction_Section_Symmetry_algebras_and_classification_groups_Subsection_Entering_the_symmetry_data_explicitly}
+\logpage{[ 1, 2, 1 ]}
+\hyperdef{L}{X858E15757ADB018E}{}
+{
+  
+
+ The original tutorial constructs the spin\texttt{\symbol{45}}half $D_{3d}$ example using the tenfold\texttt{\symbol{45}}way preset and then writes out
+its group, actions and cocycle. The preset call is 
 
  
 \begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
@@ -165,8 +210,8 @@ the \href{https://github.com/ttiiddee/FGAb} {homepage}. \texttt{poset} is a pack
 \end{Verbatim}
  
 
- If you want to input a more complicated data, you will find the following
-codes to be helpful. These codes are just the unpacking of above codes. 
+ The following code spells out the same input. It also shows how to supply a
+different group, action or cocycle explicitly. 
 
  
 \begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
@@ -225,8 +270,8 @@ codes to be helpful. These codes are just the unpacking of above codes.
 \end{Verbatim}
  
 
- You can use \texttt{Z2WedderburnDecomposition(A)} to get a list of $\mathbb{Z}_2$\texttt{\symbol{45}}graded Wedderburn\texttt{\symbol{45}}Artin decompositions,
-which is a algebra homomorphism from $A_{\mathrm{sym}}^V$ to a $\mathbb{Z}_2$\texttt{\symbol{45}}graded matrix algebra over a $\mathbb{Z}_2$\texttt{\symbol{45}}graded division algebra. 
+ Each map returned by \texttt{Z2WedderburnDecomposition(A)} represents the algebra on one simple graded factor. Here is the first group
+generator in the first such representation. 
 \begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
   !gapprompt@gap>| !gapinput@rho := Z2WedderburnDecomposition(A)[1];;|
   !gapprompt@gap>| !gapinput@gensG := GeneratorsOfGroup(A);;|
@@ -235,7 +280,375 @@ which is a algebra homomorphism from $A_{\mathrm{sym}}^V$ to a $\mathbb{Z}_2$\te
 \end{Verbatim}
  
 
- We also computed the anomaly patterns. You can open \texttt{\texttt{\symbol{92}}freefermionicSPT\texttt{\symbol{92}}data\texttt{\symbol{92}}anomaly{\textunderscore}patterns{\textunderscore}data.html} to see the results. 
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Computing a real\texttt{\symbol{45}}space topological class}}\label{Chapter_Introduction_Section_Computing_a_real-space_topological_class}
+\logpage{[ 1, 3, 0 ]}
+\hyperdef{L}{X87413BAF7FC2A4BF}{}
+{
+  
+
+ Section 4 of \emph{Computing free\texttt{\symbol{45}}fermion topology in real space} fixes the Hamiltonian $H$, the reference $\varepsilon$ and the symmetries of each model. Choose a model and a radius $R$. The result is the class of the finite Hamiltonian $m_R$ relative to the reference, in the coordinate order of the GAP classification
+group. 
+
+ 
+\subsection{\textcolor{Chapter }{Run the SSH chain in GAP or Python}}\label{Chapter_Introduction_Section_Computing_a_real-space_topological_class_Subsection_Run_the_SSH_chain_in_GAP_or_Python}
+\logpage{[ 1, 3, 1 ]}
+\hyperdef{L}{X87B62E8282386617}{}
+{
+  
+
+ On $\mathbb Z$ the SSH model has $H_{n,n}=0$, $H_{n,n+1}=(\sigma_z+i\sigma_y)/2$, and $\varepsilon=\sigma_z$. Its chiral operator is $S=\sigma_x$. For a first calculation take $R=2$. 
+
+ \emph{GAP.} Open the \href{../examples/real_space_computation/ssh_and_majorana_chains.g} {chain calculation}. It defines the onsite and hopping blocks first, supplies the two different
+symmetry actions on the orbitals, and calls \texttt{RSClassifyRealSpace} for each. Run the file in GAP: 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  LoadPackage("freefermionicSPT");;
+  ReadPackage("freefermionicSPT",
+              "examples/real_space_computation/ssh_and_majorana_chains.g");;
+\end{Verbatim}
+ 
+
+ \emph{Python.} Open the corresponding \href{../python/real_space/examples/ssh_and_majorana_chains.py} {Python calculation}. The last lines construct the two models and call \texttt{classify{\textunderscore}real{\textunderscore}space}. Run the file from the package root: 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  python python/real_space/examples/ssh_and_majorana_chains.py
+\end{Verbatim}
+ 
+
+ Both files print \texttt{[\texttt{\symbol{45}}1]} with moduli \texttt{[0]} for SSH and \texttt{[1]} with moduli \texttt{[2]} for Majorana. A zero modulus denotes an integer coordinate and a positive
+modulus $q$ denotes $\mathbb Z/q$. At $R=1$ only the origin lies in the interior and the onsite block vanishes. The
+classifier then reports \texttt{near{\textunderscore}zero} and has no coordinates. 
+
+ }
+
+ 
+\subsection{\textcolor{Chapter }{Reproduce the examples in Section 4}}\label{Chapter_Introduction_Section_Computing_a_real-space_topological_class_Subsection_Reproduce_the_examples_in_Section_4}
+\logpage{[ 1, 3, 2 ]}
+\hyperdef{L}{X7CC5DA7886DAB638}{}
+{
+  
+
+ Choose the GAP or Python file for your subsection in the \href{../examples/real_space_computation/README.md} {worked examples}. Each file contains the lattice, the symmetry action on sites and orbitals,
+the hopping matrices and the classification call. The model names below can
+also be used with the single\texttt{\symbol{45}}model Python command \texttt{python \texttt{\symbol{45}}m real{\textunderscore}space
+\texttt{\symbol{45}}\texttt{\symbol{45}}example NAME
+\texttt{\symbol{45}}\texttt{\symbol{45}}radius R} from the package's \texttt{python} directory. The table gives the paper's class at $R=8$ and the first integer radius from which this class persists through $8$ in the paper's scan. 
+
+ \begin{center}
+\begin{tabular}{llcl}\emph{Paper}&
+\emph{Model name}&
+\emph{First radius}&
+\emph{Class at $R=8$}\\
+4.1&
+\texttt{ssh}&
+2&
+$-1\in\mathbb Z$\\
+4.1&
+\texttt{majorana}&
+2&
+$1\in\mathbb Z/2$\\
+4.2&
+\texttt{bi\texttt{\symbol{45}}h1}&
+2&
+$(0,1,0)\in\mathbb Z^3$\\
+4.2&
+\texttt{bi\texttt{\symbol{45}}h3}&
+3&
+$(0,-1,1)\in\mathbb Z^3$\\
+4.2&
+\texttt{bi\texttt{\symbol{45}}stack}&
+3&
+$(0,0,1)\in\mathbb Z^3$\\
+4.3&
+\texttt{aii\texttt{\symbol{45}}3d}&
+3&
+$1\in\mathbb Z/2$\\
+4.3&
+\texttt{diii\texttt{\symbol{45}}3d}&
+3&
+$-1\in\mathbb Z$\\
+4.4&
+\texttt{magnetic\texttt{\symbol{45}}spin\texttt{\symbol{45}}bdg}&
+3&
+$(1,0)\in(\mathbb Z/2)^2$\\
+\end{tabular}\\[2mm]
+\end{center}
+
+ 
+
+ Each GAP file selects its symmetry with \texttt{BuildSymmetryInfo}. For bismuth, \texttt{group := "D3d"} and \texttt{spatialBasis} express the catalog action in the axes of the hopping table. For the
+superconductor, \texttt{group := "8.87"} supplies the space and spin actions, and \texttt{pairing} selects the character. The example files give the onsite matrices in catalog
+generator order. 
+
+ The two chains use the same hopping. The Majorana model imposes
+particle\texttt{\symbol{45}}hole symmetry $C=\sigma_x\mathsf K$ in place of the chiral operator. Likewise the two nonperiodic cubic models
+share one Hamiltonian: AII imposes $T$, and DIII also imposes $C$. For bismuth, the three models use the same ordered coordinates. At $R=3$ adding the coordinates of $H_1$ and $H_3$ gives the class independently computed for \texttt{bi\texttt{\symbol{45}}stack}. 
+
+ The bismuth example in Appendix D.1 uses the package's deterministic Dixon
+construction for the group representations in the graded decomposition. Both
+scripts report $(0,0,0)$ for $H_3$ at $R=2$ and $(0,-1,1)$ at $R=3$. The eight\texttt{\symbol{45}}band Dirac model in Eqs. (7){\textendash}(8) of
+the earlier bismuth paper represents $(0,0,1)$ in these coordinates. \href{../examples/real_space_computation/bismuth_d3d_h1_h3.g} {GAP file} and \href{../python/real_space/examples/bismuth_d3d_h1_h3.py} {Python file}. 
+
+ The paper scanned $R=1,\ldots,8$. Larger runs can exceed the dense solver limit of 4096 per factor. For
+example, the DIII factor at $R=8$ has order 16824. A \texttt{resource{\textunderscore}limit} result has no label. 
+
+ }
+
+ 
+\subsection{\textcolor{Chapter }{Supply your own Hamiltonian}}\label{Chapter_Introduction_Section_Computing_a_real-space_topological_class_Subsection_Supply_your_own_Hamiltonian}
+\logpage{[ 1, 3, 3 ]}
+\hyperdef{L}{X8436C06978DACE80}{}
+{
+  
+
+ Suppose you know the hopping amplitudes of a lattice model and want its class
+relative to an onsite reference $\varepsilon$. You can enter the model one block at a time. Here we take the chain of Sec.
+4.1 and add a defect at the origin. Choose either the GAP or the Python
+instructions below; each starts with an empty file and gives a complete
+calculation. 
+
+ \emph{Write down what the program should read.} Each site $n\in\mathbb Z$ has two orbitals. A block $H_{n,m}$ has two rows for the orbitals at $n$ and two columns for the orbitals at $m$: its $(a,b)$ entry is the amplitude from orbital $b$ at $m$ to orbital $a$ at $n$. For this example the nonzero possibilities are 
+\[ H_{n,n}=u(n)\sigma_z,\qquad H_{n,n+1}=B,\qquad H_{n,n-1}=B^*,\qquad
+B=\frac12\left(\begin{array}{rr}1&1\\-1&-1\end{array}\right), \]
+ where $u(0)=1/4$ and $u(n)=0$ elsewhere. All other blocks are zero. Use the same onsite reference $\varepsilon=\sigma_z$ at every site. The unitary chiral generator $S=\sigma_x$ fixes every site and anticommutes with both $H$ and $\varepsilon$. This determines the symmetry template (one spatial dimension, trivial point
+group \texttt{C1}, class AIII) and the matrix to supply for $S$. 
+
+ \emph{Enter the model in GAP.} Create \texttt{my{\textunderscore}chain.g} in the directory where you will start GAP. Put the next three code boxes in
+this file, in order. An editable \href{../examples/real_space_computation/tutorial_chain_with_onsite_defect.g} {complete GAP file} is also included; save it as \texttt{my{\textunderscore}chain.g} to use the commands below. 
+
+ First implement the blocks in the equation above. The position of site $n$ is the one\texttt{\symbol{45}}entry list \texttt{[n]}; GAP's first list entry is \texttt{x[1]}. The three cases in \texttt{block} handle the onsite term, the forward bond and its adjoint. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  LoadPackage("freefermionicSPT");;
+  sx := [[0,1],[1,0]];;
+  sz := [[1,0],[0,-1]];;
+  hop := [[1,1],[-1,-1]]/2;;
+  
+  onsite := function(n)
+      if n = 0 then return sz/4; fi;
+      return 0*sz;
+  end;;
+  
+  block := function(x,y)
+      local n, m;
+      n := x[1]; m := y[1];
+      if m = n then return onsite(n); fi;
+      if m = n+1 then return hop; fi;
+      if m = n-1 then return TransposedMat(ComplexConjugate(hop)); fi;
+      return 0*sz;
+  end;;
+\end{Verbatim}
+ 
+
+ Select the built\texttt{\symbol{45}}in symmetry by name. \texttt{C1} fixes the sites of the chain. The AIII preset adds a linear chiral generator $S$ with $S^2=+1$ that reverses $H$. Below you give the two\texttt{\symbol{45}}orbital matrix $S=\sigma_x$ in \texttt{model.generators}. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  # S fixes the site, is linear (s=0), reverses H (h=1) and squares to +I.
+  info := BuildSymmetryInfo(rec(template := "point", group := "C1",
+      dimension := 1, lift := "spinless", azClass := "AIII"));;
+\end{Verbatim}
+ 
+
+ Now tell the classifier which blocks to request. For radius $r$, \texttt{sitesInBall} lists every integer site with $|n|\le r$. At site $n$, \texttt{neighbors} lists $n-1,n,n+1$, covering all possible couplings including the defect. Supply the onsite
+matrices in the order of \texttt{GeneratorsOfGroup(info.G)}. Here the identity acts by $I_2$, and the sole nonidentity element acts by $\sigma_x$. The \texttt{reference} field is $\varepsilon$ even at sites where the physical onsite term vanishes. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  action := function(g)
+      if IsOne(g) then return IdentityMat(2); fi;
+      return sx;
+  end;;
+  model := rec(
+      reference := sz,
+      generators := List(GeneratorsOfGroup(info.G), action),
+      sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),
+      neighbors := x -> [x-[1], x, x+[1]],
+      block := block
+  );;
+  ans := RSClassifyRealSpace(info, model, 2);;
+  Print(ans.status, "\n");
+  if ans.status = "classified" then
+      Print(ans.coordinates, " in group with moduli ", ans.moduli, "\n");
+  fi;
+\end{Verbatim}
+ 
+
+ Start GAP in the directory containing the file. Run the first line below to
+compute the class at $R=2$. The other lines let you inspect what you entered. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  Read("my_chain.g");
+  model.block([0],[0]);
+  model.block([1],[1]);
+  model.block([0],[1]);
+  model.block([1],[0]);
+\end{Verbatim}
+ 
+
+ You should see \texttt{classified} and coordinates \texttt{[\texttt{\symbol{45}}1]} with moduli \texttt{[0]}, i.e. $-1\in\mathbb Z$. The four block queries should return $\sigma_z/4$, the zero matrix, $B$, and $B^*$ in that order. 
+
+ \emph{Enter the model in Python.} From the package root run \texttt{cd python}. Create \texttt{my{\textunderscore}chain.py} in this directory and put the next three code boxes in it, in order. You can
+also save the \href{../python/real_space/examples/tutorial_chain_with_onsite_defect.py} {complete Python file} here as \texttt{my{\textunderscore}chain.py}. The terminal commands below use this same directory. 
+
+ First translate the onsite and hopping matrices. Python writes the coordinate
+of site $n$ as \texttt{(n,)}, a tuple with one entry. Its first entry is \texttt{x[0]}. The expression \texttt{hop.conj().T} gives the Hermitian adjoint for the reverse bond. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  import numpy as np
+  from real_space import Backend, classify_real_space
+  from real_space import LatticeModel, integer_lattice
+  
+  sx = np.array([[0, 1], [1, 0]])
+  sz = np.diag([1, -1])
+  hop = np.array([[1, 1], [-1, -1]]) / 2
+  
+  def onsite(n):
+      if n == 0:
+          return sz / 4
+      return np.zeros_like(sz)
+  
+  def block(x, y):
+      n, m = x[0], y[0]
+      if m == n:
+          return onsite(n)
+      if m == n + 1:
+          return hop
+      if m == n - 1:
+          return hop.conj().T
+      return np.zeros_like(sz)
+\end{Verbatim}
+ 
+
+ Then define \texttt{build{\textunderscore}model(backend)}, the function the program calls to get your model. \texttt{integer{\textunderscore}lattice} takes the dimension and a list of allowed displacements and supplies both the
+finite\texttt{\symbol{45}}ball and neighbor functions. The three displacements
+below mean one site to the left, the site itself, and one site to the right. \texttt{backend.generators} gives the generator order for the chosen symmetry. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  def build_model(backend):
+      sites, neighbors = integer_lattice(1, [(-1,), (0,), (1,)])
+      generators = [np.eye(2) if g == backend.identity else sx
+                    for g in backend.generators]
+      return LatticeModel(reference=sz, generators=generators,
+                          sites_in_ball=sites, neighbors=neighbors, block=block)
+\end{Verbatim}
+ 
+
+ Finish the file with the symmetry and the calculation. The Python call \texttt{Backend.from{\textunderscore}template} runs the same GAP function \texttt{BuildSymmetryInfo} with the named group and AIII preset. The generator matrices in \texttt{build{\textunderscore}model} specify how it acts on your two orbitals. The call uses your Hamiltonian at $R=2$. 
+
+ 
+\begin{Verbatim}[commandchars=@|D,fontsize=\small,frame=single,label=Code]
+  def chiral_symmetry(*, gap=None):
+      return Backend.from_template(template="point", group="C1", dimension=1,
+                                   lift="spinless", azClass="AIII", gap=gap)
+  
+  if __name__ == "__main__":
+      symmetry = chiral_symmetry()
+      result = classify_real_space(symmetry, build_model(symmetry), R=2)
+      if result.status != "classified":
+          raise SystemExit(f"{result.status}: {result.diagnostics}")
+      print(result.status, result.label["coordinates"],
+            "moduli", result.label["moduli"])
+\end{Verbatim}
+ 
+
+ Run \texttt{python my{\textunderscore}chain.py} from the same directory, using the environment from Section \ref{Chapter_Introduction_Section_Start_Up}. The output is \texttt{classified [\texttt{\symbol{45}}1] moduli [0]}. To inspect the defect and the two directions of the bond, start Python in
+the same directory: 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  from my_chain import block
+  print(block((0,), (0,)), block((1,), (1,)))
+  print(block((0,), (1,)), block((1,), (0,)))
+\end{Verbatim}
+ 
+
+ For a different catalog group, change the name or
+spin\texttt{\symbol{45}}group ID in the template and give the onsite matrices
+for that entry's generators. Chapter \ref{Chapter_GuideSymmetryTemplates} also explains how to pass an explicit group and its actions to \texttt{BuildSymmetryInfo}. Python can run such a GAP definition in the model file with \texttt{Backend.from{\textunderscore}gap{\textunderscore}source}. 
+
+ \emph{Check an edit before entering a larger model.} Try the reference Hamiltonian $H=\varepsilon$. Make \texttt{onsite(n)} return \texttt{sz} for every site and set \texttt{hop} to \texttt{0*sz}. Keep the reference and chiral action as written. Save and rerun the same
+command (or \texttt{Read("my{\textunderscore}chain.g");} in GAP). Now $H_{0,0}=\sigma_z$, $H_{0,1}=0$ and the computed coordinates are \texttt{[0]}. 
+
+ \emph{Adapt the file to your lattice.} 
+\begin{itemize}
+\item \emph{Geometry.} On a square lattice with nearest\texttt{\symbol{45}}neighbor hopping, set the
+spatial dimension to $2$ in the symmetry definition. Use site positions $(n_1,n_2)$ and displacements $(0,0),(\pm1,0),(0,\pm1)$. In Python, give \texttt{integer{\textunderscore}lattice} dimension 2 and those five tuples. In GAP, enumerate the integer pairs with $n_1^2+n_2^2\le r^2$ and add the five displacements to each site for its neighbor list. For
+nonorthogonal primitive vectors $a_j$, return Cartesian positions $x_n=\sum_j n_j a_j$ when enumerating the ball and neighbors.
+\item \emph{Hoppings.} Enter a matrix for each direction in \texttt{block(x,y)}. For a bond\texttt{\symbol{45}}dependent forward hopping $H_{n,n+1}=B(n)$, the reverse query $H_{n,n-1}$ needs $B(n-1)^*$. Add any longer\texttt{\symbol{45}}range bond and its reverse to the
+neighbors as well.
+\item \emph{Orbitals and symmetries.} With $q$ orbitals per site, every block, the reference and each onsite symmetry matrix
+have size $q\times q$. Choose a reference that is a Hermitian involution with the prescribed
+symmetries. For an antiunitary generator $U\mathsf K$, enter the matrix $U$; the symmetry data supply complex conjugation.
+\end{itemize}
+ 
+
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Boundary anomaly patterns}}\label{Chapter_Introduction_Section_Boundary_anomaly_patterns}
+\logpage{[ 1, 4, 0 ]}
+\hyperdef{L}{X8307A8307DA9479D}{}
+{
+  
+
+ Can the bulk phase $(1,1)$ in the paper's fourfold\texttt{\symbol{45}}rotation example have a gapped
+boundary on four symmetry\texttt{\symbol{45}}related points? Can the gap
+extend over the equator? For each region $X$ we test whether the phase belongs to $K_X$, the subgroup admitting a symmetry\texttt{\symbol{45}}preserving gap
+everywhere on $X$. 
+
+ \emph{Enter the symmetry.} Take a three\texttt{\symbol{45}}dimensional system with fourfold rotation
+about $z$, spin\texttt{\symbol{45}}$1/2$ electrons and time reversal squaring to $-1$ (class AII). In GAP, construct the boundary regions \texttt{aps}, then compute their subgroups. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@LoadPackage("freefermionicSPT");;|
+  !gapprompt@gap>| !gapinput@spec := rec(template := "point", group := "C4", dimension := 3,|
+  !gapprompt@>| !gapinput@            lift := "spin-half", azClass := "AII");;|
+  !gapprompt@gap>| !gapinput@aps := AnomalyPatterns(spec);;|
+  !gapprompt@gap>| !gapinput@data := AnomalyPatternData(aps);;|
+  !gapprompt@gap>| !gapinput@[data.classification, data.complete];|
+  [ [ 2, 2, 1 ], true ]
+  !gapprompt@gap>| !gapinput@List(data.patterns, p -> p.name);|
+  [ "X0", "X1", "X2", "X3" ]
+\end{Verbatim}
+ 
+
+ The moduli \texttt{[2,2,1]} give a bulk group $(\mathbb Z/2)^2$. The last coordinate is zero modulo 1, so enter $(1,1)$ as \texttt{[1,1,0]}. Here \texttt{true} means all four subgroups were computed. In the paper's $C_4$ figure, \texttt{X0} is empty, \texttt{X1} is the four\texttt{\symbol{45}}point orbit of a generic point and \texttt{X2} is the equator. \texttt{X3} is a pole fixed by the rotation; gapping it is equivalent to gapping the full
+sphere. 
+
+ \emph{Test the bulk phase.} Construct the element in the bulk group from this calculation, look up each
+region by name and test subgroup membership with \texttt{in}. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@bulk := Classification(AnomalyPatternAlgebra(aps));;|
+  !gapprompt@gap>| !gapinput@phase := FGAbElement(bulk, [1,1,0]);;|
+  !gapprompt@gap>| !gapinput@points := KGroup(GetAnomalyPatternByName(aps, "X1"));;|
+  !gapprompt@gap>| !gapinput@equator := KGroup(GetAnomalyPatternByName(aps, "X2"));;|
+  !gapprompt@gap>| !gapinput@[phase in points, phase in equator];|
+  [ true, false ]
+\end{Verbatim}
+ 
+
+ One symmetric choice of boundary conditions can gap all four points at once.
+Some anomaly must remain somewhere on the equator. This is the paper's
+rotation\texttt{\symbol{45}}protected phase with a hinge anomaly. Try \texttt{phase := FGAbElement(bulk, [1,0,0]);;} and repeat the last line. The result is \texttt{[false, false]}: even the four points cannot be gapped simultaneously. 
+
+ View these regions in the \href{../data/anomaly_patterns_data.html} {boundary-pattern viewer} (3D, ordinary $C_4$, spin\texttt{\symbol{45}}half, AII). The \href{../examples/anomaly_patterns/boundary_s4_s6.g} {S4 and S6 GAP example} reproduces the paper's mobile and constrained point anomalies. See \texttt{AnomalyPatternData} (\ref{AnomalyPatternData}) for the output fields. 
 
  }
 
@@ -953,6 +1366,8 @@ a group
 {
   
 
+ To determine the class of a given Hamiltonian in this group, see \texttt{RSClassifyHamiltonian} (\ref{RSClassifyHamiltonian}) for a finite matrix or \texttt{RSClassifyRealSpace} (\ref{RSClassifyRealSpace}) for a lattice model. 
+
  
 
 \subsection{\textcolor{Chapter }{ClassificationInfo (for IsTwistedGroupCliffordAlgebra)}}
@@ -970,7 +1385,9 @@ a group
 }\hfill{\scriptsize (attribute)}}\\
 
 
- \texttt{ClassificationInfo(A)} returns a list \texttt{[a1, a2,...]}. When \texttt{ai = 0}, it corresponds $\mathbb{Z}$. When \texttt{ai = n}, it corresponds to $\mathbb{Z}_n$. $\mathbb{Z}_1$ is actually 0. \texttt{Classification(A)} returns a \texttt{FGAb}. \texttt{ClassificationSymmetryClass(A)} returns a list of \texttt{["real", n]} or \texttt{["complex", m]}. \texttt{n} takes valuesin $0\dots 7$ and \texttt{m} takes values in 0 or 1, which correspond to 8 real classes and 2 complex
+ \texttt{ClassificationInfo(A)} returns a list \texttt{[a1, a2,...]}. When \texttt{ai = 0}, it corresponds $\mathbb{Z}$. When \texttt{ai = n}, it corresponds to $\mathbb{Z}_n$. $\mathbb{Z}_1$ is actually 0. \texttt{Classification(A)} returns a \texttt{FGAb}. Each nontrivial coordinate is the class of the standard graded column module
+in the corresponding complete \texttt{Z2WedderburnDecomposition(A)} component. In particular, \texttt{Hamiltonians(A)[i].M} is its grading, with +1 on the even part. Integer coordinates in all
+classification maps use this same convention. \texttt{ClassificationSymmetryClass(A)} returns a list of \texttt{["real", n]} or \texttt{["complex", m]}. \texttt{n} takes valuesin $0\dots 7$ and \texttt{m} takes values in 0 or 1, which correspond to 8 real classes and 2 complex
 classes. }
 
  
@@ -987,13 +1404,32 @@ classes. }
 }\hfill{\scriptsize (operation)}}\\
 
 
- \texttt{ClassificationOfSubgroupInfo(A, H)} returns a record \texttt{rec(matrix := m, B := B, mapping := induced{\textunderscore}mapping, kernel :=
+ The algebra inclusion from the subgroup algebra B into A induces the
+restriction K(A) to K(B). Rows are B coordinates and columns are A
+coordinates, in the standard graded\texttt{\symbol{45}}column convention. \texttt{ClassificationOfSubgroupInfo(A, H)} returns a record \texttt{rec(matrix := m, B := B, mapping := induced{\textunderscore}mapping, kernel :=
 Kernel(induced{\textunderscore}mapping))}. \texttt{ClassificationOfSubgroup(A, H)} returns the \texttt{SubFGAb} of \texttt{Classification(A)} that is trivial as an element in \texttt{Classification(B)}, where \texttt{B} is the subalgebra of \texttt{A} determined by the subgroup \texttt{H}. }
 
  
 
-\subsection{\textcolor{Chapter }{ClassificationOfMoreSphereInfo (for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule)}}
+\subsection{\textcolor{Chapter }{InducedMappingOnClassification (for IsTwistedGroupCliffordAlgebra, IsGroup)}}
 \logpage{[ 3, 1, 3 ]}\nobreak
+\hyperdef{L}{X8433C9D1871691E9}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{InducedMappingOnClassification({\mdseries\slshape A, H})\index{InducedMappingOnClassification@\texttt{InducedMappingOnClassification}!for IsTwistedGroupCliffordAlgebra, IsGroup}
+\label{InducedMappingOnClassification:for IsTwistedGroupCliffordAlgebra, IsGroup}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+a homomorphism from \texttt{Classification(A)} to \texttt{Classification(B)} 
+
+
+
+ Return the mapping field of \texttt{ClassificationOfSubgroupInfo(A,H)}, where B is the subgroup algebra. Columns use the source generators and rows
+use the target generators in the same complete\texttt{\symbol{45}}WA grading
+convention. }
+
+ 
+
+\subsection{\textcolor{Chapter }{ClassificationOfMoreSphereInfo (for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule)}}
+\logpage{[ 3, 1, 4 ]}\nobreak
 \label{`ClassificationOfMoreSphere`}
 \hyperdef{L}{X8392A8BF83ADBF44}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ClassificationOfMoreSphereInfo({\mdseries\slshape A, W})\index{ClassificationOfMoreSphereInfo@\texttt{ClassificationOfMoreSphereInfo}!for IsTwistedGroupCliffordAlgebra, IsLeftTwistedGroupAlgebraModule}
@@ -1004,7 +1440,9 @@ Kernel(induced{\textunderscore}mapping))}. \texttt{ClassificationOfSubgroup(A, H
 }\hfill{\scriptsize (operation)}}\\
 
 
- \texttt{ClassificationOfMoreSphereInfo(A, W)} returns a record \texttt{rec(matrix := m, B := B, mapping := induced{\textunderscore}mapping, images :=
+ With B constructed from V plus W, forgetting the added W Clifford generators
+induces K(B) to K(A). Rows are A coordinates and columns are B coordinates.
+The implementation includes the relative Pin lifts of the two separation maps. \texttt{ClassificationOfMoreSphereInfo(A, W)} returns a record \texttt{rec(matrix := m, B := B, mapping := induced{\textunderscore}mapping, images :=
 Images(induced{\textunderscore}mapping))}. \texttt{ClassificationOfMoreSphere(A, W)} returns the \texttt{SubFGAb} of \texttt{Classification(A)} that is the image of \texttt{Classification(B)}, where \texttt{B} is an extended algebra defined by $V\oplus W$. }
 
  }
@@ -1094,7 +1532,10 @@ a list of group elements in $\mathbb{Z}_2$
 {
   
 
- Be awared that \texttt{AnomalyPatterns} is a poset with elements to be \texttt{AnomalyPattern}. 
+ For a given symmetry, \texttt{AnomalyPatternData} (\ref{AnomalyPatternData}) computes which bulk classes admit a gapped boundary on each
+symmetry\texttt{\symbol{45}}invariant region. The regions form a partially
+ordered set of \texttt{AnomalyPattern} objects. To look up previously computed results and view the regions, see
+Chapter \ref{Chapter_GuideAnomalyData}. 
 
  
 \section{\textcolor{Chapter }{\texttt{AnomalyPattern}}}\label{Chapter_Anomaly_Patterns_Section_`AnomalyPattern`}
@@ -1184,16 +1625,40 @@ an \texttt{AnomalyPattern}
 
 \subsection{\textcolor{Chapter }{AnomalyPatterns (for IsList, IsList)}}
 \logpage{[ 4, 2, 2 ]}\nobreak
+\label{AutomaticAnomalyPatterns}
 \hyperdef{L}{X83C2BCE37956375D}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatterns({\mdseries\slshape set, rel})\index{AnomalyPatterns@\texttt{AnomalyPatterns}!for IsList, IsList}
 \label{AnomalyPatterns:for IsList, IsList}
 }\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatterns({\mdseries\slshape A})\index{AnomalyPatterns@\texttt{AnomalyPatterns}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatterns:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatterns({\mdseries\slshape spec})\index{AnomalyPatterns@\texttt{AnomalyPatterns}!for IsRecord}
+\label{AnomalyPatterns:for IsRecord}
+}\hfill{\scriptsize (operation)}}\\
 \textbf{\indent Returns:\ }
-an \texttt{AnomalyPatterns} 
+an \texttt{AnomalyPatterns} poset 
 
 
 
- \texttt{set} is a list of anomaly patterns. Each element of \texttt{rel} must be a pair \texttt{[x,y]} representing a covering relation \texttt{x} {\textgreater} \texttt{y}, where \texttt{x} and \texttt{y} are elements in \texttt{set}. }
+ To assemble a poset by hand, supply a list \mbox{\texttt{\mdseries\slshape set}} of \texttt{AnomalyPattern} objects and a list \mbox{\texttt{\mdseries\slshape rel}} of pairs \texttt{[x,y]}, where \texttt{x} covers \texttt{y} and both belong to \mbox{\texttt{\mdseries\slshape set}}. The two\texttt{\symbol{45}}list constructor takes the larger pattern first
+in each pair and builds only the requested order relation. To construct the
+poset for a physical symmetry, pass a twisted group Clifford algebra \mbox{\texttt{\mdseries\slshape A}}, a physical symmetry template \mbox{\texttt{\mdseries\slshape spec}} or a complete symmetry record. The constructor selects the catalog from the
+spatial matrix action and retains the original algebra and its classification
+coordinates. Unsupported geometry raises an error with the reason from \texttt{IdentifyAnomalyGeometry} (\ref{IdentifyAnomalyGeometry}). On the resulting poset \texttt{aps}, \texttt{AnomalyPatternGeometry(aps)} gives the selected catalog and \texttt{AnomalyPatternAlgebra(aps)} gives the original algebra. Use \texttt{GetAnomalyPatternByName(aps,name)} to select a region. To compute all its region subgroups and read their
+coordinates, pass \texttt{aps} to \texttt{AnomalyPatternData} (\ref{AnomalyPatternData}). 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@spec := rec(template := "point", group := "C1", catalogDimension := 1,|
+  !gapprompt@>| !gapinput@               lift := "spinless", azClass := "D");;|
+  !gapprompt@gap>| !gapinput@aps := AnomalyPatterns(spec);;|
+  !gapprompt@gap>| !gapinput@ap := GetAnomalyPatternByName(aps,"X1");;|
+  !gapprompt@gap>| !gapinput@[Size(Set(aps)), Name(ap)];|
+  [ 2, "X1" ]
+\end{Verbatim}
+ The poset contains two geometric regions. The selected object represents the
+endpoint orbit. 
+
+ }
 
  
 
@@ -1214,8 +1679,138 @@ an \texttt{AnomalyPattern} in the \texttt{AnomalyPatterns} \texttt{aps} with nam
 
  
 
-\subsection{\textcolor{Chapter }{AnomalyPatternsCn (for IsTwistedGroupCliffordAlgebra, IsInt)}}
+\subsection{\textcolor{Chapter }{IdentifyAnomalyGeometry}}
 \logpage{[ 4, 2, 4 ]}\nobreak
+\hyperdef{L}{X824BCC907B784987}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{IdentifyAnomalyGeometry({\mdseries\slshape input})\index{IdentifyAnomalyGeometry@\texttt{IdentifyAnomalyGeometry}}
+\label{IdentifyAnomalyGeometry}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a geometry record with \texttt{status} equal to \texttt{"identified"} or \texttt{"unsupported"} 
+
+
+
+ Identify which catalog of boundary regions applies to a finite physical
+symmetry. Pass a template record for \texttt{BuildSymmetryInfo} (\ref{BuildSymmetryInfo}), a complete symmetry record \texttt{rec(G,s,h,omega,V)}, or its twisted group Clifford algebra. The algebra must encode the physical
+spatial representation. The function matches the image of its exact orthogonal
+real\texttt{\symbol{45}}space matrices to a standard action. The catalogs
+cover the line, planar rotation and reflection groups, and axial and cubic
+groups in three dimensions, including the 32 crystallographic point groups.
+There is no icosahedral catalog. 
+
+ On success, \texttt{family}, \texttt{n} and \texttt{dimension} identify the catalog. The rows of \texttt{frame} give its axes in the supplied orthogonal basis. \texttt{groupOrder} counts all physical group elements, \texttt{spatialOrder} counts distinct spatial actions, and \texttt{kernelOrder} counts elements that fix every spatial point. On an unsupported geometry, read \texttt{reason}. A match also requires a frame constructible over the real cyclotomics. Use
+this status query before requesting a pattern calculation on a new geometry. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@spec := rec(template := "point", group := "4mm", catalogDimension := 2,|
+  !gapprompt@>| !gapinput@               lift := "spin-half", azClass := "AII");;|
+  !gapprompt@gap>| !gapinput@geom := IdentifyAnomalyGeometry(spec);;|
+  !gapprompt@gap>| !gapinput@[geom.status, geom.family, geom.n, geom.dimension];|
+  [ "identified", "Dn", 4, 2 ]
+  !gapprompt@gap>| !gapinput@[geom.groupOrder, geom.spatialOrder, geom.kernelOrder];|
+  [ 16, 8, 2 ]
+\end{Verbatim}
+ Here \texttt{Dn} with \texttt{n=4} is the planar symmetry of a square. The eight spatial operations determine the
+catalog. All sixteen physical group elements enter the subsequent
+classification. }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatternData}}
+\logpage{[ 4, 2, 5 ]}\nobreak
+\hyperdef{L}{X785EFF648280F457}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternData({\mdseries\slshape input})\index{AnomalyPatternData@\texttt{AnomalyPatternData}}
+\label{AnomalyPatternData}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record containing geometry, classification and pattern data 
+
+
+
+ For each boundary region $X$ in the symmetry's catalog, compute the subgroup $K_X$ of bulk classes that admit a symmetry\texttt{\symbol{45}}preserving gapped
+boundary on $X$. Supply a physical symmetry template, a complete \texttt{rec(G,s,h,omega,V)}, its twisted group Clifford algebra, or a pattern poset constructed from such
+an algebra. The input determines the bulk group $K$ and the entire list of subgroups. The calculation requires a geometry
+supported by \texttt{IdentifyAnomalyGeometry} (\ref{IdentifyAnomalyGeometry}) and raises an error for an unsupported input geometry. 
+
+ Read the fields of the returned record as follows. 
+\begin{description}
+\item[{\texttt{geometry}}] The spatial dimension and family identify the catalog in which the region
+labels \texttt{X0}, \texttt{X1} and so on are defined. \texttt{X0} denotes the empty region. In one and two dimensions, regions are finite
+invariant unions of points or closed arcs on the boundary, including the empty
+and full boundary. Regions with equivariant maps in both directions share a
+label. The geometry record specifies the catalog version, enumeration scope
+and equivalence convention.
+\item[{\texttt{classification}}] The list of moduli of $K$, in the original algebra's coordinate order. A 0 denotes an integer
+coordinate, a 2 a coordinate modulo two and a 1 a trivial coordinate. Every
+subgroup generator below uses this same basis.
+\item[{\texttt{patterns}}] Each row gives the region's \texttt{name}. In dimensions one and two, \texttt{description} and \texttt{representative} identify the subset of the boundary. If \texttt{computed=true}, \texttt{generators} generates $K_X$. An empty list then means the zero subgroup. If \texttt{computed=false}, the subgroup is unresolved; \texttt{lowerGenerators} and \texttt{upperGenerators}, when present, generate its known lower and upper bounds.
+\item[{\texttt{covers}, \texttt{complete}}] A pair \texttt{[X,Y]} gives a covering relation from the smaller geometric pattern to the larger
+one, so $K_Y\subseteq K_X$. \texttt{complete} is true exactly when every listed subgroup was computed.
+\end{description}
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@spec := rec(template := "point", group := "C1", catalogDimension := 1,|
+  !gapprompt@>| !gapinput@               lift := "spinless", azClass := "D");;|
+  !gapprompt@gap>| !gapinput@data := AnomalyPatternData(spec);;|
+  !gapprompt@gap>| !gapinput@[data.classification, data.complete];|
+  [ [ 2 ], true ]
+  !gapprompt@gap>| !gapinput@List(data.patterns, p -> [p.name, p.computed, p.generators]);|
+  [ [ "X0", true, [ [ 1 ] ] ], [ "X1", true, [  ] ] ]
+  !gapprompt@gap>| !gapinput@data.covers;|
+  [ [ "X0", "X1" ] ]
+\end{Verbatim}
+ Here the bulk group is $\mathbb Z/2$. The empty region imposes no boundary condition, so $K_{X_0}$ contains the generator 1. For \texttt{X1}, a fixed endpoint, the computed subgroup is zero. Only the trivial bulk class
+admits a gapped boundary there. 
+
+ To skip the optional mass refinement of unresolved graph patterns, call \texttt{AnomalyPatternData(spec : massRefinement := false)}. The GAP option \texttt{massDimensionLimit} bounds the matrix size for this refinement (default 64). When present, \texttt{massAudit} records the equations and outcomes of the attempt. }
+
+ 
+
+\subsection{\textcolor{Chapter }{RefineAnomalyPatternsByMasses}}
+\logpage{[ 4, 2, 6 ]}\nobreak
+\hyperdef{L}{X805DC45783EDF08A}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RefineAnomalyPatternsByMasses({\mdseries\slshape aps})\index{RefineAnomalyPatternsByMasses@\texttt{RefineAnomalyPatternsByMasses}}
+\label{RefineAnomalyPatternsByMasses}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+an audit record and stores computed refinements in \texttt{aps} 
+
+
+
+ Attempt stable affine mass compatibility for the supported graphs in all
+twelve supported 3D point\texttt{\symbol{45}}group families. Automatic and
+direct constructors retain the original algebra and geometry. Compute an
+obstruction on subgroup generators, including free Z factors, then take its
+integer kernel. \texttt{massDimensionLimit} defaults to 64. Missing exact references leave patterns unresolved. Given
+references, all edge constraints share one variable per vertex and include
+target torsion. The audit is \texttt{"not{\textunderscore}applicable"}, \texttt{"partial"}, or \texttt{"complete"}; it records equations and integer solutions. No continuous mass field or
+two\texttt{\symbol{45}}cell filling is constructed. }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatternMassTest}}
+\logpage{[ 4, 2, 7 ]}\nobreak
+\hyperdef{L}{X86FE7F688164FF91}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternMassTest({\mdseries\slshape input, name, coordinates})\index{AnomalyPatternMassTest@\texttt{AnomalyPatternMassTest}}
+\label{AnomalyPatternMassTest}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+exact path\texttt{\symbol{45}}compatibility data or an explicit unresolved
+status 
+
+
+
+ Test a canonical bulk class on the named finite graph without using previously
+computed K{\textunderscore}X bounds. Return vertex references, transported
+endpoint masses, relative classes, and a simultaneous integer certificate.
+Existence allows stable changes of the shared vertex branches. It does not
+construct two\texttt{\symbol{45}}cell fillings. The matrix dimension limit
+defaults to 64. Optional \texttt{referenceMasses} supplies one mass per vertex in the returned bulk representation's basis. \texttt{referencesConnect} tests these actual pairs; \texttt{exists} allows changing vertex branches. Normalization to a unitary basis preserves
+the canonical K coordinates. Resource/field failures are unresolved. }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatternsCn (for IsTwistedGroupCliffordAlgebra, IsInt)}}
+\logpage{[ 4, 2, 8 ]}\nobreak
 \label{AnomalyPatternsG}
 \hyperdef{L}{X85AC2C7C7F28E713}{}
 {\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsCn({\mdseries\slshape A, n})\index{AnomalyPatternsCn@\texttt{AnomalyPatternsCn}!for IsTwistedGroupCliffordAlgebra, IsInt}
@@ -1352,6 +1947,1075 @@ true if the \texttt{KGroup} of all anomaly patterns are calculated
 
  }
 
+ 
+\section{\textcolor{Chapter }{Low\texttt{\symbol{45}}dimensional constructors}}\label{Chapter_Anomaly_Patterns_Section_Low-dimensional_constructors}
+\logpage{[ 4, 4, 0 ]}
+\hyperdef{L}{X79334F0C7AE951BC}{}
+{
+  
+
+\subsection{\textcolor{Chapter }{AnomalyPatternsLine (for IsTwistedGroupCliffordAlgebra)}}
+\logpage{[ 4, 4, 1 ]}\nobreak
+\hyperdef{L}{X80246F4E7B872FC8}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsLine({\mdseries\slshape A})\index{AnomalyPatternsLine@\texttt{AnomalyPatternsLine}!for IsTwistedGroupCliffordAlgebra}
+\label{AnomalyPatternsLine:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an anomaly\texttt{\symbol{45}}pattern poset for the
+two\texttt{\symbol{45}}point boundary 
+
+
+
+ Construct X0 and X1 for a one\texttt{\symbol{45}}dimensional
+real\texttt{\symbol{45}}space action. X1 is one endpoint orbit; it is
+equivalent to the full boundary under equivariant maps in both directions. The
+full physical group is retained. }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatternsPlanarCn (for IsTwistedGroupCliffordAlgebra,IsInt)}}
+\logpage{[ 4, 4, 2 ]}\nobreak
+\hyperdef{L}{X7E1453A77EE53807}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsPlanarCn({\mdseries\slshape A, n})\index{AnomalyPatternsPlanarCn@\texttt{AnomalyPatternsPlanarCn}!for IsTwistedGroupCliffordAlgebra,IsInt}
+\label{AnomalyPatternsPlanarCn:for IsTwistedGroupCliffordAlgebra,IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an anomaly\texttt{\symbol{45}}pattern poset for a planar rotation action 
+
+
+
+ Use a two\texttt{\symbol{45}}dimensional real\texttt{\symbol{45}}space action
+with rotation image Cn. X0 is empty, X1 is a generic point orbit, and X2 is
+the full circle for n{\textgreater}1. For n=1 the point and circle are
+identified by mutual equivariant maps. }
+
+ 
+
+\subsection{\textcolor{Chapter }{AnomalyPatternsPlanarDn (for IsTwistedGroupCliffordAlgebra,IsInt)}}
+\logpage{[ 4, 4, 3 ]}\nobreak
+\hyperdef{L}{X8300BA8778B8ABE3}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{AnomalyPatternsPlanarDn({\mdseries\slshape A, n})\index{AnomalyPatternsPlanarDn@\texttt{AnomalyPatternsPlanarDn}!for IsTwistedGroupCliffordAlgebra,IsInt}
+\label{AnomalyPatternsPlanarDn:for IsTwistedGroupCliffordAlgebra,IsInt}
+}\hfill{\scriptsize (operation)}}\\
+\textbf{\indent Returns:\ }
+an anomaly\texttt{\symbol{45}}pattern poset for a planar reflection action 
+
+
+
+ Use a two\texttt{\symbol{45}}dimensional real\texttt{\symbol{45}}space action
+with image Dn, generated by a rotation through 2*pi/n and a reflection fixing
+the first coordinate. This is the planar reflection action, distinct from the
+3D Dn constructor. The finite\texttt{\symbol{45}}region representatives have
+3, 4, or 6 labels for n=1, odd n{\textgreater}1, or even n, respectively. The
+optional anomalyFrame aligns the input action; all three direct constructors
+check the entire spatial matrix image in that frame. They retain the original
+algebra and the same lowdim\texttt{\symbol{45}}v1 metadata as the automatic
+entry, which chooses the constructor and frame itself. }
+
+ }
+
+ }
+
+   
+\chapter{\textcolor{Chapter }{Anomaly\texttt{\symbol{45}}pattern data}}\label{Chapter_GuideAnomalyData}
+\logpage{[ 5, 0, 0 ]}
+\hyperdef{L}{X7B4D25ED8756BCA7}{}
+{
+  
+
+ Open the \href{../data/anomaly_patterns_data.html} {anomaly-pattern data viewer} in a browser. The complete JSON is embedded in the page, so viewing, searching
+and downloading require no server or network access. The adjacent JSON
+contains the same records. Importing a JSON file changes the displayed data
+for that browser session only. 
+
+ When hosted over HTTP(S), the page reads the adjacent JSON without caching; if
+that read fails it explicitly labels the bundled fallback snapshot. After
+adding results through GAP, refresh the offline snapshot with \texttt{python tools/update{\textunderscore}anomaly{\textunderscore}viewer.py}. This standard\texttt{\symbol{45}}library utility embeds the current JSON
+without changing any classification values. 
+
+ 
+\section{\textcolor{Chapter }{Group names in the viewer}}\label{Chapter_Anomaly-pattern_data_Section_Group_names_in_the_viewer}
+\logpage{[ 5, 1, 0 ]}
+\hyperdef{L}{X876878AB7FA1C571}{}
+{
+  
+
+ Ordinary point\texttt{\symbol{45}}group labels show both Schoenflies and
+Hermann\texttt{\symbol{45}}Mauguin names, for example \texttt{C4v / 4mm}. Search and the group selector recognize both. Historical names such as \texttt{S2} and \texttt{C1v} remain searchable; their displayed standard names are \texttt{Ci / \texttt{\symbol{45}}1} and \texttt{Cs / m}. These display names do not alter the JSON input, its geometry family, or any
+classification result. 
+
+ Magnetic labels retain the full primed Hermann\texttt{\symbol{45}}Mauguin
+symbol. A spatial\texttt{\symbol{45}}parent label alone does not specify
+magnetic symmetry. When an imported spin\texttt{\symbol{45}}group record
+supplies parent names, they are labelled as spatial\texttt{\symbol{45}}parent
+information; the full spin\texttt{\symbol{45}}group ID remains the input
+identifier. 
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Viewing a boundary pattern}}\label{Chapter_Anomaly-pattern_data_Section_Viewing_a_boundary_pattern}
+\logpage{[ 5, 2, 0 ]}
+\hyperdef{L}{X8573FE9378262E46}{}
+{
+  
+
+ Select the physical bulk dimension (1D, 2D or 3D), then a symmetry input and
+an $X_i$. The picture and subgroup table stay synchronized. Green marks the selected
+representative; unmarked points are not asserted to be gapless. The group
+selector keeps different dimensions and labelled embeddings separate, even
+when their printed point\texttt{\symbol{45}}group names agree. 
+
+ In 1D the picture shows the two boundary endpoints and highlights the selected
+orbit. In 2D it shows the complete circular point orbit, mirror endpoint
+orbit(s), or full circle. Gray endpoints and circles are orientation guides.
+Where a point representative is equivalent to a whole boundary under maps in
+both directions, the description states that equivalence; it does not draw an
+extra region or assign a new pattern number. The geometric labels and the
+subgroups attached to them are described in \texttt{AnomalyPatternData} (\ref{AnomalyPatternData}). 
+
+ In 3D the picture uses the full boundary sphere.
+Back\texttt{\symbol{45}}facing parts are faded; gray great circles only guide
+orientation. The left/right controls rotate the sphere, up/down tilt it, and \texttt{Reset} restores its initial view. All twelve bundled
+three\texttt{\symbol{45}}dimensional geometry families are supported. Diagrams
+use the standard template coordinates and do not apply \texttt{geometry.frame} to the view. 
+
+ The generator list explains a small generating set of the spatial action. Axes
+and mirrors are faint by default. Hovering over or focusing a generator
+highlights only its corresponding annotation; tapping a generator also focuses
+it. Leaving the list restores the faint view once no generator is focused.
+Blue axes carry $C_n$ rotation labels; amber lines or disks mark actual mirror symmetries, and \texttt{i} marks an inversion centre. A rotation\texttt{\symbol{45}}reflection $S_n$ is labelled on its axis and explained as a combined operation; its reflection
+factor is not drawn as an independent mirror symmetry. The short legend
+identifies the directions and operations in the displayed canonical frame.
+Internal, spin and antiunitary parts are not represented by these spatial
+labels, including for magnetic\texttt{\symbol{45}}group inputs. 
+
+ While a generator is highlighted, a magenta point $p$ and an open marker $gp$ show, where available, one actual point of the selected representative and its
+image under the named generator. Their dashed arrow indicates correspondence,
+not an edge of the pattern or a continuous boundary path. Empty regions and
+full\texttt{\symbol{45}}circle or full\texttt{\symbol{45}}sphere
+representatives have no added example points. The existing view buttons turn
+the annotations with the picture and reset the highlight. No transformation
+animation is used. 
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Input coverage}}\label{Chapter_Anomaly-pattern_data_Section_Input_coverage}
+\logpage{[ 5, 3, 0 ]}
+\hyperdef{L}{X7A16A672834B7B6A}{}
+{
+  
+
+ The retained three\texttt{\symbol{45}}dimensional table consists of: 
+
+ 
+\begin{itemize}
+\item 640 ordinary point\texttt{\symbol{45}}group inputs: all 32 crystallographic
+point groups, both spin conventions, and all ten Altland{\textendash}Zirnbauer
+classes. Pairing is trivial where applicable.
+\item Six additional class\texttt{\symbol{45}}D superconductors: S2, S4 and S6, each
+spinless and spinful, with the nontrivial sign pairing. Their physical
+characters are reconstructed as theta(g) = det R(g), independently of element
+enumeration.
+\item 488 magnetic inputs: all 122 magnetic point groups, each spinless and spinful,
+with a charge\texttt{\symbol{45}}conserving TI input and a
+trivial\texttt{\symbol{45}}pairing BdG TSC input. Magnetic antiunitarity is
+retained; no independent time reversal is added. The
+122\texttt{\symbol{45}}group catalog includes ordinary
+type\texttt{\symbol{45}}I groups. These records remain separate from the
+tenfold table because they specify a different input family.
+\end{itemize}
+ 
+
+ These 1,134 previously calculated inputs have bulk dimension 3. The native
+low\texttt{\symbol{45}}dimensional addition uses the same base input
+convention: 
+
+ 
+\begin{itemize}
+\item 1D: 2 ordinary groups times 2 lifts times 10 AZ classes, plus 5 magnetic
+groups times 2 lifts times TI/TSC, giving 60 inputs.
+\item 2D: 10 ordinary groups times 2 lifts times 10 AZ classes, plus 31 magnetic
+groups times 2 lifts times TI/TSC, giving 324 inputs.
+\end{itemize}
+ 
+
+ Thus the combined data has 1,518 inputs. Ordinary
+low\texttt{\symbol{45}}dimensional pairings are trivial where present;
+magnetic TSC uses trivial pairing with the original antiunitarity. The six
+historical 3D sign\texttt{\symbol{45}}pairing examples are not mechanically
+extended to unrelated low\texttt{\symbol{45}}dimensional groups. Spinful means
+the spin\texttt{\symbol{45}}1/2 electron lift, not a separately enumerated
+spin magnetic group. Finite spin catalog embeddings remain available for
+individual \texttt{AnomalyPatternData} calls and import, but are not included in this native catalog batch. 
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Reproducing a low\texttt{\symbol{45}}dimensional calculation}}\label{Chapter_Anomaly-pattern_data_Section_Reproducing_a_low-dimensional_calculation}
+\logpage{[ 5, 4, 0 ]}
+\hyperdef{L}{X7A26684B797F9725}{}
+{
+  
+
+ Use these functions to reproduce a catalog entry or to write a fresh table for
+the viewer. The \href{../examples/anomaly_patterns/calculate_low_dimensional_anomaly_patterns.g} {C4v/AII example} shows the complete single\texttt{\symbol{45}}input calculation. 
+
+ 
+
+\subsection{\textcolor{Chapter }{LowDimensionalAnomalyInputs}}
+\logpage{[ 5, 4, 1 ]}\nobreak
+\hyperdef{L}{X80237A1378FA2391}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LowDimensionalAnomalyInputs({\mdseries\slshape dimension[, kind]})\index{LowDimensionalAnomalyInputs@\texttt{LowDimensionalAnomalyInputs}}
+\label{LowDimensionalAnomalyInputs}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a list of symmetry\texttt{\symbol{45}}input records 
+
+
+
+ List the native catalog inputs in physical dimension 1 or 2. The optional \mbox{\texttt{\mdseries\slshape kind}} is \texttt{"point"} for ordinary groups, \texttt{"magnetic\texttt{\symbol{45}}point"} for magnetic groups, or \texttt{"all"} (default) for both. Each job contains the template \texttt{input}, group name \texttt{Gcry}, electron lift (\texttt{spin} is 0 for spinless and 1 for spin\texttt{\symbol{45}}half), and a unique \texttt{id}. Select an ordinary job by \texttt{azClass} or a magnetic job by \texttt{system} (\texttt{"TI"} or \texttt{"TSC"}). 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@jobs := LowDimensionalAnomalyInputs(2, "point");;|
+  !gapprompt@gap>| !gapinput@Length(jobs);|
+  200
+  !gapprompt@gap>| !gapinput@job := First(jobs, j -> j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;|
+  !gapprompt@gap>| !gapinput@job.id;|
+  "point-2d-C4v-spinful-AII"
+\end{Verbatim}
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{CalculateLowDimensionalAnomalyInput}}
+\logpage{[ 5, 4, 2 ]}\nobreak
+\hyperdef{L}{X84D928E47904E4FF}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CalculateLowDimensionalAnomalyInput({\mdseries\slshape job})\index{CalculateLowDimensionalAnomalyInput@\texttt{CalculateLowDimensionalAnomalyInput}}
+\label{CalculateLowDimensionalAnomalyInput}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a result record suitable for the data viewer 
+
+
+
+ Supply one job from \texttt{LowDimensionalAnomalyInputs} (\ref{LowDimensionalAnomalyInputs}). GAP computes the bulk classification and the pattern subgroups from the
+symmetry template in \texttt{job.input}. Read \texttt{classification} for the bulk coordinate moduli. Each record in \texttt{anomalypatterns} names a region and carries \texttt{computed}. If true, \texttt{KGroup} contains subgroup generators in the bulk coordinates. If false, any available
+bounds are in \texttt{lowerBound} and \texttt{upperBound}. \texttt{complete} is true when every region has a computed subgroup. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@jobs := LowDimensionalAnomalyInputs(2, "point");;|
+  !gapprompt@gap>| !gapinput@job := First(jobs, j -> j.Gcry="C4v" and j.spin=1 and j.azClass="AII");;|
+  !gapprompt@gap>| !gapinput@row := CalculateLowDimensionalAnomalyInput(job);;|
+  !gapprompt@gap>| !gapinput@[ row.complete, List(row.anomalypatterns, p -> p.name) ];|
+  [ true, [ "X0", "X1", "X2", "X3", "X4", "X5" ] ]
+\end{Verbatim}
+ All six listed regions have a computed subgroup. For example, \texttt{row.anomalypatterns[1].KGroup} contains its generators for \texttt{X0}, the empty region. }
+
+ 
+
+\subsection{\textcolor{Chapter }{CalculateLowDimensionalAnomalyCatalog}}
+\logpage{[ 5, 4, 3 ]}\nobreak
+\hyperdef{L}{X78D0F05B832D3BDD}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{CalculateLowDimensionalAnomalyCatalog({\mdseries\slshape d, kind, directory})\index{CalculateLowDimensionalAnomalyCatalog@\texttt{Calculate}\-\texttt{Low}\-\texttt{Dimensional}\-\texttt{Anomaly}\-\texttt{Catalog}}
+\label{CalculateLowDimensionalAnomalyCatalog}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+the number of exported inputs 
+
+
+
+ Calculate every catalog input in dimension \mbox{\texttt{\mdseries\slshape d}} (1 or 2) for the selected \mbox{\texttt{\mdseries\slshape kind}} (\texttt{"point"}, \texttt{"magnetic\texttt{\symbol{45}}point"} or \texttt{"all"}). Supply an existing directory as a path string or a GAP directory object.
+The function writes one file named \texttt{job.id} followed by \texttt{.json} per input, replacing existing files of the same name. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Code]
+  dir := DirectoryTemporary();;
+  n := CalculateLowDimensionalAnomalyCatalog(1, "magnetic-point", dir);;
+\end{Verbatim}
+ Here \texttt{n} is 20. GAP reports one line per exported input and writes 20 JSON files in \texttt{dir}. To retain the files, pass a directory you created for the results. }
+
+ 
+
+\subsection{\textcolor{Chapter }{LowDimensionalAnomalyJSON}}
+\logpage{[ 5, 4, 4 ]}\nobreak
+\hyperdef{L}{X8769CF337BD15E24}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{LowDimensionalAnomalyJSON({\mdseries\slshape value})\index{LowDimensionalAnomalyJSON@\texttt{LowDimensionalAnomalyJSON}}
+\label{LowDimensionalAnomalyJSON}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a JSON string 
+
+
+
+ Serialize a result record from \texttt{CalculateLowDimensionalAnomalyInput} (\ref{CalculateLowDimensionalAnomalyInput}) or a list of such records. Classification coordinates remain integers.
+Nonintegral exact geometry values are encoded as strings containing GAP
+expressions. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@job := LowDimensionalAnomalyInputs(1, "point")[1];;|
+  !gapprompt@gap>| !gapinput@row := CalculateLowDimensionalAnomalyInput(job);;|
+  !gapprompt@gap>| !gapinput@text := LowDimensionalAnomalyJSON(row);;|
+  !gapprompt@gap>| !gapinput@IsString(text);|
+  true
+\end{Verbatim}
+ Write the string with \texttt{FileString("my\texttt{\symbol{45}}anomaly\texttt{\symbol{45}}result.json",
+text)}, then import the file in the viewer. }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Reading the results}}\label{Chapter_Anomaly-pattern_data_Section_Reading_the_results}
+\logpage{[ 5, 5, 0 ]}
+\hyperdef{L}{X7AF059F38438B046}{}
+{
+  
+
+ Each row has the bulk classification and the subgroups K{\textunderscore}X in
+that same bulk coordinate basis. In \texttt{classification}, 0 denotes an integer coordinate, 2 a Z/2 coordinate, and 1 a trivial
+coordinate. Trivial coordinates remain in every generator vector even when the
+displayed abstract group omits them. 
+
+ Where one diagonal sign change accounts for all patterns of an input, \texttt{legacyCoordinateSigns} records the transformation from the old saved coordinates to this
+calculation's coordinates. The viewer shows a note for these inputs. A change
+of coordinate generators is distinguished from a change of subgroup rank. 
+
+ The coordinates refer to the graded WA generators selected in that
+calculation. Independent WA evaluations can select different integer generator
+signs, as the comparison demonstrates. When comparing a separately constructed
+Hamiltonian with a saved row, identify its graded\texttt{\symbol{45}}module
+basis; the list of abstract coordinate moduli alone does not make that
+identification. 
+
+ The spinful D3d class\texttt{\symbol{45}}CII row has a substantive correction
+at X9. In the bulk coordinates (Z/2)\texttt{\symbol{94}}3, the old subgroup
+generated by (0,0,1) and (1,1,0) is replaced by the subgroup generated by
+(1,1,1). The two edge differences can only be adjusted diagonally; the old
+generators both have difference (0,1), which cannot be cancelled. An exact
+test of all eight bulk elements confirms this subgroup; the current dataset
+uses the corrected result. 
+
+ \texttt{KGroup: []} with \texttt{computed: true} is the zero subgroup. A missing \texttt{KGroup} or \texttt{computed: false} denotes an unresolved calculation, never zero. The viewer displays any
+supplied lower and upper bounds for unresolved patterns. The \texttt{complete} flag applies to the full input; each pattern has its own flag. 
+
+ The current Sn catalog has X0{\textendash}X6 (seven representatives); Dnh, Td
+and Oh have X0{\textendash}X29 (30 representatives). The empty pattern X0 is
+included. Old saved six\texttt{\symbol{45}}/27\texttt{\symbol{45}}pattern
+indices must not be used with this dataset. Ordinary inputs retain their
+original point\texttt{\symbol{45}}group\texttt{\symbol{45}}family conventions,
+including C1v. Magnetic inputs identify the geometry from their actual
+real\texttt{\symbol{45}}space action; \texttt{geometry} records the resulting family and coordinate frame. 
+
+ \texttt{covers} stores geometric arrows \texttt{[lower, upper]}; each must satisfy K{\textunderscore}upper {\ensuremath{\subseteq}}
+K{\textunderscore}lower. This containment is interpreted in the ambient bulk
+group, including its torsion relations. 
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Data and provenance}}\label{Chapter_Anomaly-pattern_data_Section_Data_and_provenance}
+\logpage{[ 5, 6, 0 ]}
+\hyperdef{L}{X868ED4C4863EBCF7}{}
+{
+  
+
+ The JSON keeps the original
+list\texttt{\symbol{45}}of\texttt{\symbol{45}}records format and fields \texttt{Gcry}, \texttt{spin}, \texttt{tenfold}, \texttt{thetaValues}, \texttt{classification} and \texttt{anomalypatterns} where applicable. Additional fields identify the input family, physical input,
+geometry, completion, calculation time and source. Magnetic inputs do not
+receive a fictitious tenfold tuple: their antiunitary operations can also act
+in space. 
+
+ All records are obtained by the GAP \texttt{AnomalyPatternData} calculation, including its closure, sphere and boundary\texttt{\symbol{45}}gap
+methods. The seven\texttt{\symbol{45}}/30\texttt{\symbol{45}}representative
+data are not inferred by relabelling earlier saved subgroups. 
+
+ The legacy \texttt{thetaValues} array uses conjugacy\texttt{\symbol{45}}class representatives from \texttt{CharacterTable(Gcry)}, not \texttt{Elements(Gcry)}. This convention is retained for compatibility with the package's tenfold
+exporter. Trivial pairings are reconstructed as the constant character; the
+six sign pairings use the determinant. The identity and multiplication law are
+verified before classification; separate element\texttt{\symbol{45}}bound
+values provide reproducible input. }
+
+ }
+
+   
+\chapter{\textcolor{Chapter }{Using symmetry templates}}\label{Chapter_GuideSymmetryTemplates}
+\logpage{[ 6, 0, 0 ]}
+\hyperdef{L}{X794137AC81971311}{}
+{
+  
+
+ Use \texttt{BuildSymmetryInfo} (\ref{BuildSymmetryInfo}) to turn a physical symmetry specification into the record accepted by \texttt{TwistedGroupCliffordAlgebra} (\ref{TwistedGroupCliffordAlgebra:for IsRecord}). Use \texttt{ValidateSymmetryInfo} (\ref{ValidateSymmetryInfo}) to check a record you have constructed yourself. Chapter \ref{Chapter_GuideSymmetryCatalogs} lists the point groups you can select by name. 
+
+ 
+\section{\textcolor{Chapter }{Constructing symmetry data}}\label{Chapter_Using_symmetry_templates_Section_Constructing_symmetry_data}
+\logpage{[ 6, 1, 0 ]}
+\hyperdef{L}{X80D991C879286DFF}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{BuildSymmetryInfo}}
+\logpage{[ 6, 1, 1 ]}\nobreak
+\hyperdef{L}{X801E40507BF0BEB4}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{BuildSymmetryInfo({\mdseries\slshape spec})\index{BuildSymmetryInfo@\texttt{BuildSymmetryInfo}}
+\label{BuildSymmetryInfo}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a symmetry record with fields \texttt{G}, \texttt{s}, \texttt{h}, \texttt{omega} and \texttt{V} 
+
+
+
+ Construct the group, gradings, multiplier and Clifford module from a finite
+physical symmetry specification. 
+
+ Pass a GAP record \mbox{\texttt{\mdseries\slshape spec}} describing a finite symmetry group. For example, a
+two\texttt{\symbol{45}}dimensional spin\texttt{\symbol{45}}half system in
+class AII with point group $C_{4v}$ uses the following input. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@info := BuildSymmetryInfo(rec(template := "point", group := "4mm",|
+  !gapprompt@>| !gapinput@    catalogDimension := 2, lift := "spin-half", azClass := "AII"));;|
+  !gapprompt@gap>| !gapinput@[Size(info.G), Dimension(info.V)];|
+  [ 16, 2 ]
+  !gapprompt@gap>| !gapinput@t := info.construction.normalTimeReversal;;|
+  !gapprompt@gap>| !gapinput@[IsOne(Image(info.s,t)), IsOne(Image(info.h,t))];|
+  [ false, true ]
+\end{Verbatim}
+ 
+
+ The planar point group has eight operations. Time reversal doubles the group
+order to 16. The last line says that $T$ is antiunitary (its image under \texttt{s} is nonidentity) and commutes with the Hamiltonian (its image under \texttt{h} is the identity). 
+
+ 
+
+\emph{Choosing a template.} Set \texttt{spec.template} to one of the following strings. 
+\begin{description}
+\item[{\texttt{"point"}}] Supply \texttt{group} as a crystallographic point\texttt{\symbol{45}}group object or a catalog name
+such as \texttt{"4mm"} or \texttt{"C4v"}. Its action supplies the spatial matrices. The optional \texttt{azClass} field selects a tenfold\texttt{\symbol{45}}way class by name. For example, \texttt{"AII"} adds time reversal with square $-1$.
+\item[{\texttt{"magnetic\texttt{\symbol{45}}point"}}] Use a magnetic catalog name, including any primes, or supply a finite GAP \texttt{group}, its orthogonal \texttt{realSpace} action and an \texttt{antiunitary} grading. For a list of generator images, \texttt{0} and \texttt{false} denote unitary operations, \texttt{1} and \texttt{true} antiunitary ones. Include any independent time reversal in the group itself.
+\item[{\texttt{"spin\texttt{\symbol{45}}point"}}] Use a finite spin catalog ID or supply a finite \texttt{group} and its two actions \texttt{realSpace} and \texttt{spinSpace}. The latter acts on the three real components of the magnetic moment. An
+element with determinant $-1$ on \texttt{spinSpace} is antiunitary. Keep pure\texttt{\symbol{45}}spin elements of the group even
+when their real\texttt{\symbol{45}}space matrices are the identity.
+\item[{\texttt{"custom"}}] Supply \texttt{data} as an existing complete \texttt{rec(G,s,h,omega,V)}. This template checks a copy of the record and puts the multiplier over
+finite cyclic coefficients. Its only input fields are \texttt{template} and \texttt{data}.
+\end{description}
+ For explicit actions, pass a group homomorphism, a function of group elements,
+or a list in the order of \texttt{GeneratorsOfGroup(spec.group)}. Use exact real orthogonal matrices for the spatial and
+magnetic\texttt{\symbol{45}}moment actions. Named entries supply their own
+actions. For example, the following group has one combined antiunitary twofold
+rotation; its unitary subgroup has order one. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@mag := BuildSymmetryInfo(rec(template := "magnetic-point",|
+  !gapprompt@>| !gapinput@    group := Group((1,2)), realSpace := [DiagonalMat([-1,-1,1])],|
+  !gapprompt@>| !gapinput@    antiunitary := [1], lift := "spin-half"));;|
+  !gapprompt@gap>| !gapinput@[Size(mag.G), Size(Kernel(mag.s))];|
+  [ 2, 1 ]
+\end{Verbatim}
+ 
+
+ 
+
+\emph{Electron lift and spatial dimension.} The optional \texttt{lift} selects \texttt{"spin\texttt{\symbol{45}}half"} (default), \texttt{"spinless"} or \texttt{"custom"}. A spin\texttt{\symbol{45}}half lift uses the ambient action before spatial
+restriction; for a spin point group it uses the independent
+magnetic\texttt{\symbol{45}}moment action. A spinless lift gives the trivial
+electron multiplier on the input point group. With a custom lift, supply \texttt{omega} as an additive degree\texttt{\symbol{45}}two \texttt{StandardGCochain} on the input group with its antiunitary grading and coefficients in \texttt{ZmodnZ} or \texttt{QmodZ}. For an electron double group, supply its quotient by central fermion parity
+and the extension cocycle. 
+
+ 
+\begin{description}
+\item[{\texttt{catalogDimension}}] Select the named one\texttt{\symbol{45}}, two\texttt{\symbol{45}} or
+three\texttt{\symbol{45}}dimensional catalog; ordinary and magnetic names
+default to the three\texttt{\symbol{45}}dimensional catalog. A spin ID such as \texttt{"1.1.1.P@xy"} specifies its catalog embedding and basis.
+\item[{\texttt{dimension}, \texttt{spatialBasis}}] Restrict the chosen ambient action to an invariant subspace. Supply the
+dimension $d$ (including $0$), or give $d$ exact orthonormal row vectors in the ambient coordinates. With \texttt{dimension} alone the first $d$ coordinate vectors form the basis; with neither field the full ambient space
+is used. Restriction preserves the full group, including operations acting
+trivially on the subspace.
+\end{description}
+ For example, \texttt{catalogDimension := 2} selects a planar mirror from the planar catalog. For the
+three\texttt{\symbol{45}}dimensional ordinary \texttt{"Cs"} constructor, \texttt{spatialBasis := [[0,0,1]]} restricts its mirror to the normal line; \texttt{dimension := 2} restricts it to the fixed $xy$ plane. A tagged spin ID retains the parent's
+three\texttt{\symbol{45}}dimensional spin action: 
+
+ 
+\begin{Verbatim}[commandchars=!|A,fontsize=\small,frame=single,label=Example]
+  !gapprompt|gap>A !gapinput|spin := BuildSymmetryInfo(rec(template := "spin-point",A
+  !gapprompt|>A !gapinput|    group := "1.1.1.P@xy", lift := "spin-half"));;A
+  !gapprompt|gap>A !gapinput|[Size(spin.G), Dimension(spin.V)];A
+  [ 2, 2 ]
+\end{Verbatim}
+ 
+
+ 
+
+\emph{Normal systems and superconducting pairing.} \texttt{system} defaults to \texttt{"normal"}. For an ordinary point group, \texttt{timeReversalSquare := 1} or \texttt{\texttt{\symbol{45}}1} adds normal\texttt{\symbol{45}}state time reversal, with \texttt{0} denoting its absence. Ordinary tenfold\texttt{\symbol{45}}way presets also
+work with \texttt{azClass} alone, including the superconducting classes with their implicit trivial
+pairing. To specify a pairing explicitly, set \texttt{system := "bdg"} and pass a \texttt{pairing} record: 
+\begin{description}
+\item[{\texttt{rec(kind := "trivial")}}] Keep the full normal\texttt{\symbol{45}}state group with trivial pairing
+phase.
+\item[{\texttt{rec(kind := "character", representation := D)}}] Supply exact phases or one\texttt{\symbol{45}}by\texttt{\symbol{45}}one
+matrices for the one\texttt{\symbol{45}}dimensional pairing representation,
+for example \texttt{[E(3)]} on a single generator of order three.
+\item[{\texttt{rec(kind := "order\texttt{\symbol{45}}parameter", representation := D, vector
+:= eta)}}] Supply the pairing matrices and a nonzero condensate vector. The constructor
+retains the subgroup preserving the complex line through \texttt{eta}. It applies complex conjugation for antiunitary elements; give just the
+matrix part of the action.
+\end{description}
+ Pairing lists follow the generators of the \emph{normal\texttt{\symbol{45}}state} group, including any added time reversal. For an electron multiplier with
+phase $\alpha$, the semilinear pairing representation has multiplier $\alpha^2$. An explicit BdG \texttt{azClass} requires pairing to preserve the time reversal specified by that class. The
+default \texttt{particleHoleSquare} is $+1$; use $-1$ for an effective BdG convention with that square. 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@bdg := BuildSymmetryInfo(rec(template := "point", group := "C4v",|
+  !gapprompt@>| !gapinput@    dimension := 2, lift := "spinless", system := "bdg",|
+  !gapprompt@>| !gapinput@    pairing := rec(kind := "order-parameter",|
+  !gapprompt@>| !gapinput@        representation := g -> List([1,2], i -> g[i]{[1,2]}),|
+  !gapprompt@>| !gapinput@        vector := [1,E(4)])));;|
+  !gapprompt@gap>| !gapinput@c := bdg.construction;;|
+  !gapprompt@gap>| !gapinput@[Size(c.normalGroup), Size(c.residualGroup), Size(bdg.G)];|
+  [ 8, 4, 8 ]
+  !gapprompt@gap>| !gapinput@[Length(c.brokenElements), c.particleHoleSquare];|
+  [ 4, 1 ]
+\end{Verbatim}
+ 
+
+ The four rotations preserve the line through $(1,i)$; the four reflections break it. Adding intrinsic
+particle\texttt{\symbol{45}}hole symmetry to the four retained rotations gives
+the final group of order eight. 
+
+ 
+
+\emph{Reading the result.} Pass \texttt{info} directly to \texttt{TwistedGroupCliffordAlgebra(info)}. Its five algebra input fields have the following meanings: 
+\begin{description}
+\item[{\texttt{G}}] The full finite group, including any added AZ or
+particle\texttt{\symbol{45}}hole operations.
+\item[{\texttt{s} and \texttt{h}}] Group homomorphisms giving the antiunitary grading and the
+Hamiltonian\texttt{\symbol{45}}anticommuting grading. Test \texttt{IsOne(Image(info.s,g))} or \texttt{IsOne(Image(info.h,g))} for a trivial grading on $g$.
+\item[{\texttt{omega}}] The normalized $s$\texttt{\symbol{45}}twisted projective multiplier in additive cyclic
+coefficients. Its phase encodes the multiplication law of the lifted symmetry
+operators.
+\item[{\texttt{V}}] The orthogonal module used by the Clifford algebra. For the physical templates
+its action on $g$ is $(-1)^{s(g)}R_g$, where $R_g$ is the chosen physical real\texttt{\symbol{45}}space action restricted to the
+requested subspace.
+\end{description}
+ For the three physical templates, \texttt{info.construction} also records the dimension, ambient dimension, selected row basis and, for
+named inputs, catalog metadata. For explicit BdG input it gives \texttt{normalGroup}, \texttt{residualGroup}, their \texttt{residualEmbedding}, the inclusion \texttt{physicalEmbedding} into \texttt{G}, and \texttt{particleHole}. \texttt{brokenElements} lists the removed operations. \texttt{pairingPhase(g)} gives the normalized phase on a residual element; \texttt{inputPairingPhase(g)} retains the phase in the input condensate convention. The two can differ by a
+common antiunitary gauge. In the normalized convention $U_g C=\chi(g) C U_g$. The constructor raises a GAP error for inconsistent specifications, such as
+a noninvariant spatial subspace or an incompatible AZ square. 
+
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Checking symmetry data}}\label{Chapter_Using_symmetry_templates_Section_Checking_symmetry_data}
+\logpage{[ 6, 2, 0 ]}
+\hyperdef{L}{X8194BF057D086667}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{ValidateSymmetryInfo}}
+\logpage{[ 6, 2, 1 ]}\nobreak
+\hyperdef{L}{X845AC93A82C9344F}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{ValidateSymmetryInfo({\mdseries\slshape info})\index{ValidateSymmetryInfo@\texttt{ValidateSymmetryInfo}}
+\label{ValidateSymmetryInfo}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record with a Boolean \texttt{valid} and a list of strings \texttt{errors} 
+
+
+
+ Check whether a record supplies consistent finite symmetry data to the algebra
+routines. 
+
+ Pass a complete symmetry record \mbox{\texttt{\mdseries\slshape info}} containing \texttt{G}, \texttt{s}, \texttt{h}, \texttt{omega} and \texttt{V}. The function checks finiteness, the two grading homomorphisms, normalization
+and the twisted cocycle identity, and the representation and metric on the
+orthogonal module. A valid record has \texttt{valid = true} and an empty \texttt{errors} list. On a failed check read \texttt{report.errors} for the diagnostic strings. For example: 
+
+ 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@info := BuildSymmetryInfo(rec(template := "point", group := "C1",|
+  !gapprompt@>| !gapinput@    dimension := 0, lift := "spinless", azClass := "D"));;|
+  !gapprompt@gap>| !gapinput@report := ValidateSymmetryInfo(info);;|
+  !gapprompt@gap>| !gapinput@[report.valid, report.errors];|
+  [ true, [  ] ]
+  !gapprompt@gap>| !gapinput@bad := ShallowCopy(info);;|
+  !gapprompt@gap>| !gapinput@Unbind(bad.V);|
+  !gapprompt@gap>| !gapinput@report := ValidateSymmetryInfo(bad);;|
+  !gapprompt@gap>| !gapinput@[report.valid, report.errors];|
+  [ false, [ "missing field V" ] ]
+\end{Verbatim}
+ 
+
+ The second report identifies the missing orthogonal module. Validation
+concerns the algebraic symmetry record; a Hamiltonian and its spectral gap are
+inputs to separate calculations. 
+
+ }
+
+ }
+
+ }
+
+   
+\chapter{\textcolor{Chapter }{Symmetry catalogs}}\label{Chapter_GuideSymmetryCatalogs}
+\logpage{[ 7, 0, 0 ]}
+\hyperdef{L}{X7E4B300D7F10AC0D}{}
+{
+  
+
+ Use these functions to look up a finite point group and inspect its action
+before choosing an electron lift, AZ class or superconducting pairing. Start
+with the list of names or IDs for the desired spatial dimension, then pass one
+of them to the corresponding data function. The matrices act on column vectors
+in orthonormal Cartesian coordinates. \texttt{BuildSymmetryInfo} (\ref{BuildSymmetryInfo}) performs the same lookup when given a catalog name or ID. 
+
+ 
+\section{\textcolor{Chapter }{Ordinary point groups}}\label{Chapter_Symmetry_catalogs_Section_Ordinary_point_groups}
+\logpage{[ 7, 1, 0 ]}
+\hyperdef{L}{X818AF68087DE05F0}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{PointGroupNames}}
+\logpage{[ 7, 1, 1 ]}\nobreak
+\hyperdef{L}{X78ED2C727DF576B0}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{PointGroupNames({\mdseries\slshape [dimension]})\index{PointGroupNames@\texttt{PointGroupNames}}
+\label{PointGroupNames}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a list of ordinary crystallographic point\texttt{\symbol{45}}group names 
+
+
+
+ List the catalog keys in the chosen spatial dimension. \mbox{\texttt{\mdseries\slshape dimension}} is 1, 2 or 3 and defaults to 3. The lists have 2, 10 and 32 entries
+respectively. By default, dimensions 1 and 2 use Hermann{\textendash}Mauguin
+names, and dimension 3 uses Schoenflies names. Set the GAP option \texttt{notation := "Hermann\texttt{\symbol{45}}Mauguin"} or \texttt{notation := "Schoenflies"} to select the naming system. Either list supplies keys for \texttt{PointGroupData} (\ref{PointGroupData}). 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@PointGroupNames(1);|
+  [ "1", "m" ]
+  !gapprompt@gap>| !gapinput@"C4v" in PointGroupNames(2 : notation := "Schoenflies");|
+  true
+\end{Verbatim}
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{PointGroupData}}
+\logpage{[ 7, 1, 2 ]}\nobreak
+\hyperdef{L}{X79FF85187A0F4F70}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{PointGroupData({\mdseries\slshape name[, dimension]})\index{PointGroupData@\texttt{PointGroupData}}
+\label{PointGroupData}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record with the group, exact spatial action and catalog entry 
+
+
+
+ Look up the ordinary point group specified by \mbox{\texttt{\mdseries\slshape name}}. Give a Hermann{\textendash}Mauguin or Schoenflies name, or a
+one\texttt{\symbol{45}}based integer index in the selected catalog. \mbox{\texttt{\mdseries\slshape dimension}} defaults to 3. In the planar catalog, \texttt{"4mm"} and \texttt{"C4v"} select the same two\texttt{\symbol{45}}dimensional action. The planar
+Schoenflies convention embeds a reflection with a fixed normal direction. The
+aliases \texttt{D1}, \texttt{D2}, \texttt{D3}, \texttt{D4} and \texttt{D6} remain valid in dimension 2. The spatial action associated with a name can
+change when the dimension changes. 
+
+ For the returned record \texttt{p}, \texttt{p.group} is the matrix group, \texttt{p.realSpace(g)} gives the exact spatial matrix of an element and \texttt{p.antiunitary(g)} returns 0. \texttt{p.sourceGenerators} gives the source generators and \texttt{p.catalog} contains both names. In the example the group has eight elements and the
+displayed generator rotates the plane by a quarter turn. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@p := PointGroupData("4mm", 2);;|
+  !gapprompt@gap>| !gapinput@[ Size(p.group), p.catalog.schoenflies ];|
+  [ 8, "C4v" ]
+  !gapprompt@gap>| !gapinput@r := First(GeneratorsOfGroup(p.group), g -> Order(g) = 4);;|
+  !gapprompt@gap>| !gapinput@p.realSpace(r);|
+  [ [ 0, -1 ], [ 1, 0 ] ]
+\end{Verbatim}
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Magnetic point groups}}\label{Chapter_Symmetry_catalogs_Section_Magnetic_point_groups}
+\logpage{[ 7, 2, 0 ]}
+\hyperdef{L}{X7F69B2B87C1F9BEB}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{MagneticPointGroupNames}}
+\logpage{[ 7, 2, 1 ]}\nobreak
+\hyperdef{L}{X82C328B7845BFCC2}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{MagneticPointGroupNames({\mdseries\slshape [dimension]})\index{MagneticPointGroupNames@\texttt{MagneticPointGroupNames}}
+\label{MagneticPointGroupNames}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a list of magnetic Hermann{\textendash}Mauguin names 
+
+
+
+ List the conventional magnetic point\texttt{\symbol{45}}group symbols for the
+chosen spatial dimension. \mbox{\texttt{\mdseries\slshape dimension}} is 1, 2 or 3 and defaults to 3. The corresponding catalogs contain 5, 31 and
+122 magnetic point groups, including the gray groups. Use the full
+Hermann{\textendash}Mauguin symbol, including the prime marks, as input to \texttt{MagneticPointGroupData} (\ref{MagneticPointGroupData}). For example, \texttt{"m'"} below has a single antiunitary reflection as its nonidentity element. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@MagneticPointGroupNames(1);|
+  [ "1", "1'", "m", "m1'", "m'" ]
+\end{Verbatim}
+ }
+
+ 
+
+\subsection{\textcolor{Chapter }{MagneticPointGroupData}}
+\logpage{[ 7, 2, 2 ]}\nobreak
+\hyperdef{L}{X818C573A7DE72D17}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{MagneticPointGroupData({\mdseries\slshape name[, dimension]})\index{MagneticPointGroupData@\texttt{MagneticPointGroupData}}
+\label{MagneticPointGroupData}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record with the group, spatial action, antiunitary grading and catalog entry 
+
+
+
+ Look up the magnetic point group specified by \mbox{\texttt{\mdseries\slshape name}}. Supply a magnetic Hermann{\textendash}Mauguin symbol or an integer index
+local to the selected dimension (default 3). The
+three\texttt{\symbol{45}}dimensional catalog also accepts the upstream
+three\texttt{\symbol{45}}part magnetic point\texttt{\symbol{45}}group
+identifier as a string, recorded in \texttt{catalog.bns}. Obtain valid symbols from \texttt{MagneticPointGroupNames} (\ref{MagneticPointGroupNames}). 
+
+ In the returned record \texttt{m}, \texttt{m.group} is a permutation group on the full operations, \texttt{m.realSpace(g)} is the spatial matrix, and \texttt{m.antiunitary(g)} is 0 for a unitary or 1 for an antiunitary operation. Elements that share a
+spatial matrix can have distinct antiunitary flags. \texttt{m.catalog} gives the entry metadata and \texttt{m.sourceGenerators} the original generators. For the magnetic line group below, the returned
+one\texttt{\symbol{45}}by\texttt{\symbol{45}}one matrix reverses the spatial
+coordinate and the flag 1 specifies complex conjugation. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@m := MagneticPointGroupData("m'", 1);;|
+  !gapprompt@gap>| !gapinput@g := First(Elements(m.group), g -> m.antiunitary(g) = 1);;|
+  !gapprompt@gap>| !gapinput@[ m.realSpace(g), m.antiunitary(g) ];|
+  [ [ [ -1 ] ], 1 ]
+\end{Verbatim}
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Finite spin point groups}}\label{Chapter_Symmetry_catalogs_Section_Finite_spin_point_groups}
+\logpage{[ 7, 3, 0 ]}
+\hyperdef{L}{X7B32965987172ECD}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{FiniteSpinPointGroupCatalog}}
+\logpage{[ 7, 3, 1 ]}\nobreak
+\hyperdef{L}{X7B2920147A62B457}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{FiniteSpinPointGroupCatalog({\mdseries\slshape [dimension]})\index{FiniteSpinPointGroupCatalog@\texttt{FiniteSpinPointGroupCatalog}}
+\label{FiniteSpinPointGroupCatalog}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a list of spin point\texttt{\symbol{45}}group metadata records 
+
+
+
+ Find finite spin point groups by their identifiers or their spatial parents.
+With no argument or with \mbox{\texttt{\mdseries\slshape dimension}} equal to 3, the function lists the 1127 finite entries in the bundled SPGENPOS
+catalog. Each record includes the full \texttt{id}, the \texttt{order} of the spin point group, and \texttt{spatialParent} with both ordinary point\texttt{\symbol{45}}group names for the spatial image.
+Use the full ID to retrieve the group and actions with \texttt{FiniteSpinPointGroupData} (\ref{FiniteSpinPointGroupData}). For the entry below the group has order eight and its spatial parent is $D_{2h}$. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@entries := FiniteSpinPointGroupCatalog();;|
+  !gapprompt@gap>| !gapinput@Length(entries);|
+  1127
+  !gapprompt@gap>| !gapinput@entry := First(entries, e -> e.id = "8.87");;|
+  !gapprompt@gap>| !gapinput@[ entry.id, entry.order, entry.spatialParent.schoenflies ];|
+  [ "8.87", 8, "D2h" ]
+\end{Verbatim}
+ With \mbox{\texttt{\mdseries\slshape dimension}} equal to 1 or 2, the function lists invariant Cartesian axes (\texttt{x}, \texttt{y}, \texttt{z}) or planes (\texttt{xy}, \texttt{xz}, \texttt{yz}) of the finite three\texttt{\symbol{45}}dimensional parents. Each ID appends \texttt{@} and its embedding, such as \texttt{"1.1.1.P@xy"}. Use \texttt{parentId} and \texttt{spatialBasis} to identify the parent and its chosen subspace. Several parent groups can give
+equivalent actions on a subspace. }
+
+ 
+
+\subsection{\textcolor{Chapter }{FiniteSpinPointGroupData}}
+\logpage{[ 7, 3, 2 ]}\nobreak
+\hyperdef{L}{X83C57AD8831CAF6D}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{FiniteSpinPointGroupData({\mdseries\slshape id[, dimension]})\index{FiniteSpinPointGroupData@\texttt{FiniteSpinPointGroupData}}
+\label{FiniteSpinPointGroupData}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record with the group, spatial and spin actions, antiunitary grading and
+catalog entry 
+
+
+
+ Construct the finite spin point group for \mbox{\texttt{\mdseries\slshape id}}. Supply a full SPGENPOS string ID, including any suffix for a coplanar group
+or added time reversal. An integer selects a noncoplanar reference entry by
+Litvin number. To select a line or plane, use an ID with the embedding tag
+returned by \texttt{FiniteSpinPointGroupCatalog} (\ref{FiniteSpinPointGroupCatalog}). A tagged ID determines the spatial dimension. An optional \mbox{\texttt{\mdseries\slshape dimension}} argument must agree with it. Untagged IDs select a
+three\texttt{\symbol{45}}dimensional entry. 
+
+ The result \texttt{p} contains the full \texttt{group}, \texttt{catalog} and \texttt{sourceGenerators}. For a group element \texttt{g}, \texttt{p.realSpace(g)} acts on position and \texttt{p.spinSpace(g)} is a three\texttt{\symbol{45}}by\texttt{\symbol{45}}three orthogonal matrix
+acting on magnetic moments. \texttt{p.antiunitary(g)} is 1 when the spin matrix has determinant $-1$, and 0 otherwise. A restricted entry also carries the original \texttt{ambientRealSpace} action and the row basis \texttt{spatialBasis}. In the following group the antiunitary element fixes the entire spatial
+plane and reverses the third spin component. 
+\begin{Verbatim}[commandchars=!|A,fontsize=\small,frame=single,label=Example]
+  !gapprompt|gap>A !gapinput|p := FiniteSpinPointGroupData("1.1.1.P@xy", 2);;A
+  !gapprompt|gap>A !gapinput|g := First(Elements(p.group), g -> p.antiunitary(g) = 1);;A
+  !gapprompt|gap>A !gapinput|p.realSpace(g);A
+  [ [ 1, 0 ], [ 0, 1 ] ]
+  !gapprompt|gap>A !gapinput|p.spinSpace(g);A
+  [ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, -1 ] ]
+\end{Verbatim}
+ }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Catalog conventions and sources}}\label{Chapter_Symmetry_catalogs_Section_Catalog_conventions_and_sources}
+\logpage{[ 7, 4, 0 ]}
+\hyperdef{L}{X831C567A7DB0DFFA}{}
+{
+  
+
+ An ordinary or magnetic lookup in dimension 1 or 2 uses the native
+crystallographic tables. The native planar generators use counterclockwise
+rotations and a mirror fixing the x axis. The source tables and checks are the \href{https://onlinelibrary.wiley.com/iucr/itc/Ac/ch3o6v0001/table3o6o2o1/} {International Tables for Crystallography}, Litvin's \href{https://www.iucr.org/what-we-do/publications/books/Magnetic-Group-Tables} {Magnetic Group Tables}, the \href{https://cryst.ehu.eus/plane/get_point_genpos.html} {Bilbao planar operations} and \href{https://escholarship.org/content/qt5kk7611p/qt5kk7611p.pdf} {Xu's Table 4.1}. 
+
+ The three\texttt{\symbol{45}}dimensional magnetic catalog uses exact Cartesian
+matrices from PythMPG 1.1.0. Coordinate settings, the upstream revision and
+license are recorded with the data. \href{../data/symmetry/magnetic_catalog_PROVENANCE.md} {Magnetic catalog provenance}, \href{../data/symmetry/PythMPG-LICENSE} {PythMPG license}. 
+
+ The finite three\texttt{\symbol{45}}dimensional spin catalog covers 598
+noncoplanar and 253 coplanar entries, plus 162 and 114 respective entries with
+added time reversal. Collinear entries with continuous
+spin\texttt{\symbol{45}}only factors lie outside its scope. For operations
+given in a hexagonal basis, the catalog converts the spatial and spin matrices
+separately to orthonormal Cartesian coordinates. The data snapshot records the
+source and the two basis conventions. \href{https://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos.pl} {Bilbao SPGENPOS}, \href{https://arxiv.org/abs/2606.19254v1} {Elcoro et al.}, \href{../data/symmetry/spin_catalog_provenance.txt} {spin catalog provenance}. }
+
+ }
+
+   
+\chapter{\textcolor{Chapter }{Finite and real\texttt{\symbol{45}}space classification}}\label{Chapter_GuideRealSpace}
+\logpage{[ 8, 0, 0 ]}
+\hyperdef{L}{X81432E728449DDC3}{}
+{
+  
+
+ These functions compute the class of a Hamiltonian relative to a chosen
+reference. For a lattice model with local hopping blocks, use \texttt{RSClassifyRealSpace} (\ref{RSClassifyRealSpace}) at a specified radius. For a finite matrix in a known representation, use \texttt{RSClassifyHamiltonian} (\ref{RSClassifyHamiltonian}). If that matrix already squares to the identity, \texttt{RSClassifyMass} (\ref{RSClassifyMass}) also offers exact GAP arithmetic. \texttt{RSClassificationData} (\ref{RSClassificationData:for IsTwistedGroupCliffordAlgebra}) gives the algebra data underlying these coordinates. 
+
+ 
+\section{\textcolor{Chapter }{Lattice Hamiltonians}}\label{Chapter_Finite_and_real-space_classification_Section_Lattice_Hamiltonians}
+\logpage{[ 8, 1, 0 ]}
+\hyperdef{L}{X7A5A1B15785D8D6E}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{RSClassifyRealSpace}}
+\logpage{[ 8, 1, 1 ]}\nobreak
+\hyperdef{L}{X7C70240685860CA1}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RSClassifyRealSpace({\mdseries\slshape A, model, R[, options]})\index{RSClassifyRealSpace@\texttt{RSClassifyRealSpace}}
+\label{RSClassifyRealSpace}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record with the numerical status and, on success, the relative class 
+
+
+
+ \texttt{RSClassifyRealSpace} computes the class of the finite real\texttt{\symbol{45}}space Hamiltonian $m_R$ relative to the reference induced by \texttt{model.reference}. Supply a twisted group Clifford algebra \mbox{\texttt{\mdseries\slshape A}} or a complete symmetry record returned by \texttt{BuildSymmetryInfo} (\ref{BuildSymmetryInfo}). For successive radii you can construct \mbox{\texttt{\mdseries\slshape A}} once with \texttt{TwistedGroupCliffordAlgebra} (\ref{TwistedGroupCliffordAlgebra:for IsRecord}) and reuse it. The spatial point group fixes the origin and acts orthogonally.
+All retained Clifford generators have square $+1$. 
+
+ \mbox{\texttt{\mdseries\slshape model}} is a GAP record with the following fields. For $q$ orbitals at each site use $q\times q$ matrices with cyclotomic or real floating\texttt{\symbol{45}}point entries. 
+\begin{description}
+\item[{\texttt{reference}}] The onsite reference $\varepsilon$, a self\texttt{\symbol{45}}adjoint involution satisfying the symmetries.
+\item[{\texttt{generators}}] The onsite matrices in the order of \texttt{GeneratorsOfGroup(info.G)}, including any listed identity. For an antiunitary generator $U\mathsf K$, enter $U$.
+\item[{\texttt{sitesInBall(r)}}] A function returning the complete finite list of sites $|x|\le r$ as Cartesian coordinate lists. \mbox{\texttt{\mdseries\slshape R}} is a positive radius in the same units.
+\item[{\texttt{neighbors(x)}}] A function listing all neighbors with possible nonzero couplings, in both
+hopping directions. The reader also queries the onsite block.
+\item[{\texttt{block(x,y)}}] The matrix $H_{x,y}$ mapping the orbitals at $y$ to those at $x$. Return a zero matrix for an absent hopping and impose $H_{y,x}=H_{x,y}^*$.
+\end{description}
+ The routine forms a finite zero\texttt{\symbol{45}}dimensional Hamiltonian
+using the upper\texttt{\symbol{45}}hemisphere weights on sites $|x|<R$. The value at this radius describes that finite Hamiltonian. Comparing radii
+tests numerical stability over the sizes used. 
+
+ Check \texttt{answer.status} first. For \texttt{"classified"}, \texttt{classification} is the GAP group, \texttt{element} its element, and \texttt{coordinates} the element's coordinates. Read each coordinate with its entry in \texttt{moduli}. A modulus of 0 denotes $\mathbb Z$, 1 the trivial factor, and 2 denotes $\mathbb Z/2$. Numerical results have \texttt{finite{\textunderscore}only=true} and \texttt{certified=false}. A status such as \texttt{"invalid{\textunderscore}input"}, \texttt{"near{\textunderscore}zero"} or \texttt{"resource{\textunderscore}limit"} has no class coordinates. Inspect the returned reason or diagnostics when
+available. 
+
+ This example enters the Majorana chain of Sec. 4.1. The forward bond matrix is
+real here, so its transpose gives the reverse bond. The
+class\texttt{\symbol{45}}D symmetry fixes sites and acts by $\sigma_x$ followed by complex conjugation. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@info := BuildSymmetryInfo(rec(template := "point", group := "C1",|
+  !gapprompt@>| !gapinput@    dimension := 1, lift := "spinless", azClass := "D"));;|
+  !gapprompt@gap>| !gapinput@sx := [[0,1],[1,0]];; sz := DiagonalMat([1,-1]);;|
+  !gapprompt@gap>| !gapinput@hop := [[1,1],[-1,-1]]/2;;|
+  !gapprompt@gap>| !gapinput@action := function(g)|
+  !gapprompt@>| !gapinput@    if IsOne(g) then return IdentityMat(2); fi;|
+  !gapprompt@gap>| !gapinput@    return sx;|
+  !gapprompt@gap>| !gapinput@end;;|
+  !gapprompt@gap>| !gapinput@model := rec(reference := sz,|
+  !gapprompt@>| !gapinput@    generators := List(GeneratorsOfGroup(info.G), action),|
+  !gapprompt@>| !gapinput@    sitesInBall := r -> List([-Int(r)..Int(r)], n -> [n]),|
+  !gapprompt@>| !gapinput@    neighbors := x -> [x-[1], x, x+[1]],|
+  !gapprompt@>| !gapinput@    block := function(x,y)|
+  !gapprompt@>| !gapinput@        if y = x+[1] then return hop; fi;|
+  !gapprompt@gap>| !gapinput@        if y = x-[1] then return TransposedMat(hop); fi;|
+  !gapprompt@gap>| !gapinput@        return 0*sz;|
+  !gapprompt@gap>| !gapinput@    end);;|
+  !gapprompt@gap>| !gapinput@answer := RSClassifyRealSpace(info, model, 2);;|
+  !gapprompt@gap>| !gapinput@[answer.status, answer.moduli, answer.coordinates];|
+  [ "classified", [ 2 ], [ 1 ] ]
+\end{Verbatim}
+ At $R=2$ the class is $1\in\mathbb Z/2$. For an editable model and its Python equivalent see \ref{Chapter_Introduction_Section_Computing_a_real-space_topological_class_Subsection_Supply_your_own_Hamiltonian}. 
+
+ The optional fourth argument is a record. For example, \texttt{rec(maxSites:=1000)} caps the size of the enumerated ball. Defaults are \texttt{maxSites:=20000}, \texttt{maxNeighbors:=4096} per site, \texttt{maxQueries:=1000000} local blocks, \texttt{maxOrbitDimension:=2048} for an orbit decomposition, and \texttt{maxDimension:=4096} for each reduced matrix. \texttt{rtol} and \texttt{atol} set the relative and absolute numerical thresholds (defaults $10^{-8}$ and $10^{-10}$). The option \texttt{python} selects an interpreter with the package's numerical dependencies. In Python
+the same calculation is \texttt{classify{\textunderscore}real{\textunderscore}space(backend, model, R=...)}. A successful \texttt{result.label} has \texttt{moduli} and \texttt{coordinates}. }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Finite Hamiltonians and flat masses}}\label{Chapter_Finite_and_real-space_classification_Section_Finite_Hamiltonians_and_flat_masses}
+\logpage{[ 8, 2, 0 ]}
+\hyperdef{L}{X7BBC6F3F85A39254}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{RSClassifyHamiltonian}}
+\logpage{[ 8, 2, 1 ]}\nobreak
+\hyperdef{L}{X82FAD9DE80E850BF}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RSClassifyHamiltonian({\mdseries\slshape A, rep, H[, options]})\index{RSClassifyHamiltonian@\texttt{RSClassifyHamiltonian}}
+\label{RSClassifyHamiltonian}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a numerical status record, with coordinates and a group element on success 
+
+
+
+ Classify a finite self\texttt{\symbol{45}}adjoint gapped matrix \mbox{\texttt{\mdseries\slshape H}} relative to \texttt{rep.M} in \texttt{Classification(A)}. Supply the twisted group Clifford algebra \mbox{\texttt{\mdseries\slshape A}} and its representation on the same finite space as \mbox{\texttt{\mdseries\slshape H}}. The input is one complete matrix and requires no spatial radius. 
+
+ \mbox{\texttt{\mdseries\slshape rep}} has the format of a record from \texttt{Hamiltonians(A)}. Set \texttt{M} to the reference self\texttt{\symbol{45}}adjoint involution $e$. Set \texttt{gensCl} to the positive\texttt{\symbol{45}}square Clifford matrices in generator
+order. Set \texttt{gensG} to the list of \texttt{[U, anti]} in the order of \texttt{GeneratorsOfGroup(UnderlyingGroup(A))}, using \texttt{anti=0} for a unitary action and \texttt{anti=1} for $U\mathsf K$. All matrices have the same size and accept cyclotomic or real
+floating\texttt{\symbol{45}}point entries. Both $e$ and \mbox{\texttt{\mdseries\slshape H}} must obey the group and Clifford constraints. For a nonorthonormal input basis
+the numerical reader seeks a common positive metric for the supplied matrices
+and reports the basis change in its diagnostics. 
+
+ A successful answer has \texttt{status="classified"}, \texttt{classification=Classification(A)}, a GAP \texttt{element} in that group and \texttt{coordinates} in the order of \texttt{ClassificationInfo(A)}. The reference itself has zero class. Its negative gives the class of the
+reference graded module. Numerical failures return a status without an element
+or coordinates. 
+
+ For a single orbital in class A, take $e=(1)$ and $H=(-2)$. The relative coordinate counts a single reference flip. The second call
+illustrates the status for a gapless input. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",|
+  !gapprompt@>| !gapinput@    dimension := 0, lift := "spinless", azClass := "A"));;|
+  !gapprompt@gap>| !gapinput@A0 := TwistedGroupCliffordAlgebra(info0);;|
+  !gapprompt@gap>| !gapinput@rep0 := Hamiltonians(A0)[1];;|
+  !gapprompt@gap>| !gapinput@rep0.M;|
+  [ [ 1 ] ]
+  !gapprompt@gap>| !gapinput@answer := RSClassifyHamiltonian(A0, rep0, [[-2]]);;|
+  !gapprompt@gap>| !gapinput@[answer.status, ClassificationInfo(A0), answer.coordinates];|
+  [ "classified", [ 0 ], [ 1 ] ]
+  !gapprompt@gap>| !gapinput@answer := RSClassifyHamiltonian(A0, rep0, [[0]]);;|
+  !gapprompt@gap>| !gapinput@[answer.status, IsBound(answer.coordinates)];|
+  [ "near_zero", false ]
+\end{Verbatim}
+ The first result is the element $+1\in\mathbb Z$. In the second result \texttt{near{\textunderscore}zero} means that the spectrum reaches the numerical zero threshold. 
+
+ The optional record accepts \texttt{flat:=true} to check $H^2=1$ and use the flat\texttt{\symbol{45}}mass reader. \texttt{maxInputDimension} bounds the input matrix order (default 1024). \texttt{maxDimension} bounds each reduced factor (4096). The near\texttt{\symbol{45}}zero threshold
+is \texttt{max(atol,rtol*max(1,row{\textunderscore}norm))} with defaults \texttt{atol:=1.e\texttt{\symbol{45}}10} and \texttt{rtol:=1.e\texttt{\symbol{45}}8}. \texttt{python} selects the numerical interpreter. \texttt{gapEstimate}, when returned, is a finite numerical gap estimate. Numerical results have \texttt{certified=false}. }
+
+ 
+
+\subsection{\textcolor{Chapter }{RSClassifyMass}}
+\logpage{[ 8, 2, 2 ]}\nobreak
+\hyperdef{L}{X834030D97B7F6490}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RSClassifyMass({\mdseries\slshape A, rep, m[, options]})\index{RSClassifyMass@\texttt{RSClassifyMass}}
+\label{RSClassifyMass}
+}\hfill{\scriptsize (function)}}\\
+\textbf{\indent Returns:\ }
+a record containing the relative class of a finite flat mass 
+
+
+
+ Classify a finite self\texttt{\symbol{45}}adjoint involution \mbox{\texttt{\mdseries\slshape m}} relative to a reference $e$ of the same size. Supply the twisted group Clifford algebra \mbox{\texttt{\mdseries\slshape A}} and a representation record \mbox{\texttt{\mdseries\slshape rep}}, for example an entry of \texttt{Hamiltonians(A)}. Its field \texttt{M} is $e$, itself a self\texttt{\symbol{45}}adjoint involution. Its field \texttt{gensCl} lists the positive\texttt{\symbol{45}}square Clifford matrices in generator
+order. Its field \texttt{gensG} lists pairs \texttt{[U,0]} (unitary) or \texttt{[U,1]} (antiunitary) in the order of \texttt{GeneratorsOfGroup(UnderlyingGroup(A))}. Both $e$ and \mbox{\texttt{\mdseries\slshape m}} must obey the symmetry relations and anticommute with the Clifford matrices. 
+
+ The default GAP backend checks the relations using exact cyclotomic matrices
+and raises a GAP error on invalid input. A successful answer has \texttt{status="classified"}, the GAP group \texttt{classification}, its \texttt{element} and the list \texttt{coordinates} in \texttt{ClassificationInfo(A)} order. A modulus of 0 denotes an integer, 1 a trivial factor and 2 a residue
+modulo two. \texttt{flipDimension} is the dimension of the exact kernel of \texttt{m + rep.M}. 
+
+ For one class\texttt{\symbol{45}}A orbital, compare the reference with its
+negative. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",|
+  !gapprompt@>| !gapinput@    dimension := 0, lift := "spinless", azClass := "A"));;|
+  !gapprompt@gap>| !gapinput@A0 := TwistedGroupCliffordAlgebra(info0);;|
+  !gapprompt@gap>| !gapinput@rep0 := Hamiltonians(A0)[1];;|
+  !gapprompt@gap>| !gapinput@atRef := RSClassifyMass(A0, rep0, rep0.M);;|
+  !gapprompt@gap>| !gapinput@flipped := RSClassifyMass(A0, rep0, -rep0.M);;|
+  !gapprompt@gap>| !gapinput@[atRef.coordinates, flipped.coordinates, flipped.flipDimension];|
+  [ [ 0 ], [ 1 ], 1 ]
+\end{Verbatim}
+ The first mass agrees with the reference. The second flips its single orbital,
+so the relative class is the positive generator. 
+
+ The optional record \texttt{rec(backend:="python")} selects numerical checks for floating\texttt{\symbol{45}}point input. \texttt{rtol} and \texttt{atol} set the relative and absolute tolerances (defaults $10^{-8}$ and $10^{-10}$). \texttt{maxInputDimension} caps the input matrix order (default 1024), \texttt{maxDimension} caps the order of each reduced matrix (4096), and \texttt{python} selects an interpreter. This backend checks the involution numerically and
+uses the full comparison window with the reference for a
+two\texttt{\symbol{45}}torsion coordinate. Numerical results have \texttt{certified=false}. On failure check \texttt{status} and the available \texttt{reason} or \texttt{diagnostics}. }
+
+ }
+
+ 
+\section{\textcolor{Chapter }{Exact data for the classification coordinates}}\label{Chapter_Finite_and_real-space_classification_Section_Exact_data_for_the_classification_coordinates}
+\logpage{[ 8, 3, 0 ]}
+\hyperdef{L}{X79DE0D0D7AFF0183}{}
+{
+  
+
+ 
+
+\subsection{\textcolor{Chapter }{RSClassificationData (for IsTwistedGroupCliffordAlgebra)}}
+\logpage{[ 8, 3, 1 ]}\nobreak
+\hyperdef{L}{X78CE84038385BCB4}{}
+{\noindent\textcolor{FuncColor}{$\triangleright$\enspace\texttt{RSClassificationData({\mdseries\slshape A})\index{RSClassificationData@\texttt{RSClassificationData}!for IsTwistedGroupCliffordAlgebra}
+\label{RSClassificationData:for IsTwistedGroupCliffordAlgebra}
+}\hfill{\scriptsize (attribute)}}\\
+\textbf{\indent Returns:\ }
+a cached record of exact data indexed by graded\texttt{\symbol{45}}simple
+algebra factors 
+
+
+
+ Call this attribute to inspect the algebra data used by the classification
+functions. Its argument is a twisted group Clifford algebra whose retained
+Clifford generators have square $+1$. Each list has one entry for every factor of \texttt{Z2WedderburnDecomposition(A)}, including the factors with trivial classification. 
+
+ \texttt{moduli} equals \texttt{ClassificationInfo(A)}. \texttt{realDimensions} gives the real dimension of each standard column module and \texttt{moduleDivisionDimensions} the real dimension of its graded division algebra. \texttt{moduleProjections} are orthogonal algebra idempotents summing to the identity. For an integer
+factor \texttt{probes} contains the lift of its standard grading. For a
+two\texttt{\symbol{45}}torsion factor it contains the component identity. \texttt{moduleParityPairs} flags the integer factors, whose standard grading and its reverse give
+opposite classes. 
+
+ Inspect the classification factor and its standard column module for a
+zero\texttt{\symbol{45}}dimensional system in class A. 
+\begin{Verbatim}[commandchars=!@|,fontsize=\small,frame=single,label=Example]
+  !gapprompt@gap>| !gapinput@info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",|
+  !gapprompt@>| !gapinput@    dimension := 0, lift := "spinless", azClass := "A"));;|
+  !gapprompt@gap>| !gapinput@A0 := TwistedGroupCliffordAlgebra(info0);;|
+  !gapprompt@gap>| !gapinput@data := RSClassificationData(A0);;|
+  !gapprompt@gap>| !gapinput@[data.moduli, data.realDimensions, data.moduleDivisionDimensions];|
+  [ [ 0 ], [ 2 ], [ 2 ] ]
+  !gapprompt@gap>| !gapinput@Sum(data.moduleProjections) = One(A0);|
+  true
+\end{Verbatim}
+ There is one integer coordinate. A standard column is one complex orbital of
+real dimension two, and the single projection is the identity. }
+
+ }
+
  }
 
  \def\indexname{Index\logpage{[ "Ind", 0, 0 ]}
@@ -1365,111 +3029,6 @@ true if the \texttt{KGroup} of all anomaly patterns are calculated
 
 \printindex
 
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
-\immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
 \immediate\write\pagenrlog{["Ind", 0, 0], \arabic{page},}
 \newpage
 \immediate\write\pagenrlog{["End"], \arabic{page}];}

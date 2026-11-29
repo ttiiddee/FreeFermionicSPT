@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_GuideSymmetryCatalogs">
+<Heading>Symmetry catalogs</Heading>
+
+<P/>
+Use these functions to look up a finite point group and inspect its action before choosing an electron lift, AZ class or superconducting pairing. Start with the list of names or IDs for the desired spatial dimension, then pass one of them to the corresponding data function. The matrices act on column vectors in orthonormal Cartesian coordinates. <Ref Func="BuildSymmetryInfo"/> performs the same lookup when given a catalog name or ID.
+<P/>
+<Section Label="Chapter_Symmetry_catalogs_Section_Ordinary_point_groups">
+<Heading>Ordinary point groups</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="[dimension]" Name="PointGroupNames" />
+ <Returns>a list of ordinary crystallographic point-group names
+</Returns>
+ <Description>
+List the catalog keys in the chosen spatial dimension.
+<#Include Label="catalog_point_names_usage">
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="name[, dimension]" Name="PointGroupData" />
+ <Returns>a record with the group, exact spatial action and catalog entry
+</Returns>
+ <Description>
+Look up the ordinary point group specified by <A>name</A>.
+<#Include Label="catalog_point_data_usage">
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Symmetry_catalogs_Section_Magnetic_point_groups">
+<Heading>Magnetic point groups</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="[dimension]" Name="MagneticPointGroupNames" />
+ <Returns>a list of magnetic Hermann–Mauguin names
+</Returns>
+ <Description>
+List the conventional magnetic point-group symbols for the chosen spatial dimension.
+<#Include Label="catalog_magnetic_names_usage">
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="name[, dimension]" Name="MagneticPointGroupData" />
+ <Returns>a record with the group, spatial action, antiunitary grading and catalog entry
+</Returns>
+ <Description>
+Look up the magnetic point group specified by <A>name</A>.
+<#Include Label="catalog_magnetic_data_usage">
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Symmetry_catalogs_Section_Finite_spin_point_groups">
+<Heading>Finite spin point groups</Heading>
+
+<P/>
+<ManSection>
+  <Func Arg="[dimension]" Name="FiniteSpinPointGroupCatalog" />
+ <Returns>a list of spin point-group metadata records
+</Returns>
+ <Description>
+Find finite spin point groups by their identifiers or their spatial parents.
+<#Include Label="catalog_spin_list_usage">
+ </Description>
+</ManSection>
+
+<ManSection>
+  <Func Arg="id[, dimension]" Name="FiniteSpinPointGroupData" />
+ <Returns>a record with the group, spatial and spin actions, antiunitary grading and catalog entry
+</Returns>
+ <Description>
+Construct the finite spin point group for <A>id</A>.
+<#Include Label="catalog_spin_data_usage">
+ </Description>
+</ManSection>
+
+</Section>
+
+<Section Label="Chapter_Symmetry_catalogs_Section_Catalog_conventions_and_sources">
+<Heading>Catalog conventions and sources</Heading>
+
+<P/>
+An ordinary or magnetic lookup in dimension 1 or 2 uses the native crystallographic tables. The native planar generators use counterclockwise rotations and a mirror fixing the x axis. The source tables and checks are the <URL Text="International Tables for Crystallography">https://onlinelibrary.wiley.com/iucr/itc/Ac/ch3o6v0001/table3o6o2o1/</URL>, Litvin's <URL Text="Magnetic Group Tables">https://www.iucr.org/what-we-do/publications/books/Magnetic-Group-Tables</URL>, the <URL Text="Bilbao planar operations">https://cryst.ehu.eus/plane/get_point_genpos.html</URL> and <URL Text="Xu's Table 4.1">https://escholarship.org/content/qt5kk7611p/qt5kk7611p.pdf</URL>.
+<P/>
+The three-dimensional magnetic catalog uses exact Cartesian matrices from PythMPG 1.1.0. Coordinate settings, the upstream revision and license are recorded with the data. <URL Text="Magnetic catalog provenance">../data/symmetry/magnetic_catalog_PROVENANCE.md</URL>, <URL Text="PythMPG license">../data/symmetry/PythMPG-LICENSE</URL>.
+<P/>
+The finite three-dimensional spin catalog covers 598 noncoplanar and 253 coplanar entries, plus 162 and 114 respective entries with added time reversal. Collinear entries with continuous spin-only factors lie outside its scope. For operations given in a hexagonal basis, the catalog converts the spatial and spin matrices separately to orthonormal Cartesian coordinates. The data snapshot records the source and the two basis conventions. <URL Text="Bilbao SPGENPOS">https://cryst.ehu.es/cgi-bin/cryst/programs/spingroups/spgenpos.pl</URL>, <URL Text="Elcoro et al.">https://arxiv.org/abs/2606.19254v1</URL>, <URL Text="spin catalog provenance">../data/symmetry/spin_catalog_provenance.txt</URL>.
+</Section>
+
+</Chapter>
+

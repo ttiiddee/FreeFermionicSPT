@@ -6,11 +6,16 @@ DeclareCategory( "IsAnomalyPatterns", IsPoset );
 # AnomalyPatterns( set, rel )
 # set is a list of anomaly patterns.
 # Each element of rel must be a pair [x,y] representing a covering relation x > y, where x and y are elements in set.
+#! @BeginGroup AutomaticAnomalyPatterns
 #! @ChapterInfo Anomaly Patterns, `AnomalyPatterns`
 #! @Arguments set, rel
-#! @Returns an `AnomalyPatterns`
-#! @Description `set` is a list of anomaly patterns. Each element of `rel` must be a pair `[x,y]` representing a covering relation `x` > `y`, where `x` and `y` are elements in `set`.
+#! @Returns an <C>AnomalyPatterns</C> poset
+#! @Description To assemble a poset by hand, supply a list <A>set</A> of <C>AnomalyPattern</C>
+#! objects and a list <A>rel</A> of pairs <C>[x,y]</C>, where <C>x</C> covers <C>y</C>
+#! and both belong to <A>set</A>. The two-list constructor takes the larger pattern first
+#! in each pair and builds only the requested order relation.
 DeclareOperation( "AnomalyPatterns", [IsList, IsList] );
+#! @EndGroup
 
 # This is one term in the IsAnomalyPatterns.
 #! @ChapterInfo Anomaly Patterns, `AnomalyPattern`
@@ -20,7 +25,7 @@ DeclareCategory( "IsAnomalyPattern", IsObject );
 #! @Arguments ap
 DeclareCategoryCollections( "IsAnomalyPattern" );
 
-DeclareCategory( "IsAnomalyPatternRep", IsAttributeStoringRep );
+DeclareRepresentation( "IsAnomalyPatternRep", IsAttributeStoringRep );
 
 # AnomalyPattern( fam, name )
 #! @ChapterInfo Anomaly Patterns, `AnomalyPattern`

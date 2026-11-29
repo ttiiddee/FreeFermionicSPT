@@ -82,6 +82,15 @@ InstallMethod( KGroup, "for a anomaly pattern", [ IsAnomalyPattern ],
 InstallMethod( CalculationOfAnomalyPatterns, "for a AnomalyPatterns", [ IsAnomalyPatterns ], 
     function(aps)
         CalculationProcessOfAnomalyPatterns(aps)();
+        ClosureOfAnomalyPatterns(aps);
+        if ValueOption("massRefinement") <> false and
+           HasAnomalyPatternAlgebra(aps) and HasAnomalyPatternGeometry(aps) and
+           not ForAll(Set(aps),HasKGroup) then
+            RefineAnomalyPatternsByMasses(aps);
+        fi;
+        # Always propagate the final exact results, even after an unresolved
+        # reference search or when every expensive method was skipped.
+        ClosureOfAnomalyPatterns(aps);
         
         return ForAll(Set(aps), x -> HasKGroup(x));
     end 

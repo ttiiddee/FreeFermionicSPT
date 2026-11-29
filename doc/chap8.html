@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<title>GAP (freefermionicSPT) - Chapter 8: Finite and real-space classification</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap8"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chap5.html">5</a>  <a href="chap6.html">6</a>  <a href="chap7.html">7</a>  <a href="chap8.html">8</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap7.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chapInd.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap8_mj.html">[MathJax on]</a></p>
+<p><a id="X81432E728449DDC3" name="X81432E728449DDC3"></a></p>
+<div class="ChapSects"><a href="chap8.html#X81432E728449DDC3">8 <span class="Heading">Finite and real-space classification</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap8.html#X7A5A1B15785D8D6E">8.1 <span class="Heading">Lattice Hamiltonians</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap8.html#X7C70240685860CA1">8.1-1 RSClassifyRealSpace</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap8.html#X7BBC6F3F85A39254">8.2 <span class="Heading">Finite Hamiltonians and flat masses</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap8.html#X82FAD9DE80E850BF">8.2-1 RSClassifyHamiltonian</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap8.html#X834030D97B7F6490">8.2-2 RSClassifyMass</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap8.html#X79DE0D0D7AFF0183">8.3 <span class="Heading">Exact data for the classification coordinates</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap8.html#X78CE84038385BCB4">8.3-1 RSClassificationData</a></span>
+</div></div>
+</div>
+
+<h3>8 <span class="Heading">Finite and real-space classification</span></h3>
+
+<p>These functions compute the class of a Hamiltonian relative to a chosen reference. For a lattice model with local hopping blocks, use <code class="func">RSClassifyRealSpace</code> (<a href="chap8.html#X7C70240685860CA1"><span class="RefLink">8.1-1</span></a>) at a specified radius. For a finite matrix in a known representation, use <code class="func">RSClassifyHamiltonian</code> (<a href="chap8.html#X82FAD9DE80E850BF"><span class="RefLink">8.2-1</span></a>). If that matrix already squares to the identity, <code class="func">RSClassifyMass</code> (<a href="chap8.html#X834030D97B7F6490"><span class="RefLink">8.2-2</span></a>) also offers exact GAP arithmetic. <code class="func">RSClassificationData</code> (<a href="chap8.html#X78CE84038385BCB4"><span class="RefLink">8.3-1</span></a>) gives the algebra data underlying these coordinates.</p>
+
+<p><a id="X7A5A1B15785D8D6E" name="X7A5A1B15785D8D6E"></a></p>
+
+<h4>8.1 <span class="Heading">Lattice Hamiltonians</span></h4>
+
+<p><a id="X7C70240685860CA1" name="X7C70240685860CA1"></a></p>
+
+<h5>8.1-1 RSClassifyRealSpace</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; RSClassifyRealSpace</code>( <var class="Arg">A</var>, <var class="Arg">model</var>, <var class="Arg">R</var>[, <var class="Arg">options</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record with the numerical status and, on success, the relative class</p>
+
+<p><code class="code">RSClassifyRealSpace</code> computes the class of the finite real-space Hamiltonian <span class="Math">m_R</span> relative to the reference induced by <code class="code">model.reference</code>. Supply a twisted group Clifford algebra <var class="Arg">A</var> or a complete symmetry record returned by <code class="func">BuildSymmetryInfo</code> (<a href="chap6.html#X801E40507BF0BEB4"><span class="RefLink">6.1-1</span></a>). For successive radii you can construct <var class="Arg">A</var> once with <code class="func">TwistedGroupCliffordAlgebra</code> (<a href="chap2.html#X873582768216AB0C"><span class="RefLink">2.1-3</span></a>) and reuse it. The spatial point group fixes the origin and acts orthogonally. All retained Clifford generators have square <span class="Math">+1</span>.</p>
+
+<p><var class="Arg">model</var> is a GAP record with the following fields. For <span class="Math">q</span> orbitals at each site use <span class="Math">q\times q</span> matrices with cyclotomic or real floating-point entries.</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">reference</code></strong></dt>
+<dd><p>The onsite reference <span class="Math">\varepsilon</span>, a self-adjoint involution satisfying the symmetries.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">generators</code></strong></dt>
+<dd><p>The onsite matrices in the order of <code class="code">GeneratorsOfGroup(info.G)</code>, including any listed identity. For an antiunitary generator <span class="Math">U\mathsf K</span>, enter <span class="Math">U</span>.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">sitesInBall(r)</code></strong></dt>
+<dd><p>A function returning the complete finite list of sites <span class="Math">|x|\le r</span> as Cartesian coordinate lists. <var class="Arg">R</var> is a positive radius in the same units.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">neighbors(x)</code></strong></dt>
+<dd><p>A function listing all neighbors with possible nonzero couplings, in both hopping directions. The reader also queries the onsite block.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">block(x,y)</code></strong></dt>
+<dd><p>The matrix <span class="Math">H_{x,y}</span> mapping the orbitals at <span class="Math">y</span> to those at <span class="Math">x</span>. Return a zero matrix for an absent hopping and impose <span class="Math">H_{y,x}=H_{x,y}^*</span>.</p>
+
+</dd>
+</dl>
+<p>The routine forms a finite zero-dimensional Hamiltonian using the upper-hemisphere weights on sites <span class="Math">|x|&lt;R</span>. The value at this radius describes that finite Hamiltonian. Comparing radii tests numerical stability over the sizes used.</p>
+
+<p>Check <code class="code">answer.status</code> first. For <code class="code">"classified"</code>, <code class="code">classification</code> is the GAP group, <code class="code">element</code> its element, and <code class="code">coordinates</code> the element's coordinates. Read each coordinate with its entry in <code class="code">moduli</code>. A modulus of 0 denotes <span class="Math">\mathbb Z</span>, 1 the trivial factor, and 2 denotes <span class="Math">\mathbb Z/2</span>. Numerical results have <code class="code">finite_only=true</code> and <code class="code">certified=false</code>. A status such as <code class="code">"invalid_input"</code>, <code class="code">"near_zero"</code> or <code class="code">"resource_limit"</code> has no class coordinates. Inspect the returned reason or diagnostics when available.</p>
+
+<p>This example enters the Majorana chain of Sec. 4.1. The forward bond matrix is real here, so its transpose gives the reverse bond. The class-D symmetry fixes sites and acts by <span class="Math">\sigma_x</span> followed by complex conjugation.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">info := BuildSymmetryInfo(rec(template := "point", group := "C1",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    dimension := 1, lift := "spinless", azClass := "D"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">sx := [[0,1],[1,0]];; sz := DiagonalMat([1,-1]);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">hop := [[1,1],[-1,-1]]/2;;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">action := function(g)</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    if IsOne(g) then return IdentityMat(2); fi;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">    return sx;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">end;;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">model := rec(reference := sz,</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    generators := List(GeneratorsOfGroup(info.G), action),</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    sitesInBall := r -&gt; List([-Int(r)..Int(r)], n -&gt; [n]),</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    neighbors := x -&gt; [x-[1], x, x+[1]],</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    block := function(x,y)</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">        if y = x+[1] then return hop; fi;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">        if y = x-[1] then return TransposedMat(hop); fi;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">        return 0*sz;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">    end);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">answer := RSClassifyRealSpace(info, model, 2);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[answer.status, answer.moduli, answer.coordinates];</span>
+[ "classified", [ 2 ], [ 1 ] ]
+</pre></div>
+
+<p>At <span class="Math">R=2</span> the class is <span class="Math">1\in\mathbb Z/2</span>. For an editable model and its Python equivalent see <a href="chap1.html#X8436C06978DACE80"><span class="RefLink">1.3-3</span></a>.</p>
+
+<p>The optional fourth argument is a record. For example, <code class="code">rec(maxSites:=1000)</code> caps the size of the enumerated ball. Defaults are <code class="code">maxSites:=20000</code>, <code class="code">maxNeighbors:=4096</code> per site, <code class="code">maxQueries:=1000000</code> local blocks, <code class="code">maxOrbitDimension:=2048</code> for an orbit decomposition, and <code class="code">maxDimension:=4096</code> for each reduced matrix. <code class="code">rtol</code> and <code class="code">atol</code> set the relative and absolute numerical thresholds (defaults <span class="Math">10^{-8}</span> and <span class="Math">10^{-10}</span>). The option <code class="code">python</code> selects an interpreter with the package's numerical dependencies. In Python the same calculation is <code class="code">classify_real_space(backend, model, R=...)</code>. A successful <code class="code">result.label</code> has <code class="code">moduli</code> and <code class="code">coordinates</code>.</p>
+
+<p><a id="X7BBC6F3F85A39254" name="X7BBC6F3F85A39254"></a></p>
+
+<h4>8.2 <span class="Heading">Finite Hamiltonians and flat masses</span></h4>
+
+<p><a id="X82FAD9DE80E850BF" name="X82FAD9DE80E850BF"></a></p>
+
+<h5>8.2-1 RSClassifyHamiltonian</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; RSClassifyHamiltonian</code>( <var class="Arg">A</var>, <var class="Arg">rep</var>, <var class="Arg">H</var>[, <var class="Arg">options</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a numerical status record, with coordinates and a group element on success</p>
+
+<p>Classify a finite self-adjoint gapped matrix <var class="Arg">H</var> relative to <code class="code">rep.M</code> in <code class="code">Classification(A)</code>. Supply the twisted group Clifford algebra <var class="Arg">A</var> and its representation on the same finite space as <var class="Arg">H</var>. The input is one complete matrix and requires no spatial radius.</p>
+
+<p><var class="Arg">rep</var> has the format of a record from <code class="code">Hamiltonians(A)</code>. Set <code class="code">M</code> to the reference self-adjoint involution <span class="Math">e</span>. Set <code class="code">gensCl</code> to the positive-square Clifford matrices in generator order. Set <code class="code">gensG</code> to the list of <code class="code">[U, anti]</code> in the order of <code class="code">GeneratorsOfGroup(UnderlyingGroup(A))</code>, using <code class="code">anti=0</code> for a unitary action and <code class="code">anti=1</code> for <span class="Math">U\mathsf K</span>. All matrices have the same size and accept cyclotomic or real floating-point entries. Both <span class="Math">e</span> and <var class="Arg">H</var> must obey the group and Clifford constraints. For a nonorthonormal input basis the numerical reader seeks a common positive metric for the supplied matrices and reports the basis change in its diagnostics.</p>
+
+<p>A successful answer has <code class="code">status="classified"</code>, <code class="code">classification=Classification(A)</code>, a GAP <code class="code">element</code> in that group and <code class="code">coordinates</code> in the order of <code class="code">ClassificationInfo(A)</code>. The reference itself has zero class. Its negative gives the class of the reference graded module. Numerical failures return a status without an element or coordinates.</p>
+
+<p>For a single orbital in class A, take <span class="Math">e=(1)</span> and <span class="Math">H=(-2)</span>. The relative coordinate counts a single reference flip. The second call illustrates the status for a gapless input.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    dimension := 0, lift := "spinless", azClass := "A"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">A0 := TwistedGroupCliffordAlgebra(info0);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">rep0 := Hamiltonians(A0)[1];;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">rep0.M;</span>
+[ [ 1 ] ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">answer := RSClassifyHamiltonian(A0, rep0, [[-2]]);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[answer.status, ClassificationInfo(A0), answer.coordinates];</span>
+[ "classified", [ 0 ], [ 1 ] ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">answer := RSClassifyHamiltonian(A0, rep0, [[0]]);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[answer.status, IsBound(answer.coordinates)];</span>
+[ "near_zero", false ]
+</pre></div>
+
+<p>The first result is the element <span class="Math">+1\in\mathbb Z</span>. In the second result <code class="code">near_zero</code> means that the spectrum reaches the numerical zero threshold.</p>
+
+<p>The optional record accepts <code class="code">flat:=true</code> to check <span class="Math">H^2=1</span> and use the flat-mass reader. <code class="code">maxInputDimension</code> bounds the input matrix order (default 1024). <code class="code">maxDimension</code> bounds each reduced factor (4096). The near-zero threshold is <code class="code">max(atol,rtol*max(1,row_norm))</code> with defaults <code class="code">atol:=1.e-10</code> and <code class="code">rtol:=1.e-8</code>. <code class="code">python</code> selects the numerical interpreter. <code class="code">gapEstimate</code>, when returned, is a finite numerical gap estimate. Numerical results have <code class="code">certified=false</code>.</p>
+
+<p><a id="X834030D97B7F6490" name="X834030D97B7F6490"></a></p>
+
+<h5>8.2-2 RSClassifyMass</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; RSClassifyMass</code>( <var class="Arg">A</var>, <var class="Arg">rep</var>, <var class="Arg">m</var>[, <var class="Arg">options</var>] )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns: a record containing the relative class of a finite flat mass</p>
+
+<p>Classify a finite self-adjoint involution <var class="Arg">m</var> relative to a reference <span class="Math">e</span> of the same size. Supply the twisted group Clifford algebra <var class="Arg">A</var> and a representation record <var class="Arg">rep</var>, for example an entry of <code class="code">Hamiltonians(A)</code>. Its field <code class="code">M</code> is <span class="Math">e</span>, itself a self-adjoint involution. Its field <code class="code">gensCl</code> lists the positive-square Clifford matrices in generator order. Its field <code class="code">gensG</code> lists pairs <code class="code">[U,0]</code> (unitary) or <code class="code">[U,1]</code> (antiunitary) in the order of <code class="code">GeneratorsOfGroup(UnderlyingGroup(A))</code>. Both <span class="Math">e</span> and <var class="Arg">m</var> must obey the symmetry relations and anticommute with the Clifford matrices.</p>
+
+<p>The default GAP backend checks the relations using exact cyclotomic matrices and raises a GAP error on invalid input. A successful answer has <code class="code">status="classified"</code>, the GAP group <code class="code">classification</code>, its <code class="code">element</code> and the list <code class="code">coordinates</code> in <code class="code">ClassificationInfo(A)</code> order. A modulus of 0 denotes an integer, 1 a trivial factor and 2 a residue modulo two. <code class="code">flipDimension</code> is the dimension of the exact kernel of <code class="code">m + rep.M</code>.</p>
+
+<p>For one class-A orbital, compare the reference with its negative.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    dimension := 0, lift := "spinless", azClass := "A"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">A0 := TwistedGroupCliffordAlgebra(info0);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">rep0 := Hamiltonians(A0)[1];;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">atRef := RSClassifyMass(A0, rep0, rep0.M);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">flipped := RSClassifyMass(A0, rep0, -rep0.M);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[atRef.coordinates, flipped.coordinates, flipped.flipDimension];</span>
+[ [ 0 ], [ 1 ], 1 ]
+</pre></div>
+
+<p>The first mass agrees with the reference. The second flips its single orbital, so the relative class is the positive generator.</p>
+
+<p>The optional record <code class="code">rec(backend:="python")</code> selects numerical checks for floating-point input. <code class="code">rtol</code> and <code class="code">atol</code> set the relative and absolute tolerances (defaults <span class="Math">10^{-8}</span> and <span class="Math">10^{-10}</span>). <code class="code">maxInputDimension</code> caps the input matrix order (default 1024), <code class="code">maxDimension</code> caps the order of each reduced matrix (4096), and <code class="code">python</code> selects an interpreter. This backend checks the involution numerically and uses the full comparison window with the reference for a two-torsion coordinate. Numerical results have <code class="code">certified=false</code>. On failure check <code class="code">status</code> and the available <code class="code">reason</code> or <code class="code">diagnostics</code>.</p>
+
+<p><a id="X79DE0D0D7AFF0183" name="X79DE0D0D7AFF0183"></a></p>
+
+<h4>8.3 <span class="Heading">Exact data for the classification coordinates</span></h4>
+
+<p><a id="X78CE84038385BCB4" name="X78CE84038385BCB4"></a></p>
+
+<h5>8.3-1 RSClassificationData</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; RSClassificationData</code>( <var class="Arg">A</var> )</td><td class="tdright">(&nbsp;attribute&nbsp;)</td></tr></table></div>
+<p>Returns: a cached record of exact data indexed by graded-simple algebra factors</p>
+
+<p>Call this attribute to inspect the algebra data used by the classification functions. Its argument is a twisted group Clifford algebra whose retained Clifford generators have square <span class="Math">+1</span>. Each list has one entry for every factor of <code class="code">Z2WedderburnDecomposition(A)</code>, including the factors with trivial classification.</p>
+
+<p><code class="code">moduli</code> equals <code class="code">ClassificationInfo(A)</code>. <code class="code">realDimensions</code> gives the real dimension of each standard column module and <code class="code">moduleDivisionDimensions</code> the real dimension of its graded division algebra. <code class="code">moduleProjections</code> are orthogonal algebra idempotents summing to the identity. For an integer factor <code class="code">probes</code> contains the lift of its standard grading. For a two-torsion factor it contains the component identity. <code class="code">moduleParityPairs</code> flags the integer factors, whose standard grading and its reverse give opposite classes.</p>
+
+<p>Inspect the classification factor and its standard column module for a zero-dimensional system in class A.</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">info0 := BuildSymmetryInfo(rec(template := "point", group := "C1",</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">    dimension := 0, lift := "spinless", azClass := "A"));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">A0 := TwistedGroupCliffordAlgebra(info0);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">data := RSClassificationData(A0);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[data.moduli, data.realDimensions, data.moduleDivisionDimensions];</span>
+[ [ 0 ], [ 2 ], [ 2 ] ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">Sum(data.moduleProjections) = One(A0);</span>
+true
+</pre></div>
+
+<p>There is one integer coordinate. A standard column is one complex orbital of real dimension two, and the single projection is the identity.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap7.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chapInd.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chap5.html">5</a>  <a href="chap6.html">6</a>  <a href="chap7.html">7</a>  <a href="chap8.html">8</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>
